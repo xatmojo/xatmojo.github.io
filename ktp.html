@@ -247,6 +247,14 @@
     object-fit: contain;
   }
 
+  /* ---------- Semua input form tampil HURUF BESAR ---------- */
+  #ktpForm input[type="text"],
+  #ktpForm select,
+  #ktpForm select option {
+    text-transform: uppercase;
+  }
+  #ktpForm input[type="text"]::placeholder { text-transform: uppercase; }
+
   /* ---------- Loader overlay ---------- */
   #loader { position: fixed; inset: 0; z-index: 60; }
   .spinner {
@@ -455,8 +463,8 @@
             <div>
               <label class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">Jenis Kelamin</label>
               <select id="jenisKelamin" data-field="jenisKelamin" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-200">
-                <option value="LAKI-LAKI" selected>Laki-laki</option>
-                <option value="PEREMPUAN">Perempuan</option>
+                <option value="LAKI-LAKI" selected>LAKI-LAKI</option>
+                <option value="PEREMPUAN">PEREMPUAN</option>
               </select>
             </div>
             <div>
@@ -811,7 +819,7 @@
     const el = document.getElementById(id);
     if (!el) return;
     const v = (value === undefined || value === null) ? '' : String(value).trim();
-    el.textContent = v === '' ? '-' : v;
+    el.textContent = v === '' ? '-' : v.toUpperCase();
   }
 
   /* Kecilkan font otomatis jika teks melebihi lebar kolom (pengganti ellipsis) */
@@ -835,7 +843,7 @@
     if (key === 'kabupaten') {
       const upper = el.value.trim().toUpperCase();
       let kotaText = upper.replace('KOTA ', '').replace('KABUPATEN ADMINISTRASI ', '').replace('KABUPATEN ', '');
-      document.getElementById('p-kota').textContent = kotaText || 'JAKARTA';
+      document.getElementById('p-kota').textContent = (kotaText || 'JAKARTA').toUpperCase();
     }
     fitValues();
   }
@@ -844,8 +852,18 @@
     this.value = this.value.replace(/\D/g, '').slice(0, 16);
   });
 
+  /* Ubah isi input teks menjadi huruf besar (kursor tetap di posisi semula) */
+  function forceUpper(el) {
+    if (el.tagName !== 'INPUT' || el.type !== 'text') return;
+    const up = el.value.toUpperCase();
+    if (el.value === up) return;
+    const start = el.selectionStart, end = el.selectionEnd;
+    el.value = up;
+    try { el.setSelectionRange(start, end); } catch (e) {}
+  }
+
   fields.forEach(function (el) {
-    el.addEventListener('input', function () { syncField(el); });
+    el.addEventListener('input', function () { forceUpper(el); syncField(el); });
     el.addEventListener('change', function () { syncField(el); });
     syncField(el);
   });
@@ -1016,6 +1034,7 @@
     fields.forEach(el => {
       if (data[el.dataset.field] !== undefined) {
         el.value = data[el.dataset.field];
+        forceUpper(el);
         syncField(el);
       }
     });
