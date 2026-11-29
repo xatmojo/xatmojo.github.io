@@ -337,8 +337,11 @@ body.mode-preview .sidebar{display:none}
 .swatch.active{border-color:var(--text);box-shadow:0 0 0 3px var(--panel),0 0 0 5px var(--accent)}
 .swatch.custom-btn{
   background:conic-gradient(from 0deg,#ef4444,#f59e0b,#eab308,#22c55e,#06b6d4,#3b82f6,#8b5cf6,#ec4899,#ef4444);
+  background-origin:border-box;background-clip:border-box;background-repeat:no-repeat;background-size:100% 100%;
+  border:0;overflow:hidden;-webkit-appearance:none;appearance:none;
   display:inline-flex;align-items:center;justify-content:center;padding:0;cursor:pointer;
 }
+.swatch.custom-btn.active{border:0}
 .swatch.custom-btn .cdot{
   width:12px;height:12px;border-radius:50%;border:2px solid #fff;
   box-shadow:0 0 0 1px rgba(0,0,0,.25);pointer-events:none;
