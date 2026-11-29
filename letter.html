@@ -1830,18 +1830,7 @@ function loadLetters(){
 }
 
 /* ---------- TOAST ---------- */
-function toast(msg, type='info'){
-  const container = $('#toastContainer');
-  const el = document.createElement('div');
-  el.className = 'toast ' + type;
-  const ic = type==='success'?'check':type==='error'?'alert':type==='warning'?'alert':'sparkles';
-  el.innerHTML = icon(ic,18) + '<span>' + esc(msg) + '</span>';
-  container.appendChild(el);
-  setTimeout(()=>{
-    el.classList.add('out');
-    setTimeout(()=>el.remove(), 250);
-  }, 2800);
-}
+function toast(){ /* popup notifikasi dinonaktifkan */ }
 
 /* ---------- MODAL ---------- */
 function openModal(opts){
