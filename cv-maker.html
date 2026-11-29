@@ -638,6 +638,7 @@ input[type="range"]::-moz-range-thumb{
 .edit-only{display:none !important}
 body.edit-on .edit-only{display:inline-flex !important}
 body.edit-on .edit-only.block{display:flex !important}
+body.edit-on .photo-edit.edit-only{display:grid !important}
 
 body.edit-on #editToggle{
   background:linear-gradient(135deg,var(--gold),var(--navy-2));
@@ -731,6 +732,8 @@ body:not(.edit-on) .tl-actions {
   .hero{grid-template-columns:1fr;justify-items:center;text-align:center;gap:20px;padding:26px 20px}
   .hero-rank{justify-content:center}
   .hero-chips{justify-content:center}
+  .hero-text{width:100%}
+  .hero-actions{justify-content:flex-start}
   .hero-photo{width:128px;height:128px}
   .section{padding:18px}
   .form-grid{grid-template-columns:1fr}
@@ -1908,7 +1911,7 @@ function renderHero(){
   $('#home').innerHTML = `
     <div class="hero-photo-wrap">
       <div class="hero-photo">${photoHTML}</div>
-      <button class="photo-edit no-print" data-action="photo" title="${esc(t('photo_edit_title'))}">${icon('camera')}</button>
+      <button class="photo-edit no-print edit-only" data-action="photo" title="${esc(t('photo_edit_title'))}">${icon('camera')}</button>
     </div>
     <div class="hero-text">
       <div class="hero-eyebrow">${esc(t('hero_eyebrow'))}</div>
