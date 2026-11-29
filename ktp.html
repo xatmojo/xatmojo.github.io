@@ -470,9 +470,9 @@
             <div>
               <label class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">Golongan Darah</label>
               <select id="golDarah" data-field="golDarah" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-200">
-                <option value="-" selected>-</option>
+                <option value="-">-</option>
                 <option value="A">A</option>
-                <option value="B">B</option>
+                <option value="B" selected>B</option>
                 <option value="AB">AB</option>
                 <option value="O">O</option>
               </select>
@@ -491,7 +491,7 @@
             </div>
             <div>
               <label class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">Kecamatan</label>
-              <input id="kecamatan" data-field="kecamatan" type="text" value="KEPULAUAN MARSHALL" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-200" />
+              <input id="kecamatan" data-field="kecamatan" type="text" value="ATOL BIKINI" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-200" />
             </div>
             <div>
               <label class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">Agama</label>
@@ -507,8 +507,8 @@
             <div>
               <label class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">Status Perkawinan</label>
               <select id="statusPerkawinan" data-field="statusPerkawinan" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-200">
-                <option>BELUM KAWIN</option>
-                <option selected>KAWIN</option>
+                <option selected>BELUM KAWIN</option>
+                <option>KAWIN</option>
                 <option>CERAI HIDUP</option>
                 <option>CERAI MATI</option>
               </select>
@@ -527,7 +527,7 @@
             </div>
             <div>
               <label class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">Tanggal Terbit</label>
-              <input id="tanggal" data-field="tanggal" type="text" value="05-10-2026" placeholder="DD-MM-YYYY" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-200" />
+              <input id="tanggal" data-field="tanggal" type="text" value="08-10-2026" placeholder="DD-MM-YYYY" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-200" />
             </div>
             <div class="sm:col-span-2">
               <label class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">Foto Utama (Rasio 3&times;4)</label>
@@ -640,7 +640,7 @@
                       </div>
                       <div class="right row">
                         <span class="lbl-gol">Gol.Darah</span><span class="sep">:</span>
-                        <span class="val-gol" id="p-golDarah">-</span>
+                        <span class="val-gol" id="p-golDarah">B</span>
                       </div>
                     </div>
                     <div class="row">
@@ -657,7 +657,7 @@
                     </div>
                     <div class="row indent">
                       <span class="lbl">Kecamatan</span><span class="sep">:</span>
-                      <span class="val" id="p-kecamatan">KEPULAUAN MARSHALL</span>
+                      <span class="val" id="p-kecamatan">ATOL BIKINI</span>
                     </div>
                     <div class="row">
                       <span class="lbl">Agama</span><span class="sep">:</span>
@@ -665,7 +665,7 @@
                     </div>
                     <div class="row">
                       <span class="lbl">Status Perkawinan</span><span class="sep">:</span>
-                      <span class="val" id="p-statusPerkawinan">KAWIN</span>
+                      <span class="val" id="p-statusPerkawinan">BELUM KAWIN</span>
                     </div>
                     <div class="row">
                       <span class="lbl">Pekerjaan</span><span class="sep">:</span>
@@ -689,7 +689,7 @@
                     </div>
                     <div class="photo-meta">
                       <div class="kota" id="p-kota">JAKARTA</div>
-                      <div class="tgl" id="p-tanggal">05-10-2026</div>
+                      <div class="tgl" id="p-tanggal">08-10-2026</div>
 
                       <div class="sign-area" id="ktpSignArea">
                         <svg id="default-sign" viewBox="0 0 120 40" xmlns="http://www.w3.org/2000/svg" style="width: 100%; height: 100%;">
@@ -1187,9 +1187,9 @@
     document.getElementById('alamat').value = "DI BAWAH BATU, JL. CONCH NO. 120";
     document.getElementById('rtRw').value = "001/001";
     document.getElementById('kelDesa').value = "BIKINI BOTTOM";
-    document.getElementById('kecamatan').value = "KEPULAUAN MARSHALL";
+    document.getElementById('kecamatan').value = "ATOL BIKINI";
     document.getElementById('pekerjaan').value = "PENGANGGURAN";
-    document.getElementById('tanggal').value = "05-10-2026";
+    document.getElementById('tanggal').value = "08-10-2026";
 
     fotoEl.value = '';
     currentPhotoBase64 = '';
