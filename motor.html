@@ -1,0 +1,2040 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>MOTO EXPERT — Ultimate Motorcycle Mechanic Knowledge Center</title>
+<meta name="description" content="Platform panduan mekanik sepeda motor modern: diagnosis, prosedur servis, spesifikasi teknis, dan pengetahuan otomotif profesional.">
+<meta name="theme-color" content="#0a0a0c">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%230a0a0c'/><text x='50' y='68' font-size='60' font-family='Arial' font-weight='900' fill='%23ff6b1a' text-anchor='middle'>M</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+  :root {
+    --bg:#0a0a0c; --surface:#121217; --surface2:#18181f; --surface3:#20202a;
+    --border:#26262f; --border2:#33333f;
+    --text:#ececf1; --text2:#a0a0aa; --text3:#6a6a75;
+    --orange:#ff6b1a; --orange2:#ff8a4a; --orange-glow:rgba(255,107,26,0.15);
+    --green:#4ade80; --yellow:#ffd93d; --red:#f87171; --blue:#60a5fa; --purple:#a78bfa;
+  }
+  body.light {
+    --bg:#f5f5f8; --surface:#ffffff; --surface2:#fafafa; --surface3:#f0f0f3;
+    --border:#e2e2e8; --border2:#d0d0d8;
+    --text:#0f0f14; --text2:#55555f; --text3:#88888f;
+    --orange-glow:rgba(255,107,26,0.12);
+  }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { margin:0; padding:0; background:var(--bg); color:var(--text); font-family:'Inter',system-ui,sans-serif; }
+  body { transition: background 0.3s, color 0.3s; overflow-x:hidden; }
+  .mono { font-family:'JetBrains Mono',monospace; }
+  ::-webkit-scrollbar { width:10px; height:10px; }
+  ::-webkit-scrollbar-track { background:var(--bg); }
+  ::-webkit-scrollbar-thumb { background:var(--surface3); border-radius:8px; border:2px solid var(--bg); }
+  ::-webkit-scrollbar-thumb:hover { background:var(--border2); }
+  .grid-bg { background-image: linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px); background-size: 44px 44px; }
+  body.light .grid-bg { background-image: linear-gradient(rgba(0,0,0,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(0,0,0,0.04) 1px, transparent 1px); }
+  @keyframes fadeIn { from { opacity:0; transform: translateY(10px); } to { opacity:1; transform: translateY(0); } }
+  .fade-in { animation: fadeIn 0.45s cubic-bezier(0.16,1,0.3,1); }
+  @keyframes spin-slow { to { transform: rotate(360deg); } }
+  .spin-slow { animation: spin-slow 24s linear infinite; }
+  @keyframes pulse-glow { 0%,100% { opacity:0.35; } 50% { opacity:0.9; } }
+  .pulse-glow { animation: pulse-glow 3s ease-in-out infinite; }
+  @keyframes scanline { 0% { transform: translateY(-100%); } 100% { transform: translateY(100vh); } }
+  .scanline { animation: scanline 8s linear infinite; }
+  .btn-primary { background: var(--orange); color:#0a0a0c; font-weight:800; letter-spacing:0.02em; }
+  .btn-primary:hover { background: var(--orange2); box-shadow: 0 0 30px -6px var(--orange); }
+  .btn-ghost { border:1px solid var(--border2); color:var(--text); }
+  .btn-ghost:hover { border-color:var(--orange); color:var(--orange); background:var(--orange-glow); }
+  .card { background: var(--surface); border:1px solid var(--border); transition: all 0.25s ease; }
+  .card:hover { border-color: var(--border2); }
+  .card-hover:hover { border-color: var(--orange); transform: translateY(-2px); box-shadow: 0 12px 40px -12px rgba(255,107,26,0.25); }
+  .chip { background:var(--surface3); border:1px solid var(--border); color:var(--text2); }
+  .chip:hover { border-color: var(--orange); color: var(--orange); }
+  .nav-item { transition: all 0.2s; color: var(--text2); }
+  .nav-item:hover { color: var(--text); background: var(--surface2); }
+  .nav-item.active { color: var(--orange); background: var(--orange-glow); }
+  input, textarea, select { background: var(--surface); border:1px solid var(--border); color: var(--text); }
+  input:focus, textarea:focus, select:focus { outline:none; border-color:var(--orange); box-shadow: 0 0 0 3px var(--orange-glow); }
+  input::placeholder { color: var(--text3); }
+  .safety-banner { background: linear-gradient(90deg, rgba(255,107,26,0.12), rgba(255,107,26,0.04)); border-left: 3px solid var(--orange); }
+  .gradient-text { background: linear-gradient(135deg, var(--text) 0%, var(--orange) 100%); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; }
+  .no-scrollbar::-webkit-scrollbar { display:none; }
+  .no-scrollbar { -ms-overflow-style:none; scrollbar-width:none; }
+  .line-clamp-2 { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+  .line-clamp-3 { display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+  .glow-border { box-shadow: inset 0 0 0 1px var(--border), 0 0 40px -12px var(--orange); }
+  .step-check:checked + .step-label { color: var(--text3); text-decoration: line-through; }
+  .tab-active { color: var(--orange); border-bottom-color: var(--orange); }
+  @media (max-width: 768px) { .desktop-only { display: none !important; } }
+  @media (min-width: 769px) { .mobile-only { display: none !important; } }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel" data-presets="react">
+const { useState, useEffect, useMemo, useRef, useCallback } = React;
+
+/* ============================================================
+   DATA LAYER — MOTO EXPERT
+   ============================================================ */
+
+const CATS = [
+  { id:'engine', name:'Engine System', nameId:'Sistem Mesin', icon:'engine', color:'#ff6b1a',
+    desc:'Overhaul, piston, klep, timing chain, pelumasan, pendinginan.',
+    subs:['Mesin 2-tak & 4-tak','Piston & Ring Piston','Cylinder Block & Head','Crankshaft & Conrod','Camshaft & Valve','Timing Chain','Sistem Pelumasan','Sistem Pendinginan','Kompresi Mesin','Overhaul Mesin'] },
+  { id:'fuel', name:'Fuel System', nameId:'Sistem Bahan Bakar', icon:'fuel', color:'#ffa71a',
+    desc:'Karburator, EFI, fuel pump, injector, throttle body, sensor.',
+    subs:['Karburator','Injeksi EFI','Fuel Pump','Injector','Throttle Body','Fuel Pressure','Air-Fuel Ratio','Sensor Bahan Bakar'] },
+  { id:'electrical', name:'Electrical System', nameId:'Sistem Kelistrikan', icon:'bolt', color:'#ffd93d',
+    desc:'Aki, charging, starter, CDI/ECU, koil, busi, wiring.',
+    subs:['Aki & Charging','Alternator','Regulator Rectifier','Starter Motor','CDI & ECU','Ignition Coil','Busi','Kabel & Wiring','Wiring Diagram','Sensor & Aktuator'] },
+  { id:'transmission', name:'Transmission System', nameId:'Sistem Transmisi', icon:'gear', color:'#4ade80',
+    desc:'Kopling, CVT, roller, V-belt, gearbox, rantai.',
+    subs:['Kopling Manual','Kopling Otomatis','CVT Matic','Roller & Pulley','V-Belt','Gearbox','Final Drive','Rantai & Sprocket'] },
+  { id:'braking', name:'Braking System', nameId:'Sistem Pengereman', icon:'brake', color:'#f87171',
+    desc:'Rem cakram, tromol, caliper, master cylinder, ABS.',
+    subs:['Rem Cakram','Rem Tromol','Master Cylinder','Brake Caliper','Brake Pad','Brake Fluid','ABS System'] },
+  { id:'chassis', name:'Chassis & Suspension', nameId:'Sasis & Suspensi', icon:'suspension', color:'#60a5fa',
+    desc:'Fork, shockbreaker, bearing, swing arm, ban, rangka.',
+    subs:['Front Fork','Rear Suspension','Steering Bearing','Swing Arm','Wheel Bearing','Ban & Velg','Rangka Motor'] },
+  { id:'maintenance', name:'Periodic Maintenance', nameId:'Perawatan Berkala', icon:'wrench', color:'#a78bfa',
+    desc:'Servis berkala, oli, filter, busi, rem, CVT, rantai.',
+    subs:['Servis Berkala','Ganti Oli','Filter Udara','Pemeriksaan Busi','Pemeriksaan Rem','Pemeriksaan CVT','Pemeriksaan Rantai','Sistem Pendinginan'] },
+];
+
+const GUIDES = [
+  {
+    id:'g-overhaul-4tak', cat:'engine', title:'Overhaul Mesin 4-Tak 150cc',
+    subtitle:'Prosedur lengkap bongkar-pasang dan inspeksi komponen mesin 4-tak.',
+    difficulty:'Expert', time:'8–12 jam', certRequired:true,
+    symptoms:['Mesin berasap putih tebal','Konsumsi oli mesin tinggi','Kompresi rendah / motor tidak bertenaga','Suara mesin kasar & berisik','Oli tercampur bensin'],
+    causes:['Ring piston aus / macet','Bore cylinder oval / baret','Seal klep bocor','Bearing crankshaft aus','Klep terbakar / tidak rapat'],
+    tools:['Kunci soket 8–24mm','Kunci T','Torque wrench','Feeler gauge','Micrometer','Cylinder bore gauge','Flywheel puller','Valve spring compressor','Kuas pembersih','Kompresor angin'],
+    parts:['Piston kit + ring','Gasket set lengkap','Seal klep','Bearing crankshaft (jika perlu)','Oli mesin baru','Coolant (jika liquid-cooled)'],
+    prep:['Pastikan mesin dalam kondisi dingin','Siapkan wadah oli bekas','Foto / tandai posisi kabel & selang sebelum dibongkar','Putuskan kabel aki negatif','Bersihkan area kerja'],
+    disassembly:['Kuras oli mesin dan coolant','Lepas body & tangki bensin','Lepas karburator / throttle body','Lepas exhaust & manifold','Lepas cylinder head cover','Lepas timing chain tensioner','Lepas camshaft dan timing chain','Lepas cylinder head','Lepas cylinder block','Lepas piston & pin','Lepas crankcase (jika perlu)'],
+    inspection:['Ukur diameter bore cylinder pada 3 titik (atas, tengah, bawah)','Ukur diameter piston pada 90° dari pin','Hitung piston clearance (standar 0.02–0.05mm — refer ke service manual model)','Periksa keovalan bore (maks 0.01mm)','Periksa ring end gap','Periksa kerataan cylinder head dengan straight edge','Periksa kebocoran klep dengan cairan','Periksa bearing crankshaft (runout maks 0.03mm)'],
+    repair:['Jika bore oval >0.05mm → oversize / bore ulang','Ganti piston & ring jika clearance melebihi batas','Skir klep jika dudukan aus','Ganti seal klep','Ganti semua gasket','Ganti bearing jika ada suara / play'],
+    reassembly:['Bersihkan semua permukaan mating','Pasang piston & ring sesuai tanda TOP','Pasang piston ke conrod dengan pin & clip baru','Pasang cylinder block dengan gasket baru','Pasang cylinder head & torque sesuai spesifikasi (refer manual)','Pasang camshaft & timing chain sesuai timing mark','Setel tensioner timing chain','Setel celah klep sesuai spesifikasi','Pasang cover & komponen pendukung','Isi oli & coolant'],
+    testing:['Putar mesin manual, pastikan tidak ada hambatan','Cek kompresi dengan compression tester','Nyalakan mesin idle 5 menit','Periksa kebocoran oli & coolant','Test ride perlahan 15 menit','Re-check level oli & coolant'],
+    tips:'Selalu gunakan gasket baru. Jangan pernah menggunakan lem gasket pada permukaan cylinder head yang menggunakan head gasket logam. Torque head bolt dilakukan bertahap (50% → 80% → 100%) dengan pola menyilang dari tengah. Bersihkan ulir bolt dari oli sebelum torque.',
+    safety:'Pekerjaan overhaul membutuhkan mekanik bersertifikat dan peralatan presisi. Kesalahan pada torsi head bolt dapat menyebabkan kebocoran kompresi dan kerusakan fatal. Gunakan APD lengkap.',
+  },
+  {
+    id:'g-ring-piston', cat:'engine', title:'Ganti Ring Piston & Piston',
+    subtitle:'Penggantian piston kit untuk restore kompresi dan konsumsi oli.',
+    difficulty:'Advanced', time:'3–5 jam', certRequired:false,
+    symptoms:['Konsumsi oli naik','Asap putih dari knalpot','Kompresi turun','Tenaga motor menurun'],
+    causes:['Ring piston aus','Ring piston patah/macet','Piston clearance terlalu besar'],
+    tools:['Kunci soket 8–17mm','Feeler gauge','Cylinder bore gauge','Micrometer','Ring expander','Torque wrench','Kuas pembersih'],
+    parts:['Piston kit + ring','Gasket cylinder','Gasket head','Circlip piston','Oli mesin'],
+    prep:['Mesin dingin','Bersihkan area kerja','Siapkan wadah oli','Putus kabel aki negatif'],
+    disassembly:['Kuras oli','Lepas cover body','Lepas exhaust','Lepas karburator/injector','Lepas head cover','Lepas timing chain','Lepas camshaft','Lepas cylinder head','Lepas cylinder block','Lepas circlip piston','Keluarkan pin piston'],
+    inspection:['Ukur piston clearance','Periksa ring end gap','Periksa keovalan bore','Cek kondisi dinding cylinder'],
+    repair:['Ganti ring jika end gap melebihi batas','Ganti piston jika clearance berlebih','Hone cylinder jika baret halus','Bore ulang jika baret dalam'],
+    reassembly:['Pasang ring sesuai urutan (top ring → 2nd ring → oil ring)','Pastikan ring gap tidak sejajar (120° satu sama lain)','Pasang piston ke conrod','Torque sesuai spesifikasi','Pasang cylinder dengan gasket baru','Torque head bolt bertahap'],
+    testing:['Cek kompresi','Nyalakan engine','Test ride'],
+    tips:'Ring gap harus 120° terpisah, jangan sejajar. Oleskan oli bersih pada dinding cylinder sebelum piston dimasukkan.',
+    safety:'Hati-hati saat memasang circlip — gunakan tang khusus dan pastikan circlip terpasang sempurna. Circlip lepas dapat merusak cylinder.',
+  },
+  {
+    id:'g-celah-klep', cat:'engine', title:'Setel Celah Klep',
+    subtitle:'Penyetelan valve clearance untuk performa mesin optimal.',
+    difficulty:'Intermediate', time:'45–90 menit', certRequired:false,
+    symptoms:['Suara klep berisik (tik-tik)','Mesin sulit hidup dingin','Idle tidak stabil','Tenaga turun'],
+    causes:['Celah klep terlalu longgar','Celah klep terlalu rapat','Keausan rocker arm','Baut setel longgar'],
+    tools:['Feeler gauge','Kunci ring 8–10mm','Obeng minus','Kunci T','Kain bersih'],
+    parts:['Gasket cover klep (jika sobek)'],
+    prep:['Mesin dingin (di bawah 35°C)','Bersihkan area sekitar head cover','Siapkan feeler gauge'],
+    disassembly:['Lepas cover body yang menghalangi','Lepas cover klep'],
+    inspection:['Cari timing mark TDC pada flywheel','Pastikan piston di TDC compression (kedua klep bebas)','Ukur celah klep in & ex dengan feeler gauge'],
+    repair:['Kendurkan mur setel rocker','Putar setelan sesuai spesifikasi (refer manual model)','Kencangkan mur setel','Re-check dengan feeler gauge — harus ada sedikit hambatan'],
+    reassembly:['Pasang cover klep dengan gasket baru','Pasang kembali body'],
+    testing:['Nyalakan mesin','Dengarkan suara klep','Test ride'],
+    tips:'Ukur hanya saat mesin dingin. Nilai celah klep berbeda tiap model — WAJIB refer ke service manual resmi. Jangan menggunakan nilai universal.',
+    safety:'Jangan menyetel klep saat mesin panas — hasilnya tidak akurat dan berisiko cedera bakar.',
+  },
+  {
+    id:'g-karburator', cat:'fuel', title:'Bersihkan & Setel Karburator',
+    subtitle:'Restorasi performa karburator untuk AFR ideal.',
+    difficulty:'Intermediate', time:'1–2 jam', certRequired:false,
+    symptoms:['Mesin brebet','Idle tidak stabil','Konsumsi BBM naik','Mesin susah hidup','Asap hitam'],
+    causes:['Pilot jet tersumbat','Main jet kotor','Float level salah','Vacuum diafragma sobek','Skrup campuran tidak sesuai'],
+    tools:['Obeng plus/minus','Kunci pas 8–10mm','Kuas kawat halus','Kompresor angin','Carb cleaner','Feeler gauge'],
+    parts:['Gasket set karburator','Pilot jet / main jet (jika perlu)'],
+    prep:['Mesin dingin','Tutup kran bensin','Siapkan wadah bensin','Area kerja berventilasi'],
+    disassembly:['Lepas cover body','Lepas selang bensin','Lepas kabel gas','Lepas karburator dari manifold','Lepas bowl karburator','Lepas float','Lepas pilot & main jet','Lepas needle & slide'],
+    inspection:['Periksa kebersihan jet','Periksa jarum & needle','Periksa diafragma vacuum','Periksa float level','Periksa O-ring & gasket'],
+    repair:['Bersihkan semua jet dengan carb cleaner & angin','Setel float level sesuai spesifikasi','Ganti gasket','Setel skrup campuran 1.5–2.5 putaran (refer manual model)','Setel idle speed'],
+    reassembly:['Pasang semua komponen','Pasang karburator','Sambungkan selang & kabel','Buka kran bensin','Cek kebocoran'],
+    testing:['Nyalakan mesin','Setel idle 1400–1600 RPM (refer manual)','Test akselerasi','Cek warna busi setelah 10 menit idle'],
+    tips:'Warna busi adalah indikator AFR terbaik: coklat muda = ideal, hitam = kaya, putih = kurus. Selalu refer ke spesifikasi skrup campuran dari manual.',
+    safety:'Bensin sangat mudah terbakar. Jauhkan dari api. Jangan merokok di area kerja.',
+  },
+  {
+    id:'g-efi', cat:'fuel', title:'Diagnosis Sistem Injeksi EFI',
+    subtitle:'Prosedur diagnosis EFI menggunakan scanner & pengukuran sensor.',
+    difficulty:'Expert', time:'1–3 jam', certRequired:true,
+    symptoms:['MIL menyala','Mesin brebet','Idle naik-turun','Konsumsi BBM abnormal','Susah hidup'],
+    causes:['Sensor O2 kotor','MAP sensor error','TPS tidak terkalibrasi','Injector tersumbat','Fuel pump lemah','Throttle body kotor'],
+    tools:['Diagnostic scanner (OBD)','Multimeter','Fuel pressure gauge','Injector tester','Noid light'],
+    parts:['Filter bensin','Injector (jika perlu)','Sensor (jika perlu)'],
+    prep:['Siapkan scanner sesuai model','Catat kode error yang muncul','Pastikan aki penuh'],
+    disassembly:['Baca DTC dari ECU','Catat freeze frame data','Lepas throttle body jika perlu'],
+    inspection:['Cek fuel pressure (refer manual)','Ukur resistansi injector','Ukur tegangan TPS','Cek sinyal MAP sensor','Cek sinyal CKP sensor'],
+    repair:['Bersihkan throttle body dengan cleaner khusus','Ganti filter bensin','Kalibrasi TPS','Ganti sensor yang error','Bersihkan injector dengan ultrasonic'],
+    reassembly:['Pasang kembali komponen','Reset ECU (matikan-pakai-putus-aki jika perlu)','Hapus DTC','Lakukan idle relearn'],
+    testing:['Scan ulang — pastikan tidak ada DTC','Cek live data sensor','Test ride & re-scan'],
+    tips:'JANGAN mengarang nilai tegangan sensor. Selalu refer ke service manual resmi untuk nilai referensi tiap model. Salah kalibrasi TPS bisa membuat performa lebih buruk.',
+    safety:'Diagnosis EFI membutuhkan scanner sesuai model. Pekerjaan pada ECU dengan peralatan salah dapat merusak unit.',
+  },
+  {
+    id:'g-busi-koil', cat:'electrical', title:'Ganti Busi & Cek Ignition Coil',
+    subtitle:'Pemeriksaan sistem pengapian dan penggantian busi.',
+    difficulty:'Beginner', time:'20–40 menit', certRequired:false,
+    symptoms:['Mesin susah hidup','Satu silinder mati','Brebet saat akselerasi','Busi basah/berkerak'],
+    causes:['Busi aus','Gap busi salah','Koil lemah','Kabel busi bocor'],
+    tools:['Kunci busi 16/18mm','Feeler gauge','Multimeter','Kuas bersih'],
+    parts:['Busi (sesuai spesifikasi model)','Kabel busi (jika perlu)'],
+    prep:['Mesin dingin','Bersihkan area sekitar busi'],
+    disassembly:['Lepas cover busi','Lepas connector busi','Keluarkan busi'],
+    inspection:['Warna busi (light brown = ideal, black = rich, white = lean)','Kondisi elektroda','Gap busi','Resistansi koil primer & sekunder (refer manual)'],
+    repair:['Setel gap busi sesuai spesifikasi model','Ganti busi jika aus','Ganti koil jika resistansi di luar spesifikasi'],
+    reassembly:['Pasang busi baru — kencangkan dengan tangan lalu 1/4–1/2 putaran','Pasang connector busi'],
+    testing:['Nyalakan mesin','Cek idle','Test ride'],
+    tips:'Gunakan busi dengan tipe/panas yang direkomendasikan pabrikan. Busi dengan heat range salah dapat merusak mesin. Refer ke manual untuk tipe busi & gap.',
+    safety:'Jangan menyentuh koil saat mesin hidup. Tegangan tinggi berbahaya.',
+  },
+  {
+    id:'g-charging', cat:'electrical', title:'Perbaiki Sistem Pengisian Aki',
+    subtitle:'Diagnosis charging system — dari aki, alternator, hingga regulator.',
+    difficulty:'Intermediate', time:'1–2 jam', certRequired:false,
+    symptoms:['Aki cepat tekor','Lampu redup','Starter lemah','Kelistrikan mati saat idle'],
+    causes:['Aki sudah tua','Regulator rectifier rusak','Alternator / spul lemah','Kabel massa buruk','Sekring putus'],
+    tools:['Multimeter','Kunci 10–14mm','Aki tester','Charger aki','Kuas kawat'],
+    parts:['Aki baru','Regulator rectifier','Spul (jika perlu)'],
+    prep:['Pastikan aki terisi','Catat tegangan awal'],
+    disassembly:['Lepas kabel aki negatif dulu, lalu positif','Lepas aki','Akses regulator (biasanya di sisi body)'],
+    inspection:['Ukur tegangan aki statis (12.4–12.8V, refer manual)','Ukur tegangan saat idle (13.5–14.5V, refer manual)','Ukur tegangan saat RPM tinggi (maks 15V)','Cek resistansi spul','Cek sekring'],
+    repair:['Ganti aki jika tegangan jatuh di bawah 12V saat load','Ganti regulator jika tegangan di luar spesifikasi','Ganti spul jika resistansi salah','Bersihkan kabel massa'],
+    reassembly:['Pasang aki baru — positif dulu','Pasang regulator','Cek kelistrikan'],
+    testing:['Ukur tegangan charging','Nyalakan semua lampu','Cek idle'],
+    tips:'Nilai tegangan charging bervariasi per model. WAJIB refer ke manual resmi. Jangan pernah mengganti aki tanpa mendiagnosis regulator terlebih dahulu.',
+    safety:'Aki mengandung asam sulfat. Gunakan sarung tangan & kacamata pelindung. Jangan buat percikan api dekat aki.',
+  },
+  {
+    id:'g-cvt', cat:'transmission', title:'Servis CVT Motor Matic',
+    subtitle:'Pembersihan & inspeksi CVT untuk performa matic optimal.',
+    difficulty:'Intermediate', time:'1–1.5 jam', certRequired:false,
+    symptoms:['Motor matic bergetar saat start','Akselerasi lambat','Suara berisik dari CVT','Motor tidak mau jalan'],
+    causes:['Roller aus','V-belt aus/retak','Kampas kopling ganda aus','Debu menumpuk di CVT','Rumah roller kotor'],
+    tools:['Kunci soket 17mm','Kunci T','Kunci kopling (clutch holder)','Kuas pembersih','Kompresor','Sarung tangan'],
+    parts:['V-belt','Roller','Kampas kopling','Gasket CVT (jika sobek)','Grease khusus'],
+    prep:['Mesin dingin','Berdiri di permukaan rata','Siapkan wadah'],
+    disassembly:['Lepas cover CVT','Lepas baut pulley depan (gunakan clutch holder)','Lepas roller & pulley','Lepas kopling ganda','Periksa kondisi belt'],
+    inspection:['Ukur lebar V-belt (refer manual)','Periksa keretakan V-belt','Periksa diameter roller','Periksa ketebalan kampas kopling','Periksa keausan rumah roller'],
+    repair:['Ganti V-belt jika retak / lebar di bawah batas','Ganti roller jika aus / tidak bulat','Ganti kampas kopling jika tipis','Bersihkan semua permukaan dengan angin & kuas'],
+    reassembly:['Pasang roller ke rumah','Pasang V-belt dengan arah panah benar','Pasang pulley depan — torque sesuai spesifikasi','Pasang kopling ganda','Pasang cover CVT dengan gasket baru'],
+    testing:['Nyalakan mesin','Test akselerasi','Dengarkan suara CVT'],
+    tips:'Jangan menyentuh permukaan kampas kopling dengan tangan berminyak. Belt baru perlu masa break-in 200-300 km. Torque baut pulley depan harus tepat — terlalu longgar bisa fatal.',
+    safety:'Jangan pernah memasukkan tangan ke area CVT saat mesin hidup. Area ini berputar cepat.',
+  },
+  {
+    id:'g-brake-pad', cat:'braking', title:'Ganti Kampas Rem Cakram',
+    subtitle:'Prosedur penggantian brake pad dan bleeding sistem.',
+    difficulty:'Beginner', time:'30–45 menit', certRequired:false,
+    symptoms:['Rem kurang pakem','Suara berdecit saat ngerem','Tuas rem terlalu dalam','Vibrasi saat ngerem'],
+    causes:['Kampas rem aus','Disc baret','Brake fluid tua','Udara di sistem','Caliper piston macet'],
+    tools:['Kunci soket 12mm','Kunci L 5mm','Obeng minus','C-clamp (untuk push piston)','Brake cleaner','Selang bleeding'],
+    parts:['Brake pad set','Brake fluid (DOT 3/4 sesuai manual)'],
+    prep:['Bersihkan area sekitar caliper','Siapkan wadah brake fluid'],
+    disassembly:['Lepas baut caliper','Angkat caliper dari disc','Lepas brake pad lama','Lepas pin pad'],
+    inspection:['Ukur ketebalan kampas (min 1mm)','Periksa kondisi disc (min thickness sesuai manual)','Periksa piston caliper'],
+    repair:['Push piston caliper ke dalam dengan C-clamp','Bersihkan caliper dengan brake cleaner','Ganti kampas dengan set baru'],
+    reassembly:['Pasang brake pad','Pasang pin & spring','Pasang caliper','Pasang baut dengan torque sesuai spesifikasi'],
+    testing:['Pompa tuas rem beberapa kali','Cek level brake fluid','Test rem saat idle 20 km/jam','Bleeding jika tuas masih dalam'],
+    tips:'Ganti brake fluid setiap 2 tahun. Gunakan hanya DOT yang direkomendasikan manual — mencampur DOT salah dapat merusak seal.',
+    safety:'Brake fluid merusak cat. Jangan mengenai body. Bleeding sistem rem membutuhkan bantuan orang kedua atau alat khusus.',
+  },
+  {
+    id:'g-fork', cat:'chassis', title:'Servis Front Fork (Shock Depan)',
+    subtitle:'Ganti oil seal & oli fork untuk handling optimal.',
+    difficulty:'Advanced', time:'2–3 jam', certRequired:false,
+    symptoms:['Fork bocor','Handling tidak stabil','Fork terlalu keras / lembut','Suara mendecit dari fork'],
+    causes:['Oil seal aus','Oli fork habis / kotor','Bearing setir aus','Peleg / inner tube bengkok'],
+    tools:['Kunci soket 10–17mm','Hex kunci','Fork seal driver','Palu karet','Penjepit','Wadah oli'],
+    parts:['Oil seal kit','Dust seal','Oli fork (sesuai spesifikasi model)'],
+    prep:['Motor disupport tegak (gunakan stand)','Bersihkan area sekitar fork'],
+    disassembly:['Lepas roda depan','Lepas kaliper rem','Lepas fork dari triple clamp','Buka cap fork','Kuras oli lama','Bongkar fork & lepas seal lama'],
+    inspection:['Periksa inner tube (baret/bengkok)','Periksa outer tube','Periksa bushing','Periksa spring'],
+    repair:['Ganti oil seal & dust seal','Ganti bushing jika aus','Ganti oli fork dengan volume & viskositas sesuai manual'],
+    reassembly:['Pasang bushing & seal baru','Isi oli fork','Setel level oli','Pasang cap dengan torque sesuai spesifikasi','Pasang fork ke triple clamp','Pasang roda & kaliper'],
+    testing:['Cek tinggi duduk','Test brake','Test handling'],
+    tips:'Volume oli fork bervariasi per model — WAJIB refer manual. Level oli mempengaruhi karakter suspensi. Jangan menggunakan oli mesin sebagai pengganti oli fork.',
+    safety:'Support motor dengan kuat sebelum melepas fork. Kesalahan pemasangan fork dapat menyebabkan kecelakaan.',
+  },
+  {
+    id:'g-service-10k', cat:'maintenance', title:'Servis Berkala 10.000 KM',
+    subtitle:'Paket servis rutin lengkap sesuai jadwal pabrikan.',
+    difficulty:'Intermediate', time:'2–3 jam', certRequired:false,
+    symptoms:['Mendekati interval servis','Performa menurun','Konsumsi BBM naik'],
+    causes:['Jadwal perawatan','Keausan normal komponen'],
+    tools:['Kunci soket set','Kunci T','Torque wrench','Feeler gauge','Filter wrench','Kompresor','Multimeter'],
+    parts:['Oli mesin','Filter oli','Filter udara','Busi','Minyak rem (jika perlu)','Grease'],
+    prep:['Siapkan checklist','Siapkan area kerja bersih','Pastikan motor dingin'],
+    disassembly:['Lepas cover body yang diperlukan','Akses filter udara','Akses filter oli','Akses busi'],
+    inspection:['Level & kondisi oli','Kondisi filter udara','Kondisi busi','Ketebalan brake pad','Kondisi rantai & sprocket','Tekanan ban','Kondisi aki','Kondisi CVT (matic)'],
+    repair:['Ganti oli mesin','Ganti filter oli','Ganti filter udara','Ganti busi','Setel rantai','Bersihkan & lubricate rantai','Cek & top up brake fluid','Cek & top up coolant'],
+    reassembly:['Pasang semua cover','Pasang komponen yang dilepas'],
+    testing:['Idle test','Test ride','Re-check level oli'],
+    tips:'Selalu catat tanggal & km servis. Gunakan buku manual sebagai panduan interval — jangan asal ikut mitos bengkel. Oli sesuai spesifikasi viskositas pabrikan.',
+    safety:'Kuras oli bekas ke tempat yang benar. Jangan buang ke saluran air.',
+  },
+  {
+    id:'g-ganti-oli', cat:'maintenance', title:'Ganti Oli Mesin',
+    subtitle:'Prosedur dasar penggantian oli dan filter untuk semua motor.',
+    difficulty:'Beginner', time:'20–30 menit', certRequired:false,
+    symptoms:['Interval oli tercapai','Warna oli hitam pekat','Suara mesin kasar'],
+    causes:['Jadwal rutin','Oli sudah jenuh'],
+    tools:['Kunci ring 17mm','Kunci filter','Corong','Wadah oli bekas','Sarung tangan','Kain bersih'],
+    parts:['Oli mesin (sesuai spesifikasi)','Filter oli (jika ada)','Washer drain bolt'],
+    prep:['Panaskan mesin 3-5 menit agar oli mengalir','Siapkan wadah oli bekas'],
+    disassembly:['Posisi motor tegak','Lepas drain bolt','Kuras oli','Lepas filter oli (jika ada)'],
+    inspection:['Periksa warna oli bekas','Cari serpihan logam','Periksa kondisi drain bolt washer'],
+    repair:['Bersihkan area drain','Pasang washer baru','Pasang drain bolt dengan torque sesuai spesifikasi','Pasang filter oli baru (olesi seal dengan oli)'],
+    reassembly:['Isi oli baru sesuai kapasitas (refer manual)','Pasang tutup oli','Nyalakan mesin idle 1 menit','Cek kebocoran'],
+    testing:['Cek level oli dengan dipstick','Top up jika perlu','Test ride'],
+    tips:'Kapasitas oli berbeda untuk setiap model — WAJIB refer ke service manual resmi. Oli terlalu banyak dapat merusak seal, terlalu sedikit menyebabkan keausan mesin.',
+    safety:'Oli bekas berbahaya bagi lingkungan. Buang ke tempat daur ulang oli.',
+  },
+  {
+    id:'g-vbelt', cat:'transmission', title:'Ganti V-Belt CVT',
+    subtitle:'Penggantian V-belt sesuai interval atau kondisi.',
+    difficulty:'Intermediate', time:'45–60 menit', certRequired:false,
+    symptoms:['Akselerasi lambat','Motor bergetar','Suara berisik','Belt sudah retak'],
+    causes:['Belt aus','Belt retak','Interval tercapai'],
+    tools:['Kunci soket 17mm','Kunci T','Clutch holder','Kuas','Kompresor'],
+    parts:['V-belt baru','Gasket CVT','Grease khusus (opsional)'],
+    prep:['Mesin dingin','Motor tegak'],
+    disassembly:['Lepas cover CVT','Lepas baut pulley depan','Lepas belt lama','Periksa roller sekaligus'],
+    inspection:['Ukur lebar belt','Periksa keretakan','Periksa arah panah pada belt'],
+    repair:['Bersihkan area','Pasang belt baru dengan arah panah benar','Periksa roller sekaligus'],
+    reassembly:['Pasang belt dengan jalur yang benar','Pasang pulley depan dengan torque sesuai spesifikasi','Pasang cover CVT'],
+    testing:['Nyalakan mesin','Test ride break-in 200-300 km'],
+    tips:'Arah panah pada belt wajib menghadap ke depan (arah putaran). Belt baru perlu break-in. Interval ganti belt rata-rata 15.000-24.000 km — refer manual model.',
+    safety:'Torque baut pulley depan harus tepat. Baut longgar dapat menyebabkan pulley lepas saat motor berjalan.',
+  },
+  {
+    id:'g-aki', cat:'electrical', title:'Cek & Ganti Aki',
+    subtitle:'Panduan pemeriksaan kondisi aki dan penggantian.',
+    difficulty:'Beginner', time:'20–30 menit', certRequired:false,
+    symptoms:['Starter lemah','Lampu redup','Kelistrikan tidak hidup','Aki tidak bisa cas'],
+    causes:['Aki tua','Aki sulfatasi','Charging system lemah','Korsleting'],
+    tools:['Multimeter','Kunci 10mm','Aki tester','Charger aki'],
+    parts:['Aki baru (kapasitas sesuai manual)'],
+    prep:['Catat tegangan awal','Siapkan area berventilasi'],
+    disassembly:['Lepas kabel negatif dulu','Lepas kabel positif','Lepas bracket aki','Angkat aki'],
+    inspection:['Ukur tegangan statis (≥12.4V)','Load test dengan aki tester','Periksa terminal korosi'],
+    repair:['Ganti aki jika load test gagal','Bersihkan terminal','Olesi grease terminal'],
+    reassembly:['Pasang aki baru','Pasang kabel positif dulu','Pasang kabel negatif','Cek kelistrikan'],
+    testing:['Cek tegangan','Nyalakan mesin','Cek tegangan charging'],
+    tips:'Kapasitas aki (Ah) & CCA harus sesuai spesifikasi model. Aki lebih besar tidak selalu lebih baik. Jangan mencampur aki basah dengan kering.',
+    safety:'Gunakan kacamata pelindung & sarung tangan. Aki dapat meledak jika korsleting.',
+  },
+];
+
+/* ============ DIAGNOSTIC SYMPTOMS ============ */
+const SYMPTOMS = [
+  { id:'s1', name:'Mesin tidak bisa hidup', icon:'x', related:['engine','fuel','electrical'],
+    causes:['Busi mati / basah','Bahan bakar tidak mengalir','Kompresi rendah','CDI/ECU rusak','Kabel pengapian putus','Starter tidak berputar'],
+    checks:['Periksa busi (warna & gap)','Cek aliran bensin ke karburator/injector','Ukur kompresi','Cek sekring & kabel pengapian','Scan DTC (EFI)'],
+    tools:['Multimeter','Compression tester','Kunci busi','Feeler gauge','Diagnostic scanner'],
+    steps:['Cek busi & spark test','Cek suplai bahan bakar','Cek kompresi','Cek sinyal pengapian','Cek ECU/CDI'],
+    solutions:['Ganti busi jika mati','Bersihkan / ganti karburator','Perbaiki suplai bahan bakar','Ganti komponen pengapian yang rusak'],
+    difficulty:'Intermediate', time:'30–120 menit', cert:false },
+  { id:'s2', name:'Starter tidak berfungsi', icon:'bolt', related:['electrical'],
+    causes:['Aki lemah','Starter motor rusak','Relay starter rusak','Saklar starter','Kabel massa buruk'],
+    checks:['Ukur tegangan aki','Cek suara relay saat starter ditekan','Ukur tegangan ke starter motor','Cek kontinuitas saklar'],
+    tools:['Multimeter','Kunci 10mm','Test lamp'],
+    steps:['Cek aki','Cek relay klik','Cek tegangan starter','Cek massa'],
+    solutions:['Cas / ganti aki','Ganti relay','Ganti starter motor','Bersihkan kabel massa'],
+    difficulty:'Intermediate', time:'30–90 menit', cert:false },
+  { id:'s3', name:'Mesin brebet', icon:'activity', related:['engine','fuel','electrical'],
+    causes:['Karburator kotor','Busi lemah','Filter udara kotor','Fuel pump lemah','Sensor EFI error'],
+    checks:['Cek warna busi','Cek filter udara','Cek aliran bensin','Scan DTC','Cek TPS'],
+    tools:['Scanner','Multimeter','Kunci busi','Carb cleaner'],
+    steps:['Test ride','Cek busi','Cek filter udara','Scan DTC','Cek kualitas bahan bakar'],
+    solutions:['Bersihkan karburator','Ganti busi','Ganti filter udara','Ganti fuel pump','Kalibrasi TPS'],
+    difficulty:'Intermediate', time:'45–120 menit', cert:false },
+  { id:'s4', name:'Motor kehilangan tenaga', icon:'trending-down', related:['engine','fuel','transmission'],
+    causes:['Kompresi rendah','Kopling selip','CVT aus','Filter udara kotor','Knalpot tersumbat'],
+    checks:['Ukur kompresi','Cek kopling','Cek CVT','Cek filter udara','Cek knalpot'],
+    tools:['Compression tester','Kunci soket','Feeler gauge'],
+    steps:['Cek kompresi','Cek filter udara','Cek CVT / kopling','Cek knalpot'],
+    solutions:['Overhaul jika kompresi rendah','Ganti kampas kopling','Servis CVT','Ganti filter','Bersihkan knalpot'],
+    difficulty:'Intermediate', time:'60–180 menit', cert:false },
+  { id:'s5', name:'Mesin cepat panas', icon:'thermometer', related:['engine'],
+    causes:['Coolant kurang','Radiator kotor','Water pump lemah','Thermostat macet','Oli mesin kurang'],
+    checks:['Cek level coolant','Cek radiator','Cek water pump','Cek thermostat','Cek kipas radiator'],
+    tools:['Multimeter','Thermometer','Kunci soket'],
+    steps:['Cek level & kondisi coolant','Cek sirkulasi','Cek sensor suhu','Cek kipas'],
+    solutions:['Top up / ganti coolant','Bersihkan radiator','Ganti water pump','Ganti thermostat'],
+    difficulty:'Intermediate', time:'60–120 menit', cert:false },
+  { id:'s6', name:'Konsumsi BBM boros', icon:'droplet', related:['fuel','engine'],
+    causes:['AFR terlalu kaya','Filter udara kotor','Busi aus','Kompresi rendah','Sensor O2 kotor'],
+    checks:['Cek warna busi','Cek filter udara','Cek TPS','Cek O2 sensor','Ukur konsumsi aktual'],
+    tools:['Scanner','Multimeter','Kunci busi'],
+    steps:['Cek busi','Cek filter','Scan DTC','Hitung konsumsi'],
+    solutions:['Setel AFR','Ganti filter','Ganti busi','Bersihkan sensor'],
+    difficulty:'Intermediate', time:'45–90 menit', cert:false },
+  { id:'s7', name:'Mesin mengeluarkan asap', icon:'cloud', related:['engine'],
+    causes:['Oli masuk ruang bakar','Ring piston aus','Seal klep bocor','PCV tersumbat','Kondensasi'],
+    checks:['Cek warna asap (putih/hitam/biru)','Cek level oli','Ukur kompresi','Cek PCV'],
+    tools:['Compression tester','Multimeter'],
+    steps:['Identifikasi warna asap','Cek oli','Cek kompresi'],
+    solutions:['Overhaul mesin','Ganti seal klep','Bersihkan PCV','Ganti oli sesuai spesifikasi'],
+    difficulty:'Advanced', time:'3–8 jam', cert:true },
+  { id:'s8', name:'Motor bergetar', icon:'waveform', related:['engine','transmission','chassis'],
+    causes:['Bearing roda aus','CVT aus','Ban tidak seimbang','Mesin mounting kendor','Rantai kendor'],
+    checks:['Cek bearing roda','Cek CVT','Cek keseimbangan ban','Cek mounting','Cek rantai'],
+    tools:['Kunci soket','Dial gauge','Stand roda'],
+    steps:['Identifikasi sumber getaran','Cek roda','Cek CVT','Cek rantai'],
+    solutions:['Ganti bearing','Servis CVT','Balancing ban','Kencangkan mounting','Setel rantai'],
+    difficulty:'Intermediate', time:'45–120 menit', cert:false },
+  { id:'s9', name:'RPM tidak stabil', icon:'activity', related:['engine','fuel','electrical'],
+    causes:['Idle speed salah','Vacuum leak','Sensor MAP kotor','Karburator kotor','TPS error'],
+    checks:['Setel idle','Cek vacuum leak','Cek sensor MAP','Scan DTC'],
+    tools:['Scanner','Multimeter','Tachometer'],
+    steps:['Cek idle','Cek vacuum','Scan DTC','Cek TPS'],
+    solutions:['Setel idle','Perbaiki vacuum','Bersihkan sensor','Kalibrasi TPS'],
+    difficulty:'Intermediate', time:'30–90 menit', cert:false },
+  { id:'s10', name:'Aki cepat tekor', icon:'battery', related:['electrical'],
+    causes:['Aki tua','Regulator rusak','Spul lemah','Korsleting','Pemakaian aksesoris'],
+    checks:['Ukur tegangan charging','Cek regulator','Cek spul','Cek arus bocor'],
+    tools:['Multimeter','Aki tester','Clamp meter'],
+    steps:['Cek tegangan statis','Cek tegangan charging','Cek arus bocor','Cek regulator'],
+    solutions:['Ganti aki','Ganti regulator','Ganti spul','Perbaiki korsleting'],
+    difficulty:'Intermediate', time:'30–90 menit', cert:false },
+  { id:'s11', name:'Rem kurang pakem', icon:'circle', related:['braking'],
+    causes:['Kampas aus','Udara di sistem','Fluid tua','Disc baret','Caliper macet'],
+    checks:['Cek ketebalan kampas','Cek level fluid','Bleeding','Cek disc','Cek piston caliper'],
+    tools:['Kunci soket','Brake cleaner','Bleeding kit'],
+    steps:['Cek kampas','Cek fluid','Bleeding','Cek disc & caliper'],
+    solutions:['Ganti kampas','Bleeding','Ganti fluid','Skir/ganti disc','Servis caliper'],
+    difficulty:'Intermediate', time:'30–90 menit', cert:false },
+  { id:'s12', name:'Motor matic bergetar', icon:'activity', related:['transmission'],
+    causes:['Roller aus','Belt retak','Kampas kopling aus','Debu CVT','Rumah roller kotor'],
+    checks:['Cek roller','Cek belt','Cek kampas','Bersihkan CVT'],
+    tools:['Kunci soket','Clutch holder','Kuas'],
+    steps:['Bongkar CVT','Inspeksi semua komponen','Bersihkan'],
+    solutions:['Ganti roller','Ganti belt','Ganti kampas','Servis CVT'],
+    difficulty:'Intermediate', time:'60–90 menit', cert:false },
+];
+
+/* ============ SPECS DATABASE ============ */
+const SPECS = [
+  { brand:'Honda', model:'Beat FI', year:'2020–2023', variant:'CBS/ISS',
+    oil:'0.65 L (isi ulang) / 0.80 L (bongkar)', visc:'10W-30 SJ', spark:'NGK CPR9EA-9', gap:'0.8–0.9 mm',
+    valve:'In 0.10 mm / Ex 0.15 mm (dingin)', comp:'± 15.0 kgf/cm² @ 600 RPM', tire:'F 27 / R 33 psi', batt:'12V 3Ah (GTZ4)',
+    charge:'13.5–14.5 V @ 5000 RPM', torque:'Drain bolt: 24 N·m', brake:'DOT 3', coolant:'N/A (air-cooled)', interval:'4.000 km / 4 bulan',
+    source:'Honda Beat FI Service Manual' },
+  { brand:'Honda', model:'Vario 125', year:'2020–2023', variant:'CBS/ABS',
+    oil:'0.80 L / 0.90 L bongkar', visc:'10W-30 SJ', spark:'NGK CPR8EA-9', gap:'0.8–0.9 mm',
+    valve:'In 0.10 / Ex 0.15 mm', comp:'± 14.5 kgf/cm²', tire:'F 29 / R 33 psi', batt:'12V 5Ah (GTZ5S)',
+    charge:'13.5–14.5 V @ 5000 RPM', torque:'Drain bolt: 24 N·m', brake:'DOT 3', coolant:'N/A', interval:'4.000 km / 4 bulan',
+    source:'Honda Vario 125 Service Manual' },
+  { brand:'Yamaha', model:'NMAX 155', year:'2020–2023', variant:'ABS/Standard',
+    oil:'0.90 L / 1.00 L bongkar', visc:'10W-40', spark:'NGK CPR8EA-9', gap:'0.8–0.9 mm',
+    valve:'In 0.10–0.14 / Ex 0.20–0.24 mm', comp:'± 14.0 kgf/cm²', tire:'F 29 / R 33 psi', batt:'12V 6Ah (YTZ6V)',
+    charge:'13.5–14.8 V @ 5000 RPM', torque:'Drain bolt: 20 N·m', brake:'DOT 4', coolant:'Yamalube Coolant', interval:'6.000 km / 6 bulan',
+    source:'Yamaha NMAX 155 Service Manual' },
+  { brand:'Yamaha', model:'Aerox 155', year:'2020–2023', variant:'ABS/Standard',
+    oil:'0.90 L / 1.00 L bongkar', visc:'10W-40', spark:'NGK CPR8EA-9', gap:'0.8–0.9 mm',
+    valve:'In 0.10–0.14 / Ex 0.20–0.24 mm', comp:'± 14.0 kgf/cm²', tire:'F 29 / R 33 psi', batt:'12V 6Ah (YTZ6V)',
+    charge:'13.5–14.8 V @ 5000 RPM', torque:'Drain bolt: 20 N·m', brake:'DOT 4', coolant:'Yamalube Coolant', interval:'6.000 km / 6 bulan',
+    source:'Yamaha Aerox 155 Service Manual' },
+  { brand:'Honda', model:'CBR150R', year:'2021–2023', variant:'Standard',
+    oil:'1.10 L / 1.20 L bongkar', visc:'10W-30 SJ', spark:'NGK CPR8EA-9', gap:'0.8–0.9 mm',
+    valve:'In 0.10 / Ex 0.15 mm', comp:'± 15.0 kgf/cm²', tire:'F 29 / R 33 psi', batt:'12V 5Ah (GTZ5S)',
+    charge:'13.5–14.5 V @ 5000 RPM', torque:'Drain bolt: 24 N·m', brake:'DOT 3', coolant:'Honda Coolant', interval:'6.000 km / 6 bulan',
+    source:'Honda CBR150R Service Manual' },
+  { brand:'Suzuki', model:'Satria F150', year:'2020–2023', variant:'Standard',
+    oil:'0.80 L / 0.90 L bongkar', visc:'10W-40', spark:'NGK CR8E', gap:'0.7–0.8 mm',
+    valve:'In 0.10 / Ex 0.15 mm', comp:'± 15.0 kgf/cm²', tire:'F 29 / R 33 psi', batt:'12V 5Ah',
+    charge:'13.5–14.5 V @ 5000 RPM', torque:'Drain bolt: 23 N·m', brake:'DOT 3', coolant:'N/A', interval:'4.000 km / 4 bulan',
+    source:'Suzuki Satria F150 Service Manual' },
+  { brand:'Kawasaki', model:'Ninja 250', year:'2020–2023', variant:'Standard/ABS',
+    oil:'1.60 L / 1.90 L bongkar', visc:'10W-40', spark:'NGK CR8E', gap:'0.7–0.8 mm',
+    valve:'In 0.10–0.15 / Ex 0.15–0.20 mm', comp:'± 13.5 kgf/cm²', tire:'F 28 / R 32 psi', batt:'12V 8Ah',
+    charge:'14.2–15.2 V @ 5000 RPM', torque:'Drain bolt: 30 N·m', brake:'DOT 4', coolant:'Kawasaki Coolant', interval:'6.000 km / 6 bulan',
+    source:'Kawasaki Ninja 250 Service Manual' },
+  { brand:'Vespa', model:'Sprint 150', year:'2020–2023', variant:'i-Get',
+    oil:'1.00 L / 1.20 L bongkar', visc:'5W-40', spark:'NGK CR8EIB-10', gap:'0.9–1.0 mm',
+    valve:'In 0.10 / Ex 0.15 mm', comp:'± 13.5 kgf/cm²', tire:'F 26 / R 30 psi', batt:'12V 8Ah',
+    charge:'13.5–14.5 V @ 5000 RPM', torque:'Drain bolt: 24 N·m', brake:'DOT 4', coolant:'N/A', interval:'5.000 km / 6 bulan',
+    source:'Piaggio Vespa Service Manual' },
+  { brand:'KTM', model:'Duke 200', year:'2020–2023', variant:'Standard',
+    oil:'1.50 L / 1.70 L bongkar', visc:'10W-50', spark:'NGK LKAR8A-9', gap:'0.8–0.9 mm',
+    valve:'In 0.10–0.15 / Ex 0.15–0.20 mm', comp:'± 12.5 kgf/cm²', tire:'F 29 / R 30 psi', batt:'12V 8Ah',
+    charge:'14.0–15.0 V @ 5000 RPM', torque:'Drain bolt: 20 N·m', brake:'DOT 4', coolant:'Motorex Coolant', interval:'7.500 km / 12 bulan',
+    source:'KTM Duke 200 Service Manual' },
+  { brand:'BMW Motorrad', model:'G310R', year:'2020–2023', variant:'Standard',
+    oil:'1.70 L / 1.90 L bongkar', visc:'5W-40', spark:'NGK LMAR8D-J', gap:'0.8–0.9 mm',
+    valve:'In 0.10–0.15 / Ex 0.20–0.25 mm', comp:'± 12.0 kgf/cm²', tire:'F 32 / R 36 psi', batt:'12V 8Ah',
+    charge:'14.0–15.0 V @ 5000 RPM', torque:'Drain bolt: 30 N·m', brake:'DOT 4', coolant:'BMW Coolant', interval:'10.000 km / 12 bulan',
+    source:'BMW G310R Service Manual' },
+];
+
+/* ============ BRANDS ============ */
+const BRANDS = [
+  { id:'honda', name:'Honda', country:'Japan', color:'#e60012', models:[
+    { name:'Beat FI', year:'2020–2023', type:'Matic', engine:'110cc eSP' },
+    { name:'Vario 125', year:'2020–2023', type:'Matic', engine:'125cc eSP' },
+    { name:'PCX 160', year:'2021–2023', type:'Matic', engine:'160cc eSP+' },
+    { name:'CBR150R', year:'2021–2023', type:'Sport', engine:'150cc DOHC' },
+    { name:'Supra X 125', year:'2018–2022', type:'Bebek', engine:'125cc' },
+    { name:'Revo', year:'2018–2022', type:'Bebek', engine:'110cc' },
+    { name:'Scoopy', year:'2020–2023', type:'Matic', engine:'110cc eSP' },
+  ]},
+  { id:'yamaha', name:'Yamaha', country:'Japan', color:'#0057a8', models:[
+    { name:'NMAX 155', year:'2020–2023', type:'Matic', engine:'155cc VVA' },
+    { name:'Aerox 155', year:'2020–2023', type:'Matic', engine:'155cc VVA' },
+    { name:'Mio', year:'2018–2022', type:'Matic', engine:'125cc' },
+    { name:'Jupiter Z', year:'2018–2022', type:'Bebek', engine:'115cc' },
+    { name:'R15', year:'2020–2023', type:'Sport', engine:'155cc VVA' },
+    { name:'Vixion', year:'2018–2022', type:'Sport', engine:'150cc' },
+  ]},
+  { id:'suzuki', name:'Suzuki', country:'Japan', color:'#003399', models:[
+    { name:'Satria F150', year:'2020–2023', type:'Bebek', engine:'150cc DOHC' },
+    { name:'Nex', year:'2018–2022', type:'Matic', engine:'115cc' },
+    { name:'Address', year:'2018–2022', type:'Matic', engine:'115cc' },
+    { name:'GSX-R150', year:'2020–2023', type:'Sport', engine:'150cc DOHC' },
+  ]},
+  { id:'kawasaki', name:'Kawasaki', country:'Japan', color:'#00a650', models:[
+    { name:'Ninja 250', year:'2020–2023', type:'Sport', engine:'250cc Parallel Twin' },
+    { name:'W175', year:'2018–2023', type:'Retro', engine:'175cc' },
+    { name:'KLX 150', year:'2020–2023', type:'Trail', engine:'150cc' },
+  ]},
+  { id:'tvs', name:'TVS', country:'India', color:'#e4002b', models:[
+    { name:'Apache RTR 160', year:'2020–2023', type:'Sport', engine:'160cc' },
+  ]},
+  { id:'vespa', name:'Vespa', country:'Italy', color:'#00a4a6', models:[
+    { name:'Sprint 150', year:'2020–2023', type:'Matic', engine:'150cc i-Get' },
+    { name:'Primavera', year:'2020–2023', type:'Matic', engine:'150cc i-Get' },
+  ]},
+  { id:'ktm', name:'KTM', country:'Austria', color:'#ff6600', models:[
+    { name:'Duke 200', year:'2020–2023', type:'Naked', engine:'200cc' },
+    { name:'RC 200', year:'2020–2023', type:'Sport', engine:'200cc' },
+  ]},
+  { id:'bmw', name:'BMW Motorrad', country:'Germany', color:'#1c69d4', models:[
+    { name:'G310R', year:'2020–2023', type:'Naked', engine:'313cc' },
+    { name:'G310GS', year:'2020–2023', type:'Adventure', engine:'313cc' },
+  ]},
+];
+
+/* ============ TOOLS ============ */
+const TOOLS = [
+  { id:'t1', name:'Torque Wrench', icon:'wrench', fn:'Mengencangkan baut dengan torsi presisi sesuai spesifikasi pabrikan.',
+    use:['Pilih range torsi yang sesuai (jangan di batas ekstrem)','Setel nilai torsi','Kencangkan perlahan hingga klik','Jangan gunakan untuk melepas baut'], mistakes:['Tidak dikalibrasi','Menggunakan di luar range','Menyimpan dalam keadaan berskala','Menggunakan untuk melonggarkan'], safety:'Wajib untuk head bolt, drain bolt, axle nut, dan baut kritis lainnya.' },
+  { id:'t2', name:'Compression Tester', icon:'gauge', fn:'Mengukur tekanan kompresi silinder untuk menilai kondisi mesin.',
+    use:['Panaskan mesin','Lepas semua busi','Pasang tester di lubang busi','Buka throttle penuh','Crank 4-6 kali','Baca nilai & bandingkan dengan spesifikasi'], mistakes:['Mesin dingin','Throttle tertutup','Tester bocor','Tidak membandingkan dengan spesifikasi model'], safety:'Nilai kompresi setiap model berbeda — WAJIB refer service manual.' },
+  { id:'t3', name:'Multimeter', icon:'bolt', fn:'Mengukur tegangan, arus, resistansi untuk diagnosis kelistrikan.',
+    use:['Pilih mode sesuai pengukuran','Sambungkan probe dengan benar','Baca nilai di layar','Bandingkan dengan spesifikasi'], mistakes:['Salah mode (V vs Ohm)','Mengukur tegangan dengan mode Ohm','Probe longgar','Tidak memeriksa baterai multimeter'], safety:'Hati-hati saat mengukur sirkuit bertegangan tinggi.' },
+  { id:'t4', name:'Diagnostic Scanner', icon:'chip', fn:'Membaca DTC dan live data dari ECU pada motor injeksi.',
+    use:['Sambungkan konektor OBD','Pilih model motor','Baca DTC','Catat freeze frame','Hapus DTC setelah perbaikan'], mistakes:['Scanner tidak kompatibel','Menghapus DTC tanpa perbaikan','Mengabaikan freeze frame'], safety:'Gunakan scanner yang kompatibel dengan protokol ECU motor.' },
+  { id:'t5', name:'Feeler Gauge', icon:'ruler', fn:'Mengukur celah klep, gap busi, dan clearance presisi.',
+    use:['Pilih blade dengan ukuran sesuai spesifikasi','Masukkan ke celah','Blade harus masuk dengan sedikit hambatan','Coba blade lebih besar 0.01mm'], mistakes:['Blade kotor','Memaksa blade','Menggunakan 1 blade saja'], safety:'Bersihkan blade sebelum & sesudah digunakan.' },
+  { id:'t6', name:'Vernier Caliper', icon:'ruler', fn:'Mengukur dimensi luar, dalam, dan kedalaman komponen.',
+    use:['Buka rahang','Letakkan objek','Baca skala utama & nonius','Catat hasil'], mistakes:['Tidak zero check','Miring saat mengukur','Mengukur benda panas'], safety:'Kalibrasi sebelum digunakan.' },
+  { id:'t7', name:'Micrometer', icon:'ruler', fn:'Mengukur diameter dengan presisi 0.001mm — untuk piston, crankshaft, valve.',
+    use:['Zero check','Letakkan objek di antara anvil & spindle','Putar thimble hingga kontak','Baca skala'], mistakes:['Terlalu kencang','Tidak zero','Mengukur benda panas'], safety:'Micrometer adalah alat presisi — perlakukan dengan hati-hati.' },
+  { id:'t8', name:'Clutch Holder', icon:'gear', fn:'Menahan clutch/primary pulley agar baut bisa dilepas.',
+    use:['Pasang holder di clutch','Tahan holder','Lepas/tighten baut'], mistakes:['Holder tidak pas','Menggunakan obeng sebagai pengganti'], safety:'Jangan pernah menggunakan obeng di antara gigi — dapat merusak gigi.' },
+  { id:'t9', name:'Flywheel Puller', icon:'gear', fn:'Melepas flywheel/magneto dari crankshaft.',
+    use:['Pasang puller sesuai ulir','Kencangkan center bolt','Flywheel akan terlepas'], mistakes:['Salah ukuran puller','Puller longgar','Memukul flywheel'], safety:'Jangan memukul flywheel — dapat merusak magnet.' },
+  { id:'t10', name:'Valve Spring Compressor', icon:'gear', fn:'Menekan valve spring untuk melepas valve keeper.',
+    use:['Pasang di cylinder head','Tekan spring','Lepas keeper','Lepas valve'], mistakes:['Tidak sejajar','Keeper terlepas'], safety:'Keeper dapat terlempar — pakai kacamata pelindung.' },
+];
+
+/* ============ GLOSSARY ============ */
+const GLOSSARY = [
+  { term:'AFR', def:'Air-Fuel Ratio — perbandingan udara dan bahan bakar. Ideal 14.7:1 untuk bensin.' },
+  { term:'BDC', def:'Bottom Dead Center — posisi piston paling bawah.' },
+  { term:'TDC', def:'Top Dead Center — posisi piston paling atas.' },
+  { term:'CVT', def:'Continuously Variable Transmission — transmisi otomatis pada motor matic.' },
+  { term:'DTC', def:'Diagnostic Trouble Code — kode error dari ECU.' },
+  { term:'ECU', def:'Engine Control Unit — komputer pengontrol mesin injeksi.' },
+  { term:'EFI', def:'Electronic Fuel Injection — sistem injeksi bahan bakar elektronik.' },
+  { term:'MAP', def:'Manifold Absolute Pressure — sensor tekanan intake manifold.' },
+  { term:'TPS', def:'Throttle Position Sensor — sensor posisi bukaan throttle.' },
+  { term:'O2 Sensor', def:'Sensor oksigen — mengukur kadar O2 di gas buang untuk koreksi AFR.' },
+  { term:'Clearance', def:'Celah antara dua komponen yang bergerak.' },
+  { term:'Bore', def:'Diameter dalam silinder.' },
+  { term:'Stroke', def:'Jarak piston dari TDC ke BDC.' },
+  { term:'Oversize', def:'Piston dengan ukuran lebih besar untuk cylinder yang di-bore ulang.' },
+  { term:'Squish', def:'Celah antara piston dan cylinder head saat TDC.' },
+  { term:'Valve Lash', def:'Celah klep pada mekanisme katup.' },
+  { term:'Backfire', def:'Ledakan di intake/exhaust akibat timing atau AFR salah.' },
+  { term:'Detonasi', def:'Pembakaran tidak normal yang merusak mesin.' },
+  { term:'Bleeding', def:'Membuang udara dari sistem hidrolik (rem).' },
+  { term:'Torque', def:'Momen gaya puntir — satuan N·m atau kgf·m.' },
+];
+
+/* ============ UI TRANSLATIONS ============ */
+const T = {
+  id: {
+    home:'Beranda', guides:'Panduan', diagnose:'Diagnosis', specs:'Spesifikasi', brands:'Merek',
+    tools:'Peralatan', calc:'Kalkulator', glossary:'Glosarium', bookmarks:'Tersimpan',
+    search:'Cari panduan, komponen, gejala, kode...', explore:'Jelajahi Panduan', diagnoseBtn:'Diagnosis Motor',
+    featured:'Panduan Unggulan', popular:'Troubleshooting Populer', latest:'Artikel Teknis Terbaru',
+    maint:'Panduan Perawatan', stats:'Statistik Platform', viewAll:'Lihat Semua', read:'Baca Panduan',
+    difficulty:'Tingkat Kesulitan', time:'Estimasi Waktu', toolsReq:'Peralatan', steps:'Langkah',
+    symptoms:'Gejala', causes:'Penyebab', checks:'Pemeriksaan', solutions:'Solusi', safety:'Peringatan Keselamatan',
+    stepByStep:'Langkah Pengerjaan', checklist:'Checklist Interaktif', progress:'Progres',
+    next:'Lanjut', prev:'Kembali', reset:'Reset', finish:'Selesai', save:'Simpan',
+    more:'Lainnya', language:'Bahasa', theme:'Tema', logout:'Keluar', cert:'Perlu Mekanik Bersertifikat',
+    startDiag:'Mulai Diagnosis', selectSymptom:'Pilih Gejala Kerusakan', selectBike:'Info Motor (Opsional)',
+    results:'Hasil Diagnosis', disclaimer:'Hasil ini adalah kemungkinan penyebab berdasarkan gejala, bukan diagnosis pasti. Lakukan pengukuran untuk konfirmasi.',
+    bookmark:'Simpan', bookmarked:'Tersimpan', searchResults:'Hasil Pencarian', noResults:'Tidak ada hasil',
+    filter:'Filter', all:'Semua', unitConv:'Konversi Satuan', toleranceCalc:'Kalkulator Toleransi',
+    nominal:'Nilai Nominal', tolerance:'Toleransi (±)', measured:'Hasil Ukur', min:'Min', max:'Max', status:'Status',
+    inSpec:'Dalam Spesifikasi', outSpec:'Di Luar Spesifikasi', noData:'Refer to official service manual',
+    reference:'Referensi', source:'Sumber', brand:'Merek', model:'Model', year:'Tahun', variant:'Varian',
+    oil:'Kapasitas Oli', visc:'Viskositas', spark:'Busi', comp:'Kompresi', torque:'Torsi', brake:'Brake Fluid',
+    coolant:'Coolant', interval:'Interval Servis', tire:'Tekanan Ban', batt:'Aki', charge:'Tegangan Charging',
+    valve:'Celah Klep', gap:'Gap Busi', function:'Fungsi', usage:'Cara Penggunaan', commonMistakes:'Kesalahan Umum',
+  },
+  en: {
+    home:'Home', guides:'Guides', diagnose:'Diagnose', specs:'Specs', brands:'Brands',
+    tools:'Tools', calc:'Calculators', glossary:'Glossary', bookmarks:'Bookmarks',
+    search:'Search guides, components, symptoms, codes...', explore:'Explore Repair Guides', diagnoseBtn:'Diagnose Motorcycle',
+    featured:'Featured Guides', popular:'Popular Troubleshooting', latest:'Latest Technical Articles',
+    maint:'Maintenance Guides', stats:'Platform Stats', viewAll:'View All', read:'Read Guide',
+    difficulty:'Difficulty', time:'Time Estimate', toolsReq:'Tools', steps:'Steps',
+    symptoms:'Symptoms', causes:'Causes', checks:'Checks', solutions:'Solutions', safety:'Safety Warning',
+    stepByStep:'Procedure', checklist:'Interactive Checklist', progress:'Progress',
+    next:'Next', prev:'Back', reset:'Reset', finish:'Finish', save:'Save',
+    more:'More', language:'Language', theme:'Theme', logout:'Logout', cert:'Certified Mechanic Required',
+    startDiag:'Start Diagnosis', selectSymptom:'Select Symptom', selectBike:'Bike Info (Optional)',
+    results:'Diagnosis Results', disclaimer:'Results are probable causes based on symptoms, not a definitive diagnosis. Perform measurements to confirm.',
+    bookmark:'Bookmark', bookmarked:'Bookmarked', searchResults:'Search Results', noResults:'No results',
+    filter:'Filter', all:'All', unitConv:'Unit Converter', toleranceCalc:'Tolerance Calculator',
+    nominal:'Nominal Value', tolerance:'Tolerance (±)', measured:'Measured', min:'Min', max:'Max', status:'Status',
+    inSpec:'Within Spec', outSpec:'Out of Spec', noData:'Refer to official service manual',
+    reference:'Reference', source:'Source', brand:'Brand', model:'Model', year:'Year', variant:'Variant',
+    oil:'Oil Capacity', visc:'Viscosity', spark:'Spark Plug', comp:'Compression', torque:'Torque', brake:'Brake Fluid',
+    coolant:'Coolant', interval:'Service Interval', tire:'Tire Pressure', batt:'Battery', charge:'Charging Voltage',
+    valve:'Valve Clearance', gap:'Spark Gap', function:'Function', usage:'Usage', commonMistakes:'Common Mistakes',
+  }
+};
+
+/* ============================================================
+   ICONS
+   ============================================================ */
+const Icon = ({ name, size=18, className='' }) => {
+  const p = {
+    search: <><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></>,
+    home: <><path d="M3 12L12 3l9 9"/><path d="M5 10v10h14V10"/></>,
+    book: <><path d="M4 4h12a4 4 0 014 4v12H8a4 4 0 00-4-4V4z"/><path d="M4 20V4"/></>,
+    steth: <><path d="M6 3v6a6 6 0 0012 0V3"/><path d="M12 15v4a4 4 0 008 0"/><circle cx="20" cy="19" r="2"/></>,
+    gauge: <><path d="M12 14l4-4"/><circle cx="12" cy="14" r="8"/></>,
+    wrench: <><path d="M14 4a4 4 0 105 5l-9 9-5-5 9-9z"/></>,
+    calc: <><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h8M8 15h4"/></>,
+    bookmarks: <><path d="M6 4h12v18l-6-4-6 4V4z"/></>,
+    sun: <><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></>,
+    moon: <><path d="M21 12a9 9 0 11-9-9 7 7 0 009 9z"/></>,
+    globe: <><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 010 18M12 3a15 15 0 000 18"/></>,
+    right: <><path d="M9 6l6 6-6 6"/></>,
+    left: <><path d="M15 6l-6 6 6 6"/></>,
+    check: <><path d="M5 12l5 5L20 7"/></>,
+    x: <><path d="M6 6l12 12M18 6L6 18"/></>,
+    menu: <><path d="M3 6h18M3 12h18M3 18h18"/></>,
+    arrow: <><path d="M5 12h14M13 6l6 6-6 6"/></>,
+    alert: <><path d="M12 3l10 18H2L12 3z"/><path d="M12 10v5M12 18v.5"/></>,
+    clock: <><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></>,
+    tool: <><path d="M14 6l4 4-9 9H5v-4l9-9z"/><path d="M17 3l4 4-2 2-4-4 2-2z"/></>,
+    zap: <><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></>,
+    engine: <><rect x="4" y="9" width="12" height="8" rx="1"/><path d="M16 11h4v4h-4"/><circle cx="8" cy="19" r="2"/><circle cx="14" cy="19" r="2"/><path d="M6 9V6h4"/></>,
+    fuel: <><path d="M4 4h8v16H4z"/><path d="M8 4v4"/><path d="M12 8l4 4v6a2 2 0 004 0v-8l-4-4"/></>,
+    bolt: <><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></>,
+    gear: <><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></>,
+    brake: <><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3v6M12 15v6M3 12h6M15 12h6"/></>,
+    suspension: <><path d="M12 2v3M12 19v3"/><path d="M8 6h8l-8 3 8 3-8 3 8 3H8"/></>,
+    activity: <><path d="M3 12h4l3-9 4 18 3-9h4"/></>,
+    trending: <><path d="M3 17l6-6 4 4 8-8"/><path d="M21 7v5h-5"/></>,
+    droplet: <><path d="M12 3s-6 6-6 11a6 6 0 0012 0c0-5-6-11-6-11z"/></>,
+    cloud: <><path d="M6 16a4 4 0 010-8 6 6 0 0112 0 4 4 0 010 8H6z"/></>,
+    waveform: <><path d="M2 12h3l2-6 4 12 4-12 2 6h5"/></>,
+    thermometer: <><path d="M10 14V5a2 2 0 014 0v9a4 4 0 11-4 0z"/></>,
+    battery: <><rect x="2" y="7" width="18" height="10" rx="2"/><path d="M22 11v2M6 11v2M10 11v2M14 11v2"/></>,
+    circle: <><circle cx="12" cy="12" r="9"/></>,
+    chip: <><rect x="6" y="6" width="12" height="12" rx="1"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></>,
+    ruler: <><path d="M3 17L17 3l4 4L7 21l-4-4z"/><path d="M8 12l2 2M12 8l2 2"/></>,
+    filter: <><path d="M3 4h18l-7 9v7l-4-2v-5L3 4z"/></>,
+    download: <><path d="M12 3v12M6 11l6 6 6-6M4 21h16"/></>,
+    print: <><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="1"/><path d="M6 17h12v4H6z"/></>,
+    external: <><path d="M14 3h7v7M10 14L21 3M5 5v14h14v-7"/></>,
+    play: <><path d="M6 4l14 8-14 8V4z"/></>,
+    pause: <><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></>,
+    plus: <><path d="M12 5v14M5 12h14"/></>,
+    minus: <><path d="M5 12h14"/></>,
+    refresh: <><path d="M4 12a8 8 0 0114-5l3 3M20 12a8 8 0 01-14 5l-3-3"/><path d="M17 3v5h-5M7 21v-5h5"/></>,
+    grid: <><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></>,
+    list: <><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></>,
+    info: <><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01"/></>,
+  };
+  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>{p[name] || p.info}</svg>;
+};
+
+/* ============================================================
+   HELPERS & SMALL COMPONENTS
+   ============================================================ */
+const Badge = ({ children, color='var(--orange)', bg }) => (
+  <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold tracking-wider uppercase mono"
+    style={{ color, background: bg || `rgba(255,107,26,0.12)`, border:`1px solid ${color}40` }}>{children}</span>
+);
+
+const Btn = ({ children, onClick, variant='primary', className='', icon, size='md' }) => {
+  const sizes = { sm:'px-3 py-1.5 text-xs', md:'px-5 py-2.5 text-sm', lg:'px-7 py-3.5 text-base' };
+  return (
+    <button onClick={onClick} className={`inline-flex items-center justify-center gap-2 rounded-lg font-bold transition-all duration-200 ${sizes[size]} ${variant==='primary'?'btn-primary':'btn-ghost'} ${className}`}>
+      {icon && <Icon name={icon} size={size==='lg'?20:16} />} {children}
+    </button>
+  );
+};
+
+const SectionTitle = ({ label, title, action, onAction, t }) => (
+  <div className="flex items-end justify-between mb-6">
+    <div>
+      {label && <div className="text-[11px] font-bold tracking-[0.2em] mb-1" style={{color:'var(--orange)'}}>{label}</div>}
+      <h2 className="text-2xl md:text-3xl font-black tracking-tight">{title}</h2>
+    </div>
+    {action && <button onClick={onAction} className="text-xs font-bold flex items-center gap-1 hover:gap-2 transition-all" style={{color:'var(--text2)'}}>{action} <Icon name="right" size={14}/></button>}
+  </div>
+);
+
+const DiffBadge = ({ d }) => {
+  const map = { Beginner:['#4ade80','Beginner'], Intermediate:['#ffd93d','Intermediate'], Advanced:['#ff8a4a','Advanced'], Expert:['#f87171','Expert'] };
+  const [c] = map[d] || ['#a0a0aa', d];
+  return <Badge color={c}>{d}</Badge>;
+};
+
+/* ============================================================
+   HEADER / NAV
+   ============================================================ */
+const Header = ({ page, setPage, t, lang, setLang, theme, setTheme, onSearch, bookmarkCount, onOpenBookmarks }) => {
+  const [scrolled, setScrolled] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  useEffect(() => {
+    const s = () => setScrolled(window.scrollY > 10);
+    window.addEventListener('scroll', s); return () => window.removeEventListener('scroll', s);
+  }, []);
+  const links = [
+    { id:'home', label:t.home, icon:'home' },
+    { id:'guides', label:t.guides, icon:'book' },
+    { id:'diagnose', label:t.diagnose, icon:'steth' },
+    { id:'specs', label:t.specs, icon:'gauge' },
+    { id:'brands', label:t.brands, icon:'grid' },
+    { id:'tools', label:t.tools, icon:'tool' },
+    { id:'calc', label:t.calc, icon:'calc' },
+    { id:'glossary', label:t.glossary, icon:'list' },
+  ];
+  return (
+    <header className="sticky top-0 z-50 transition-all" style={{ background: scrolled ? 'color-mix(in srgb, var(--bg) 88%, transparent)' : 'var(--bg)', backdropFilter:'blur(14px)', borderBottom:`1px solid ${scrolled?'var(--border)':'transparent'}` }}>
+      <div className="max-w-7xl mx-auto px-4 md:px-6">
+        <div className="flex items-center justify-between h-16">
+          <div className="flex items-center gap-3 cursor-pointer" onClick={()=>setPage('home')}>
+            <div className="w-9 h-9 rounded-lg flex items-center justify-center relative overflow-hidden" style={{background:'linear-gradient(135deg,#ff6b1a,#ff8a4a)'}}>
+              <span className="text-black font-black text-lg">M</span>
+            </div>
+            <div className="hidden sm:block">
+              <div className="text-sm font-black tracking-tight leading-none">MOTO <span style={{color:'var(--orange)'}}>EXPERT</span></div>
+              <div className="text-[9px] font-bold tracking-[0.15em] mt-0.5" style={{color:'var(--text3)'}}>MECHANIC KNOWLEDGE CENTER</div>
+            </div>
+          </div>
+          <nav className="hidden lg:flex items-center gap-1">
+            {links.slice(0,6).map(l => (
+              <button key={l.id} onClick={()=>setPage(l.id)} className={`nav-item px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 ${page===l.id?'active':''}`}>
+                <Icon name={l.icon} size={14}/> {l.label}
+              </button>
+            ))}
+          </nav>
+          <div className="flex items-center gap-1">
+            <button onClick={onSearch} className="p-2.5 rounded-lg nav-item" title={t.search}><Icon name="search" size={18}/></button>
+            <button onClick={onOpenBookmarks} className="p-2.5 rounded-lg nav-item relative" title={t.bookmarks}>
+              <Icon name="bookmarks" size={18}/>
+              {bookmarkCount>0 && <span className="absolute top-0.5 right-0.5 w-4 h-4 rounded-full text-[9px] font-bold flex items-center justify-center" style={{background:'var(--orange)',color:'#0a0a0c'}}>{bookmarkCount}</span>}
+            </button>
+            <button onClick={()=>setTheme(theme==='dark'?'light':'dark')} className="p-2.5 rounded-lg nav-item" title={t.theme}>
+              <Icon name={theme==='dark'?'sun':'moon'} size={18}/>
+            </button>
+            <button onClick={()=>setLang(lang==='id'?'en':'id')} className="hidden sm:flex px-2.5 py-2 rounded-lg nav-item items-center gap-1 text-xs font-bold mono" title={t.language}>
+              <Icon name="globe" size={14}/> {lang.toUpperCase()}
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+  );
+};
+
+/* ============================================================
+   HERO ENGINE VISUAL (SVG)
+   ============================================================ */
+const HeroVisual = () => {
+  const [stroke, setStroke] = useState(0);
+  useEffect(() => {
+    const t = setInterval(() => setStroke(s => (s+1)%4), 2000);
+    return () => clearInterval(t);
+  }, []);
+  const strokes = [
+    { name:'INTAKE', color:'#60a5fa', pY: 130, intakeOpen: true, exhaustOpen: false },
+    { name:'COMPRESSION', color:'#ffd93d', pY: 60, intakeOpen: false, exhaustOpen: false },
+    { name:'POWER', color:'#ff6b1a', pY: 130, intakeOpen: false, exhaustOpen: false },
+    { name:'EXHAUST', color:'#f87171', pY: 60, intakeOpen: false, exhaustOpen: true },
+  ];
+  const s = strokes[stroke];
+  return (
+    <div className="relative w-full aspect-square max-w-md mx-auto">
+      <div className="absolute inset-0 rounded-3xl grid-bg opacity-40"></div>
+      <div className="absolute inset-0 rounded-3xl" style={{background:'radial-gradient(circle at 50% 50%, rgba(255,107,26,0.15), transparent 70%)'}}></div>
+      <div className="absolute inset-0 rounded-3xl" style={{border:'1px solid var(--border)'}}></div>
+      <svg viewBox="0 0 300 300" className="relative w-full h-full p-4">
+        {/* Cylinder */}
+        <rect x="90" y="50" width="120" height="170" rx="4" fill="var(--surface3)" stroke="var(--border2)" strokeWidth="2"/>
+        <rect x="95" y="55" width="110" height="160" rx="2" fill="var(--surface)" stroke="var(--border)" strokeWidth="1"/>
+        {/* Head */}
+        <rect x="85" y="30" width="130" height="30" rx="3" fill="var(--surface2)" stroke="var(--border2)" strokeWidth="2"/>
+        {/* Intake valve */}
+        <line x1="110" y1="30" x2="110" y2={s.intakeOpen?70:60} stroke="#60a5fa" strokeWidth="3" strokeLinecap="round" style={{transition:'all 0.6s'}}/>
+        <circle cx="110" cy={s.intakeOpen?70:60} r="4" fill="#60a5fa" style={{transition:'all 0.6s'}}/>
+        {/* Exhaust valve */}
+        <line x1="190" y1="30" x2="190" y2={s.exhaustOpen?70:60} stroke="#f87171" strokeWidth="3" strokeLinecap="round" style={{transition:'all 0.6s'}}/>
+        <circle cx="190" cy={s.exhaustOpen?70:60} r="4" fill="#f87171" style={{transition:'all 0.6s'}}/>
+        {/* Spark plug */}
+        <rect x="145" y="20" width="10" height="20" fill="#ffd93d"/>
+        {stroke===2 && <circle cx="150" cy="45" r="8" fill="#ffd93d" opacity="0.8" className="pulse-glow"/>}
+        {/* Piston */}
+        <g style={{transition:'transform 0.9s cubic-bezier(0.4,0,0.2,1)', transform:`translateY(${s.pY - 130}px)`}}>
+          <rect x="100" y="130" width="100" height="30" rx="3" fill="url(#pistonGrad)" stroke="#888" strokeWidth="1"/>
+          <line x1="105" y1="135" x2="195" y2="135" stroke="#666" strokeWidth="2"/>
+          <line x1="105" y1="140" x2="195" y2="140" stroke="#666" strokeWidth="2"/>
+        </g>
+        {/* Conrod */}
+        <line x1="150" y1={s.pY + 15} x2="150" y2={s.pY + 60} stroke="#a0a0aa" strokeWidth="4" strokeLinecap="round" style={{transition:'all 0.9s'}}/>
+        {/* Crankshaft */}
+        <circle cx="150" cy="235" r="30" fill="var(--surface3)" stroke="var(--border2)" strokeWidth="2"/>
+        <circle cx="150" cy="235" r="12" fill="var(--surface)" stroke="#888" strokeWidth="2"/>
+        <g style={{transformOrigin:'150px 235px', transition:'transform 0.9s cubic-bezier(0.4,0,0.2,1)', transform:`rotate(${stroke * 90}deg)`}}>
+          <line x1="150" y1="235" x2="150" y2="205" stroke="#ff6b1a" strokeWidth="3" strokeLinecap="round"/>
+        </g>
+        <defs>
+          <linearGradient id="pistonGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#9a9aa3"/>
+            <stop offset="100%" stopColor="#55555f"/>
+          </linearGradient>
+        </defs>
+      </svg>
+      <div className="absolute top-4 left-4 flex items-center gap-2">
+        <div className="w-2 h-2 rounded-full" style={{background:s.color, boxShadow:`0 0 12px ${s.color}`}}></div>
+        <div className="text-xs font-black mono tracking-wider" style={{color:s.color}}>{s.name}</div>
+      </div>
+      <div className="absolute bottom-4 left-4 right-4">
+        <div className="text-[10px] font-bold tracking-wider mono mb-1" style={{color:'var(--text3)'}}>4-STROKE CYCLE</div>
+        <div className="flex gap-1">
+          {strokes.map((st,i) => (
+            <div key={i} className="flex-1 h-1 rounded-full" style={{background: i===stroke?st.color:'var(--surface3)', transition:'background 0.3s'}}></div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+/* ============================================================
+   HOME PAGE
+   ============================================================ */
+const Home = ({ setPage, t, lang, onSearch, onOpenGuide, onOpenSymptom }) => {
+  const featured = GUIDES.slice(0,3);
+  const popular = SYMPTOMS.slice(0,6);
+  const latest = GUIDES.slice(3,6);
+  const maint = GUIDES.filter(g=>g.cat==='maintenance').concat(GUIDES.filter(g=>g.cat==='transmission')).slice(0,3);
+
+  const stats = [
+    { label:'Panduan Perbaikan', value: GUIDES.length, suffix:'+' },
+    { label:'Sistem Motor', value: CATS.length, suffix:'' },
+    { label:'Kategori Perbaikan', value: CATS.reduce((a,c)=>a+c.subs.length,0), suffix:'+' },
+    { label:'Model Motor', value: BRANDS.reduce((a,b)=>a+b.models.length,0), suffix:'' },
+  ];
+
+  return (
+    <div className="fade-in">
+      {/* HERO */}
+      <section className="relative overflow-hidden">
+        <div className="absolute inset-0 grid-bg opacity-30"></div>
+        <div className="absolute top-0 left-1/4 w-96 h-96 rounded-full blur-[120px] opacity-20" style={{background:'var(--orange)'}}></div>
+        <div className="relative max-w-7xl mx-auto px-4 md:px-6 pt-10 md:pt-20 pb-12 md:pb-20">
+          <div className="grid lg:grid-cols-2 gap-12 items-center">
+            <div>
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full mb-6" style={{background:'var(--surface2)', border:'1px solid var(--border)'}}>
+                <div className="w-1.5 h-1.5 rounded-full pulse-glow" style={{background:'var(--green)'}}></div>
+                <span className="text-[10px] font-bold tracking-wider mono" style={{color:'var(--text2)'}}>PROFESSIONAL GRADE · TRUSTED BY MECHANICS</span>
+              </div>
+              <h1 className="text-4xl md:text-6xl lg:text-7xl font-black leading-[0.95] tracking-tight mb-6">
+                MASTER<br/>EVERY <span style={{color:'var(--orange)'}}>ENGINE.</span><br/>FIX EVERY<br/>PROBLEM.
+              </h1>
+              <p className="text-base md:text-lg mb-8 max-w-lg" style={{color:'var(--text2)'}}>
+                The Ultimate Motorcycle Repair & Diagnostic Knowledge Platform. Panduan teknis, diagnosis interaktif, dan spesifikasi terverifikasi untuk mekanik profesional.
+              </p>
+              <div className="flex flex-wrap gap-3 mb-8">
+                <Btn onClick={()=>setPage('guides')} size="lg" icon="book">{t.explore}</Btn>
+                <Btn onClick={()=>setPage('diagnose')} variant="ghost" size="lg" icon="steth">{t.diagnoseBtn}</Btn>
+              </div>
+              {/* Search */}
+              <button onClick={onSearch} className="w-full max-w-lg flex items-center gap-3 px-4 py-3.5 rounded-xl text-left group transition-all" style={{background:'var(--surface)', border:'1px solid var(--border)'}}>
+                <Icon name="search" size={20} className="text-[var(--text3)] group-hover:text-[var(--orange)]"/>
+                <span className="text-sm flex-1" style={{color:'var(--text3)'}}>{t.search}</span>
+                <kbd className="hidden sm:inline-flex px-2 py-1 rounded text-[10px] font-bold mono" style={{background:'var(--surface3)', color:'var(--text2)'}}>⌘K</kbd>
+              </button>
+            </div>
+            <div className="relative">
+              <HeroVisual/>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* STATS */}
+      <section className="border-y" style={{borderColor:'var(--border)', background:'var(--surface)'}}>
+        <div className="max-w-7xl mx-auto px-4 md:px-6 py-8">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+            {stats.map((s,i) => (
+              <div key={i} className="text-center md:text-left">
+                <div className="text-3xl md:text-4xl font-black tracking-tight" style={{color:'var(--orange)'}}>
+                  {s.value}<span className="text-xl">{s.suffix}</span>
+                </div>
+                <div className="text-xs font-bold mt-1" style={{color:'var(--text2)'}}>{s.label}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* CATEGORIES */}
+      <section className="max-w-7xl mx-auto px-4 md:px-6 py-12 md:py-16">
+        <SectionTitle label="SYSTEM CATEGORIES" title="Jelajahi Sistem Motor" action={t.viewAll} onAction={()=>setPage('guides')} t={t}/>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
+          {CATS.map((c,i) => (
+            <button key={c.id} onClick={()=>setPage('guides',{cat:c.id})} className="card card-hover rounded-xl p-4 md:p-5 text-left group">
+              <div className="w-10 h-10 rounded-lg flex items-center justify-center mb-3 transition-transform group-hover:scale-110" style={{background:`${c.color}15`, color:c.color}}>
+                <Icon name={c.icon} size={22}/>
+              </div>
+              <div className="text-sm font-black mb-1 leading-tight">{c.name}</div>
+              <div className="text-[11px] leading-snug line-clamp-2" style={{color:'var(--text3)'}}>{c.desc}</div>
+              <div className="mt-3 flex items-center gap-1 text-[10px] font-bold" style={{color:c.color}}>
+                {c.subs.length} topik <Icon name="right" size={10}/>
+              </div>
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {/* FEATURED GUIDES */}
+      <section className="max-w-7xl mx-auto px-4 md:px-6 py-12">
+        <SectionTitle label="FEATURED GUIDES" title={t.featured} action={t.viewAll} onAction={()=>setPage('guides')} t={t}/>
+        <div className="grid md:grid-cols-3 gap-4">
+          {featured.map(g => <GuideCard key={g.id} guide={g} onClick={()=>onOpenGuide(g.id)} t={t}/>)}
+        </div>
+      </section>
+
+      {/* POPULAR TROUBLESHOOTING */}
+      <section className="max-w-7xl mx-auto px-4 md:px-6 py-12">
+        <SectionTitle label="TROUBLESHOOTING" title={t.popular} action={t.viewAll} onAction={()=>setPage('diagnose')} t={t}/>
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+          {popular.map(s => (
+            <button key={s.id} onClick={()=>onOpenSymptom(s.id)} className="card card-hover rounded-lg p-3 text-left">
+              <div className="w-8 h-8 rounded-lg flex items-center justify-center mb-2" style={{background:'var(--orange-glow)', color:'var(--orange)'}}>
+                <Icon name={s.icon} size={16}/>
+              </div>
+              <div className="text-xs font-bold leading-snug">{s.name}</div>
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {/* LATEST + MAINTENANCE */}
+      <section className="max-w-7xl mx-auto px-4 md:px-6 py-12">
+        <div className="grid lg:grid-cols-3 gap-8">
+          <div className="lg:col-span-2">
+            <SectionTitle label="TECHNICAL" title={t.latest} t={t}/>
+            <div className="space-y-3">
+              {latest.map(g => (
+                <button key={g.id} onClick={()=>onOpenGuide(g.id)} className="card card-hover rounded-xl p-4 flex items-center gap-4 text-left w-full">
+                  <div className="w-12 h-12 rounded-lg flex items-center justify-center shrink-0" style={{background:`${CATS.find(c=>c.id===g.cat).color}15`, color:CATS.find(c=>c.id===g.cat).color}}>
+                    <Icon name={CATS.find(c=>c.id===g.cat).icon} size={22}/>
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="text-sm font-bold truncate">{g.title}</div>
+                    <div className="text-xs mt-0.5 truncate" style={{color:'var(--text3)'}}>{g.subtitle}</div>
+                  </div>
+                  <Icon name="right" size={16} className="text-[var(--text3)] shrink-0"/>
+                </button>
+              ))}
+            </div>
+          </div>
+          <div>
+            <SectionTitle label="MAINTENANCE" title={t.maint} t={t}/>
+            <div className="space-y-3">
+              {maint.map(g => (
+                <button key={g.id} onClick={()=>onOpenGuide(g.id)} className="card card-hover rounded-xl p-4 text-left w-full">
+                  <div className="flex items-center gap-2 mb-1">
+                    <DiffBadge d={g.difficulty}/>
+                    <span className="text-[10px] font-bold mono" style={{color:'var(--text3)'}}>{g.time}</span>
+                  </div>
+                  <div className="text-sm font-bold leading-tight">{g.title}</div>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* CTA */}
+      <section className="max-w-7xl mx-auto px-4 md:px-6 py-16">
+        <div className="relative rounded-2xl overflow-hidden p-8 md:p-12" style={{background:'linear-gradient(135deg, var(--surface2), var(--surface))', border:'1px solid var(--border)'}}>
+          <div className="absolute top-0 right-0 w-64 h-64 rounded-full blur-[100px] opacity-20" style={{background:'var(--orange)'}}></div>
+          <div className="relative max-w-2xl">
+            <h2 className="text-3xl md:text-4xl font-black mb-3">Belajar, Diagnosis, Perbaiki — Semua di Satu Platform.</h2>
+            <p className="mb-6" style={{color:'var(--text2)'}}>Akses pengetahuan mekanik kelas dunia. Konten disusun oleh engineer & master mechanic dengan referensi service manual resmi.</p>
+            <div className="flex flex-wrap gap-3">
+              <Btn onClick={()=>setPage('guides')} icon="book">Mulai Belajar</Btn>
+              <Btn onClick={()=>setPage('diagnose')} variant="ghost" icon="steth">Diagnosis Interaktif</Btn>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+};
+
+const GuideCard = ({ guide, onClick, t }) => {
+  const cat = CATS.find(c=>c.id===guide.cat);
+  return (
+    <button onClick={onClick} className="card card-hover rounded-xl p-5 text-left group h-full flex flex-col">
+      <div className="flex items-center gap-2 mb-3">
+        <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{background:`${cat.color}15`, color:cat.color}}>
+          <Icon name={cat.icon} size={16}/>
+        </div>
+        <span className="text-[10px] font-bold tracking-wider mono" style={{color:cat.color}}>{cat.name.toUpperCase()}</span>
+      </div>
+      <h3 className="text-sm font-black leading-tight mb-2 group-hover:text-[var(--orange)] transition-colors">{guide.title}</h3>
+      <p className="text-xs leading-relaxed line-clamp-2 flex-1" style={{color:'var(--text2)'}}>{guide.subtitle}</p>
+      <div className="flex items-center gap-2 mt-3 pt-3" style={{borderTop:'1px solid var(--border)'}}>
+        <DiffBadge d={guide.difficulty}/>
+        <span className="text-[10px] font-bold mono flex items-center gap-1" style={{color:'var(--text3)'}}><Icon name="clock" size={10}/>{guide.time}</span>
+      </div>
+    </button>
+  );
+};
+
+/* ============================================================
+   GUIDES PAGE
+   ============================================================ */
+const GuidesPage = ({ t, initialCat, onOpenGuide, bookmarks, toggleBookmark }) => {
+  const [activeCat, setActiveCat] = useState(initialCat || 'all');
+  const [q, setQ] = useState('');
+  useEffect(() => { if (initialCat) setActiveCat(initialCat); }, [initialCat]);
+  const filtered = useMemo(() => {
+    return GUIDES.filter(g => {
+      if (activeCat !== 'all' && g.cat !== activeCat) return false;
+      if (q && !(g.title+g.subtitle+g.symptoms.join(' ')+g.causes.join(' ')).toLowerCase().includes(q.toLowerCase())) return false;
+      return true;
+    });
+  }, [activeCat, q]);
+  return (
+    <div className="fade-in max-w-7xl mx-auto px-4 md:px-6 py-8">
+      <div className="mb-8">
+        <div className="text-[11px] font-bold tracking-[0.2em] mb-2" style={{color:'var(--orange)'}}>REPAIR MANUAL LIBRARY</div>
+        <h1 className="text-3xl md:text-4xl font-black mb-2">Panduan Perbaikan</h1>
+        <p style={{color:'var(--text2)'}} className="text-sm">Prosedur terdokumentasi untuk setiap sistem motor. Disusun mengikuti standar service manual profesional.</p>
+      </div>
+      <div className="flex flex-col md:flex-row gap-3 mb-6">
+        <div className="relative flex-1">
+          <Icon name="search" size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text3)]"/>
+          <input value={q} onChange={e=>setQ(e.target.value)} placeholder="Cari panduan..." className="w-full pl-10 pr-4 py-2.5 rounded-lg text-sm"/>
+        </div>
+        <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+          <button onClick={()=>setActiveCat('all')} className={`chip px-3 py-2 rounded-lg text-xs font-bold whitespace-nowrap ${activeCat==='all'?'!border-[var(--orange)] !text-[var(--orange)]':''}`}>Semua</button>
+          {CATS.map(c => (
+            <button key={c.id} onClick={()=>setActiveCat(c.id)} className={`chip px-3 py-2 rounded-lg text-xs font-bold whitespace-nowrap flex items-center gap-1.5 ${activeCat===c.id?'!border-[var(--orange)] !text-[var(--orange)]':''}`}>
+              <Icon name={c.icon} size={12}/> {c.name.split(' ')[0]}
+            </button>
+          ))}
+        </div>
+      </div>
+      {activeCat !== 'all' && (
+        <div className="card rounded-xl p-4 mb-6">
+          <div className="flex items-center gap-3 mb-3">
+            <div className="w-10 h-10 rounded-lg flex items-center justify-center" style={{background:`${CATS.find(c=>c.id===activeCat).color}15`, color:CATS.find(c=>c.id===activeCat).color}}>
+              <Icon name={CATS.find(c=>c.id===activeCat).icon} size={20}/>
+            </div>
+            <div>
+              <div className="text-sm font-black">{CATS.find(c=>c.id===activeCat).name}</div>
+              <div className="text-xs" style={{color:'var(--text3)'}}>{CATS.find(c=>c.id===activeCat).desc}</div>
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            {CATS.find(c=>c.id===activeCat).subs.map((s,i) => (
+              <span key={i} className="chip px-2 py-1 rounded text-[10px] font-semibold mono">{s}</span>
+            ))}
+          </div>
+        </div>
+      )}
+      <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {filtered.map(g => (
+          <div key={g.id} className="relative">
+            <GuideCard guide={g} onClick={()=>onOpenGuide(g.id)} t={t}/>
+            <button onClick={(e)=>{e.stopPropagation(); toggleBookmark(g.id);}} className="absolute top-3 right-3 p-1.5 rounded-lg transition-colors" style={{color: bookmarks.includes(g.id)?'var(--orange)':'var(--text3)', background:'var(--surface2)'}} title={t.bookmark}>
+              <Icon name="bookmarks" size={14}/>
+            </button>
+          </div>
+        ))}
+      </div>
+      {filtered.length===0 && <div className="text-center py-16" style={{color:'var(--text3)'}}>Tidak ada panduan yang cocok.</div>}
+    </div>
+  );
+};
+
+/* ============================================================
+   GUIDE DETAIL
+   ============================================================ */
+const GuideDetail = ({ guide, t, onBack, onOpenGuide, bookmarks, toggleBookmark }) => {
+  const cat = CATS.find(c=>c.id===guide.cat);
+  const [checked, setChecked] = useState({});
+  const [sectionsDone, setSectionsDone] = useState({});
+  const key = `motoexpert-checklist-${guide.id}`;
+  useEffect(() => {
+    try { setChecked(JSON.parse(localStorage.getItem(key) || '{}')); } catch(e) { setChecked({}); }
+  }, [guide.id]);
+  useEffect(() => {
+    localStorage.setItem(key, JSON.stringify(checked));
+  }, [checked, key]);
+  const allSteps = [
+    ...guide.prep.map(s => ({sec:'Persiapan', txt:s})),
+    ...guide.disassembly.map(s => ({sec:'Pembongkaran', txt:s})),
+    ...guide.inspection.map(s => ({sec:'Pemeriksaan', txt:s})),
+    ...guide.repair.map(s => ({sec:'Perbaikan', txt:s})),
+    ...guide.reassembly.map(s => ({sec:'Pemasangan', txt:s})),
+    ...guide.testing.map(s => ({sec:'Pengujian', txt:s})),
+  ];
+  const doneCount = Object.values(checked).filter(Boolean).length;
+  const progress = Math.round(doneCount/allSteps.length*100);
+  const sections = [
+    { key:'prep', label:'Persiapan', icon:'info', steps:guide.prep, color:'#60a5fa' },
+    { key:'disassembly', label:'Pembongkaran', icon:'tool', steps:guide.disassembly, color:'#ffd93d' },
+    { key:'inspection', label:'Pemeriksaan', icon:'gauge', steps:guide.inspection, color:'#ff8a4a' },
+    { key:'repair', label:'Perbaikan', icon:'wrench', steps:guide.repair, color:'#ff6b1a' },
+    { key:'reassembly', label:'Pemasangan Kembali', icon:'gear', steps:guide.reassembly, color:'#4ade80' },
+    { key:'testing', label:'Pengujian Setelah Perbaikan', icon:'check', steps:guide.testing, color:'#a78bfa' },
+  ];
+  const related = GUIDES.filter(g => g.cat===guide.cat && g.id!==guide.id).slice(0,3);
+  return (
+    <div className="fade-in max-w-5xl mx-auto px-4 md:px-6 py-8">
+      <button onClick={onBack} className="flex items-center gap-1.5 text-xs font-bold mb-6 hover:gap-2.5 transition-all" style={{color:'var(--text2)'}}><Icon name="left" size={14}/>Kembali</button>
+      <div className="flex items-center gap-2 mb-3 flex-wrap">
+        <div className="flex items-center gap-1.5 px-2.5 py-1 rounded" style={{background:`${cat.color}15`, color:cat.color}}>
+          <Icon name={cat.icon} size={12}/><span className="text-[10px] font-bold tracking-wider mono">{cat.name.toUpperCase()}</span>
+        </div>
+        <DiffBadge d={guide.difficulty}/>
+        <span className="text-[10px] font-bold mono flex items-center gap-1" style={{color:'var(--text3)'}}><Icon name="clock" size={10}/>{guide.time}</span>
+        {guide.certRequired && <Badge color="#f87171"><Icon name="alert" size={10} className="mr-1"/>{t.cert}</Badge>}
+        <button onClick={()=>toggleBookmark(guide.id)} className="ml-auto flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded" style={{color: bookmarks.includes(guide.id)?'var(--orange)':'var(--text3)', background:'var(--surface2)'}}>
+          <Icon name="bookmarks" size={12}/> {bookmarks.includes(guide.id)?t.bookmarked:t.bookmark}
+        </button>
+      </div>
+      <h1 className="text-3xl md:text-4xl font-black leading-tight mb-2">{guide.title}</h1>
+      <p className="text-sm mb-6" style={{color:'var(--text2)'}}>{guide.subtitle}</p>
+
+      {/* Progress */}
+      <div className="card rounded-xl p-4 mb-6 sticky top-16 z-40">
+        <div className="flex items-center justify-between mb-2">
+          <div className="text-xs font-bold tracking-wider mono" style={{color:'var(--text2)'}}>{t.progress.toUpperCase()}</div>
+          <div className="text-sm font-black mono" style={{color:'var(--orange)'}}>{progress}% <span className="text-xs" style={{color:'var(--text3)'}}>({doneCount}/{allSteps.length})</span></div>
+        </div>
+        <div className="h-1.5 rounded-full overflow-hidden" style={{background:'var(--surface3)'}}>
+          <div className="h-full rounded-full transition-all duration-500" style={{width:`${progress}%`, background:'linear-gradient(90deg, var(--orange), #ff8a4a)'}}></div>
+        </div>
+        <button onClick={()=>{if(confirm('Reset checklist?')) setChecked({});}} className="text-[10px] font-bold mt-2" style={{color:'var(--text3)'}}>{t.reset}</button>
+      </div>
+
+      {/* Symptoms & Causes */}
+      <div className="grid md:grid-cols-2 gap-4 mb-6">
+        <div className="card rounded-xl p-5">
+          <div className="flex items-center gap-2 mb-3"><Icon name="activity" size={16} className="text-[var(--orange)]"/><div className="text-sm font-black">{t.symptoms}</div></div>
+          <ul className="space-y-1.5">
+            {guide.symptoms.map((s,i) => <li key={i} className="text-xs flex gap-2" style={{color:'var(--text2)'}}><span style={{color:'var(--orange)'}}>▸</span>{s}</li>)}
+          </ul>
+        </div>
+        <div className="card rounded-xl p-5">
+          <div className="flex items-center gap-2 mb-3"><Icon name="alert" size={16} className="text-[var(--red)]"/><div className="text-sm font-black">{t.causes}</div></div>
+          <ul className="space-y-1.5">
+            {guide.causes.map((s,i) => <li key={i} className="text-xs flex gap-2" style={{color:'var(--text2)'}}><span style={{color:'var(--red)'}}>▸</span>{s}</li>)}
+          </ul>
+        </div>
+      </div>
+
+      {/* Tools & Parts */}
+      <div className="grid md:grid-cols-2 gap-4 mb-6">
+        <div className="card rounded-xl p-5">
+          <div className="flex items-center gap-2 mb-3"><Icon name="tool" size={16} className="text-[var(--yellow)]"/><div className="text-sm font-black">{t.toolsReq}</div></div>
+          <div className="flex flex-wrap gap-1.5">
+            {guide.tools.map((s,i) => <span key={i} className="chip px-2 py-1 rounded text-[10px] font-semibold mono">{s}</span>)}
+          </div>
+        </div>
+        <div className="card rounded-xl p-5">
+          <div className="flex items-center gap-2 mb-3"><Icon name="gear" size={16} className="text-[var(--green)]"/><div className="text-sm font-black">Spare Part</div></div>
+          <div className="flex flex-wrap gap-1.5">
+            {guide.parts.map((s,i) => <span key={i} className="chip px-2 py-1 rounded text-[10px] font-semibold mono">{s}</span>)}
+          </div>
+        </div>
+      </div>
+
+      {/* Safety */}
+      <div className="safety-banner rounded-xl p-4 mb-6">
+        <div className="flex items-start gap-3">
+          <Icon name="alert" size={18} className="text-[var(--orange)] mt-0.5 shrink-0"/>
+          <div>
+            <div className="text-xs font-black mb-1" style={{color:'var(--orange)'}}>{t.safety.toUpperCase()}</div>
+            <div className="text-xs leading-relaxed" style={{color:'var(--text2)'}}>{guide.safety}</div>
+          </div>
+        </div>
+      </div>
+
+      {/* Steps */}
+      <div className="space-y-5">
+        {sections.map(sec => (
+          <div key={sec.key} className="card rounded-xl p-5">
+            <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center gap-2">
+                <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{background:`${sec.color}15`, color:sec.color}}>
+                  <Icon name={sec.icon} size={14}/>
+                </div>
+                <div className="text-sm font-black">{sec.label}</div>
+              </div>
+              <div className="text-[10px] font-bold mono" style={{color:'var(--text3)'}}>{sec.steps.length} LANGKAH</div>
+            </div>
+            <div className="space-y-2">
+              {sec.steps.map((s,i) => {
+                const k = `${sec.key}-${i}`;
+                return (
+                  <label key={k} className="flex items-start gap-3 p-2.5 rounded-lg cursor-pointer transition-colors" style={{background: checked[k]?'var(--surface3)':'transparent'}}>
+                    <input type="checkbox" checked={!!checked[k]} onChange={(e)=>setChecked(c=>({...c,[k]:e.target.checked}))} className="mt-0.5 w-4 h-4 accent-[var(--orange)] shrink-0"/>
+                    <div className="flex-1">
+                      <div className="text-xs leading-relaxed" style={{color: checked[k]?'var(--text3)':'var(--text)', textDecoration: checked[k]?'line-through':'none'}}>
+                        <span className="font-black mono mr-2" style={{color:sec.color}}>{String(i+1).padStart(2,'0')}</span>{s}
+                      </div>
+                    </div>
+                  </label>
+                );
+              })}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Pro Tips */}
+      <div className="mt-6 rounded-xl p-5" style={{background:'linear-gradient(135deg, rgba(255,107,26,0.08), rgba(255,107,26,0.02))', border:'1px solid rgba(255,107,26,0.3)'}}>
+        <div className="flex items-center gap-2 mb-2"><Icon name="zap" size={16} className="text-[var(--orange)]"/><div className="text-sm font-black" style={{color:'var(--orange)'}}>TIPS MEKANIK PROFESIONAL</div></div>
+        <p className="text-xs leading-relaxed" style={{color:'var(--text2)'}}>{guide.tips}</p>
+      </div>
+
+      {/* Related */}
+      {related.length>0 && (
+        <div className="mt-10">
+          <SectionTitle label="RELATED" title="Panduan Terkait" t={t}/>
+          <div className="grid md:grid-cols-3 gap-3">
+            {related.map(g => <GuideCard key={g.id} guide={g} onClick={()=>onOpenGuide(g.id)} t={t}/>)}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+/* ============================================================
+   DIAGNOSTIC WIZARD
+   ============================================================ */
+const DiagnosticPage = ({ t, initialSymptom, onOpenGuide }) => {
+  const [step, setStep] = useState(initialSymptom ? 2 : 0);
+  const [brand, setBrand] = useState('');
+  const [model, setModel] = useState('');
+  const [year, setYear] = useState('');
+  const [symptom, setSymptom] = useState(initialSymptom || '');
+  useEffect(() => {
+    if (initialSymptom) { setSymptom(initialSymptom); setStep(2); }
+  }, [initialSymptom]);
+  const brands = BRANDS;
+  const selectedBrand = BRANDS.find(b=>b.id===brand);
+  const sym = SYMPTOMS.find(s=>s.id===symptom);
+
+  return (
+    <div className="fade-in max-w-5xl mx-auto px-4 md:px-6 py-8">
+      <div className="mb-8">
+        <div className="text-[11px] font-bold tracking-[0.2em] mb-2" style={{color:'var(--orange)'}}>SMART DIAGNOSTIC ENGINE</div>
+        <h1 className="text-3xl md:text-4xl font-black mb-2">Diagnosis Interaktif</h1>
+        <p style={{color:'var(--text2)'}} className="text-sm">Pilih gejala → dapatkan kemungkinan penyebab, urutan pemeriksaan, dan solusi. Lakukan pengukuran untuk konfirmasi.</p>
+      </div>
+
+      {/* Steps indicator */}
+      <div className="flex items-center gap-2 mb-8">
+        {['Info Motor','Gejala','Hasil'].map((s,i) => (
+          <React.Fragment key={i}>
+            <div className="flex items-center gap-2">
+              <div className="w-7 h-7 rounded-full flex items-center justify-center text-xs font-black mono transition-all" style={{background: i<=step?'var(--orange)':'var(--surface3)', color: i<=step?'#0a0a0c':'var(--text3)'}}>
+                {i+1}
+              </div>
+              <div className="text-xs font-bold hidden sm:block" style={{color: i===step?'var(--orange)':'var(--text3)'}}>{s}</div>
+            </div>
+            {i<2 && <div className="flex-1 h-0.5" style={{background: i<step?'var(--orange)':'var(--border)'}}></div>}
+          </React.Fragment>
+        ))}
+      </div>
+
+      {step===0 && (
+        <div className="card rounded-xl p-6 fade-in">
+          <div className="text-sm font-black mb-1">{t.selectBike}</div>
+          <div className="text-xs mb-4" style={{color:'var(--text3)'}}>Boleh dilewati jika hanya ingin melihat kemungkinan penyebab umum.</div>
+          <div className="grid md:grid-cols-3 gap-3">
+            <div>
+              <label className="text-[10px] font-bold tracking-wider block mb-1.5" style={{color:'var(--text2)'}}>MEREK</label>
+              <select value={brand} onChange={e=>{setBrand(e.target.value);setModel('');}} className="w-full px-3 py-2.5 rounded-lg text-sm">
+                <option value="">— Pilih —</option>
+                {brands.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}
+              </select>
+            </div>
+            <div>
+              <label className="text-[10px] font-bold tracking-wider block mb-1.5" style={{color:'var(--text2)'}}>MODEL</label>
+              <select value={model} onChange={e=>setModel(e.target.value)} disabled={!selectedBrand} className="w-full px-3 py-2.5 rounded-lg text-sm disabled:opacity-50">
+                <option value="">— Pilih —</option>
+                {selectedBrand && selectedBrand.models.map(m => <option key={m.name} value={m.name}>{m.name}</option>)}
+              </select>
+            </div>
+            <div>
+              <label className="text-[10px] font-bold tracking-wider block mb-1.5" style={{color:'var(--text2)'}}>TAHUN</label>
+              <input value={year} onChange={e=>setYear(e.target.value)} placeholder="2020–2023" className="w-full px-3 py-2.5 rounded-lg text-sm"/>
+            </div>
+          </div>
+          <div className="flex gap-2 mt-6">
+            <Btn onClick={()=>setStep(1)} icon="right">Lanjut ke Gejala</Btn>
+            <Btn onClick={()=>setStep(1)} variant="ghost">Lewati</Btn>
+          </div>
+        </div>
+      )}
+
+      {step===1 && (
+        <div className="fade-in">
+          <div className="text-sm font-black mb-4">{t.selectSymptom}</div>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {SYMPTOMS.map(s => (
+              <button key={s.id} onClick={()=>{setSymptom(s.id);setStep(2);}} className={`card card-hover rounded-xl p-4 text-left ${symptom===s.id?'!border-[var(--orange)]':''}`}>
+                <div className="w-9 h-9 rounded-lg flex items-center justify-center mb-2" style={{background:'var(--orange-glow)', color:'var(--orange)'}}>
+                  <Icon name={s.icon} size={18}/>
+                </div>
+                <div className="text-sm font-bold leading-tight">{s.name}</div>
+              </button>
+            ))}
+          </div>
+          <div className="mt-6"><Btn onClick={()=>setStep(0)} variant="ghost" icon="left">{t.prev}</Btn></div>
+        </div>
+      )}
+
+      {step===2 && sym && (
+        <div className="fade-in">
+          <div className="card rounded-xl p-5 mb-4">
+            <div className="flex items-start gap-3">
+              <div className="w-12 h-12 rounded-lg flex items-center justify-center shrink-0" style={{background:'var(--orange-glow)', color:'var(--orange)'}}>
+                <Icon name={sym.icon} size={24}/>
+              </div>
+              <div className="flex-1">
+                <div className="text-[10px] font-bold tracking-wider mb-1" style={{color:'var(--orange)'}}>GEJALA TERPILIH</div>
+                <div className="text-lg font-black leading-tight">{sym.name}</div>
+                {selectedBrand && <div className="text-xs mt-1" style={{color:'var(--text3)'}}>{selectedBrand.name} {model} {year && `· ${year}`}</div>}
+              </div>
+            </div>
+          </div>
+
+          <div className="safety-banner rounded-xl p-3 mb-4 flex gap-2 items-start">
+            <Icon name="info" size={14} className="text-[var(--orange)] mt-0.5 shrink-0"/>
+            <div className="text-[11px] leading-relaxed" style={{color:'var(--text2)'}}>{t.disclaimer}</div>
+          </div>
+
+          <div className="grid md:grid-cols-2 gap-4 mb-4">
+            <div className="card rounded-xl p-5">
+              <div className="flex items-center gap-2 mb-3"><span className="w-5 h-5 rounded flex items-center justify-center text-[10px] font-black" style={{background:'var(--red)', color:'#fff'}}>1</span><div className="text-sm font-black">Kemungkinan Penyebab</div></div>
+              <ul className="space-y-1.5">
+                {sym.causes.map((c,i) => <li key={i} className="text-xs flex gap-2" style={{color:'var(--text2)'}}><span style={{color:'var(--red)'}}>▸</span>{c}</li>)}
+              </ul>
+            </div>
+            <div className="card rounded-xl p-5">
+              <div className="flex items-center gap-2 mb-3"><span className="w-5 h-5 rounded flex items-center justify-center text-[10px] font-black" style={{background:'var(--yellow)', color:'#0a0a0c'}}>2</span><div className="text-sm font-black">Komponen yang Diperiksa</div></div>
+              <ul className="space-y-1.5">
+                {sym.checks.map((c,i) => <li key={i} className="text-xs flex gap-2" style={{color:'var(--text2)'}}><span style={{color:'var(--yellow)'}}>▸</span>{c}</li>)}
+              </ul>
+            </div>
+          </div>
+
+          <div className="card rounded-xl p-5 mb-4">
+            <div className="flex items-center gap-2 mb-3"><span className="w-5 h-5 rounded flex items-center justify-center text-[10px] font-black" style={{background:'var(--orange)', color:'#0a0a0c'}}>3</span><div className="text-sm font-black">Urutan Pemeriksaan</div></div>
+            <div className="space-y-2">
+              {sym.steps.map((s,i) => (
+                <div key={i} className="flex gap-3 items-start">
+                  <div className="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-black mono shrink-0" style={{background:'var(--surface3)', color:'var(--orange)'}}>{i+1}</div>
+                  <div className="text-xs leading-relaxed pt-1" style={{color:'var(--text2)'}}>{s}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="grid md:grid-cols-2 gap-4 mb-4">
+            <div className="card rounded-xl p-5">
+              <div className="flex items-center gap-2 mb-3"><Icon name="tool" size={14} className="text-[var(--yellow)]"/><div className="text-sm font-black">Peralatan Diperlukan</div></div>
+              <div className="flex flex-wrap gap-1.5">
+                {sym.tools.map((tl,i) => <span key={i} className="chip px-2 py-1 rounded text-[10px] font-semibold mono">{tl}</span>)}
+              </div>
+            </div>
+            <div className="card rounded-xl p-5">
+              <div className="flex items-center gap-2 mb-3"><Icon name="check" size={14} className="text-[var(--green)]"/><div className="text-sm font-black">Solusi Perbaikan</div></div>
+              <ul className="space-y-1.5">
+                {sym.solutions.map((c,i) => <li key={i} className="text-xs flex gap-2" style={{color:'var(--text2)'}}><span style={{color:'var(--green)'}}>✓</span>{c}</li>)}
+              </ul>
+            </div>
+          </div>
+
+          <div className="card rounded-xl p-5 flex flex-wrap gap-4 items-center justify-between">
+            <div className="flex items-center gap-4">
+              <div><div className="text-[10px] font-bold mono" style={{color:'var(--text3)'}}>{t.difficulty.toUpperCase()}</div><DiffBadge d={sym.difficulty}/></div>
+              <div><div className="text-[10px] font-bold mono" style={{color:'var(--text3)'}}>{t.time.toUpperCase()}</div><div className="text-sm font-black mono">{sym.time}</div></div>
+            </div>
+            {sym.cert && <Badge color="#f87171"><Icon name="alert" size={10} className="mr-1"/>{t.cert}</Badge>}
+          </div>
+
+          <div className="flex gap-2 mt-6">
+            <Btn onClick={()=>{setStep(1);setSymptom('');}} variant="ghost" icon="refresh">Ulangi</Btn>
+            <Btn onClick={()=>{setStep(0);setBrand('');setModel('');setYear('');setSymptom('');}} variant="ghost">Diagnosis Baru</Btn>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+/* ============================================================
+   SPECS PAGE
+   ============================================================ */
+const SpecsPage = ({ t }) => {
+  const [q, setQ] = useState('');
+  const [brand, setBrand] = useState('all');
+  const filtered = SPECS.filter(s => {
+    if (brand!=='all' && s.brand!==brand) return false;
+    if (q && !(s.brand+s.model+s.variant+s.year).toLowerCase().includes(q.toLowerCase())) return false;
+    return true;
+  });
+  const fields = [
+    { k:'oil', l:t.oil }, { k:'visc', l:t.visc }, { k:'spark', l:t.spark }, { k:'gap', l:t.gap },
+    { k:'valve', l:t.valve }, { k:'comp', l:t.comp }, { k:'tire', l:t.tire }, { k:'batt', l:t.batt },
+    { k:'charge', l:t.charge }, { k:'torque', l:t.torque }, { k:'brake', l:t.brake }, { k:'coolant', l:t.coolant },
+    { k:'interval', l:t.interval },
+  ];
+  return (
+    <div className="fade-in max-w-7xl mx-auto px-4 md:px-6 py-8">
+      <div className="mb-8">
+        <div className="text-[11px] font-bold tracking-[0.2em] mb-2" style={{color:'var(--orange)'}}>TECHNICAL SPECIFICATIONS</div>
+        <h1 className="text-3xl md:text-4xl font-black mb-2">Database Spesifikasi</h1>
+        <p style={{color:'var(--text2)'}} className="text-sm max-w-2xl">Nilai teknis terverifikasi berdasarkan merek, model, tahun, dan varian. <b style={{color:'var(--orange)'}}>Selalu verifikasi dengan service manual resmi.</b></p>
+      </div>
+      <div className="flex flex-col md:flex-row gap-3 mb-6">
+        <div className="relative flex-1">
+          <Icon name="search" size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text3)]"/>
+          <input value={q} onChange={e=>setQ(e.target.value)} placeholder="Cari model..." className="w-full pl-10 pr-4 py-2.5 rounded-lg text-sm"/>
+        </div>
+        <select value={brand} onChange={e=>setBrand(e.target.value)} className="px-4 py-2.5 rounded-lg text-sm font-bold">
+          <option value="all">Semua Merek</option>
+          {[...new Set(SPECS.map(s=>s.brand))].map(b => <option key={b} value={b}>{b}</option>)}
+        </select>
+      </div>
+      <div className="space-y-4">
+        {filtered.map((s,i) => (
+          <div key={i} className="card rounded-xl overflow-hidden">
+            <div className="p-4 flex items-center justify-between flex-wrap gap-2" style={{background:'var(--surface2)', borderBottom:'1px solid var(--border)'}}>
+              <div>
+                <div className="text-base font-black">{s.brand} <span style={{color:'var(--orange)'}}>{s.model}</span></div>
+                <div className="text-xs mt-0.5" style={{color:'var(--text3)'}}>{s.year} · {s.variant}</div>
+              </div>
+              <Badge color="var(--text2)" bg="var(--surface3)"><Icon name="info" size={10} className="mr-1"/>{s.source}</Badge>
+            </div>
+            <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5">
+              {fields.map(f => (
+                <div key={f.k} className="p-3" style={{borderRight:'1px solid var(--border)', borderBottom:'1px solid var(--border)'}}>
+                  <div className="text-[9px] font-bold tracking-wider mono mb-1" style={{color:'var(--text3)'}}>{f.l.toUpperCase()}</div>
+                  <div className="text-[11px] font-bold leading-snug">{s[f.k] || t.noData}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+      {filtered.length===0 && <div className="text-center py-16" style={{color:'var(--text3)'}}>Model tidak ditemukan. Jika data belum tersedia: <b>Refer to official service manual</b>.</div>}
+    </div>
+  );
+};
+
+/* ============================================================
+   BRANDS PAGE
+   ============================================================ */
+const BrandsPage = ({ t, onOpenGuide }) => {
+  const [selected, setSelected] = useState(null);
+  const [q, setQ] = useState('');
+  const filtered = BRANDS.filter(b => {
+    if (q && !(b.name + b.models.map(m=>m.name).join(' ')).toLowerCase().includes(q.toLowerCase())) return false;
+    return true;
+  });
+  return (
+    <div className="fade-in max-w-7xl mx-auto px-4 md:px-6 py-8">
+      <div className="mb-8">
+        <div className="text-[11px] font-bold tracking-[0.2em] mb-2" style={{color:'var(--orange)'}}>MOTORCYCLE BRAND DATABASE</div>
+        <h1 className="text-3xl md:text-4xl font-black mb-2">Katalog Merek & Model</h1>
+        <p style={{color:'var(--text2)'}} className="text-sm">Database model motor dengan spesifikasi, sistem mesin, panduan perawatan, dan masalah umum.</p>
+      </div>
+      <div className="relative mb-6">
+        <Icon name="search" size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text3)]"/>
+        <input value={q} onChange={e=>setQ(e.target.value)} placeholder="Cari merek atau model..." className="w-full pl-10 pr-4 py-2.5 rounded-lg text-sm"/>
+      </div>
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-8">
+        {filtered.map(b => (
+          <button key={b.id} onClick={()=>setSelected(selected===b.id?null:b.id)} className={`card card-hover rounded-xl p-5 text-center transition-all ${selected===b.id?'!border-[var(--orange)]':''}`}>
+            <div className="w-14 h-14 mx-auto rounded-xl flex items-center justify-center mb-3 font-black text-xl" style={{background:`${b.color}20`, color:b.color}}>
+              {b.name[0]}
+            </div>
+            <div className="text-sm font-black">{b.name}</div>
+            <div className="text-[10px] mt-0.5" style={{color:'var(--text3)'}}>{b.country}</div>
+            <div className="text-[10px] font-bold mt-1.5 mono" style={{color:'var(--text2)'}}>{b.models.length} model</div>
+          </button>
+        ))}
+      </div>
+      {selected && (() => {
+        const b = BRANDS.find(x=>x.id===selected);
+        return (
+          <div className="fade-in">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="w-10 h-10 rounded-lg flex items-center justify-center font-black text-lg" style={{background:`${b.color}20`, color:b.color}}>{b.name[0]}</div>
+              <div>
+                <div className="text-xl font-black">{b.name}</div>
+                <div className="text-xs" style={{color:'var(--text3)'}}>{b.country} · {b.models.length} model terdaftar</div>
+              </div>
+            </div>
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-3">
+              {b.models.map(m => (
+                <div key={m.name} className="card rounded-xl p-4">
+                  <div className="flex items-center justify-between mb-2">
+                    <div className="text-sm font-black">{m.name}</div>
+                    <Badge>{m.type}</Badge>
+                  </div>
+                  <div className="text-xs mb-1" style={{color:'var(--text2)'}}>{m.engine}</div>
+                  <div className="text-[10px] mono" style={{color:'var(--text3)'}}>{m.year}</div>
+                  <div className="flex gap-1.5 mt-3">
+                    <button onClick={()=>onOpenGuide(GUIDES[0].id)} className="text-[10px] font-bold px-2 py-1 rounded" style={{background:'var(--surface3)', color:'var(--text2)'}}>Perawatan</button>
+                    <button onClick={()=>onOpenGuide(GUIDES[3].id)} className="text-[10px] font-bold px-2 py-1 rounded" style={{background:'var(--surface3)', color:'var(--text2)'}}>Masalah Umum</button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        );
+      })()}
+    </div>
+  );
+};
+
+/* ============================================================
+   TOOLS PAGE
+   ============================================================ */
+const ToolsPage = ({ t }) => {
+  const [selected, setSelected] = useState(null);
+  const tool = TOOLS.find(x=>x.id===selected);
+  return (
+    <div className="fade-in max-w-7xl mx-auto px-4 md:px-6 py-8">
+      <div className="mb-8">
+        <div className="text-[11px] font-bold tracking-[0.2em] mb-2" style={{color:'var(--orange)'}}>WORKSHOP TOOLS CENTER</div>
+        <h1 className="text-3xl md:text-4xl font-black mb-2">Panduan Peralatan Bengkel</h1>
+        <p style={{color:'var(--text2)'}} className="text-sm">Fungsi, cara penggunaan, dan kesalahan umum pada peralatan profesional.</p>
+      </div>
+      <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {TOOLS.map(tl => (
+          <button key={tl.id} onClick={()=>setSelected(tl.id)} className="card card-hover rounded-xl p-5 text-left">
+            <div className="w-11 h-11 rounded-lg flex items-center justify-center mb-3" style={{background:'var(--orange-glow)', color:'var(--orange)'}}>
+              <Icon name={tl.icon} size={22}/>
+            </div>
+            <div className="text-sm font-black mb-1">{tl.name}</div>
+            <p className="text-xs leading-relaxed line-clamp-2" style={{color:'var(--text2)'}}>{tl.fn}</p>
+            <div className="text-[10px] font-bold mono mt-3 flex items-center gap-1" style={{color:'var(--orange)'}}>DETAIL <Icon name="right" size={10}/></div>
+          </button>
+        ))}
+      </div>
+      {tool && (
+        <div className="fixed inset-0 z-50 flex items-end md:items-center justify-center p-0 md:p-4" style={{background:'rgba(0,0,0,0.7)'}} onClick={()=>setSelected(null)}>
+          <div className="w-full md:max-w-2xl max-h-[90vh] overflow-y-auto rounded-t-2xl md:rounded-2xl p-6 fade-in" style={{background:'var(--surface)', border:'1px solid var(--border)'}} onClick={e=>e.stopPropagation()}>
+            <div className="flex items-start justify-between mb-4">
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 rounded-lg flex items-center justify-center" style={{background:'var(--orange-glow)', color:'var(--orange)'}}>
+                  <Icon name={tool.icon} size={24}/>
+                </div>
+                <div>
+                  <div className="text-lg font-black">{tool.name}</div>
+                  <div className="text-xs" style={{color:'var(--text3)'}}>Workshop Tool</div>
+                </div>
+              </div>
+              <button onClick={()=>setSelected(null)} className="p-2 rounded-lg nav-item"><Icon name="x" size={18}/></button>
+            </div>
+            <p className="text-sm mb-4" style={{color:'var(--text2)'}}>{tool.fn}</p>
+            <div className="space-y-4">
+              <div>
+                <div className="text-xs font-black mb-2" style={{color:'var(--green)'}}>✓ {t.usage}</div>
+                <ul className="space-y-1.5">
+                  {tool.use.map((u,i) => <li key={i} className="text-xs flex gap-2" style={{color:'var(--text2)'}}><span style={{color:'var(--green)'}}>▸</span>{u}</li>)}
+                </ul>
+              </div>
+              <div>
+                <div className="text-xs font-black mb-2" style={{color:'var(--red)'}}>✗ {t.commonMistakes}</div>
+                <ul className="space-y-1.5">
+                  {tool.mistakes.map((m,i) => <li key={i} className="text-xs flex gap-2" style={{color:'var(--text2)'}}><span style={{color:'var(--red)'}}>▸</span>{m}</li>)}
+                </ul>
+              </div>
+              <div className="safety-banner rounded-lg p-3">
+                <div className="text-[10px] font-black mb-1" style={{color:'var(--orange)'}}>SAFETY NOTE</div>
+                <div className="text-xs" style={{color:'var(--text2)'}}>{tool.safety}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+/* ============================================================
+   CALCULATORS PAGE
+   ============================================================ */
+const CalcPage = ({ t }) => {
+  const [val, setVal] = useState(10);
+  const [from, setFrom] = useState('mm');
+  const [to, setTo] = useState('in');
+  const units = {
+    length: { mm:1, cm:10, m:1000, in:25.4, ft:304.8 },
+    torque: { 'N·m':1, 'kgf·m':9.80665, 'lbf·ft':1.35582, 'lbf·in':0.112985 },
+    temp: { '°C':1, '°F':1, 'K':1 },
+    pressure: { kPa:1, bar:100, psi:6.89476, 'kgf/cm²':98.0665 },
+    volume: { L:1, mL:0.001, qt:0.946353, gal:3.78541 },
+  };
+  const [category, setCategory] = useState('length');
+  const [tNominal, setTNominal] = useState(20);
+  const [tTol, setTTol] = useState(0.05);
+  const [tMeasured, setTMeasured] = useState(20.02);
+
+  const convert = () => {
+    if (category==='temp') {
+      let c = from==='°C'?val : from==='°F'?(val-32)*5/9 : val-273.15;
+      let r = to==='°C'?c : to==='°F'?c*9/5+32 : c+273.15;
+      return r.toFixed(2);
+    }
+    const u = units[category];
+    return (val*u[from]/u[to]).toFixed(4).replace(/\.?0+$/,'');
+  };
+  const cats = [
+    { id:'length', label:'Panjang' },
+    { id:'torque', label:'Torsi' },
+    { id:'temp', label:'Suhu' },
+    { id:'pressure', label:'Tekanan' },
+    { id:'volume', label:'Volume' },
+  ];
+  useEffect(() => {
+    const u = Object.keys(units[category]);
+    setFrom(u[0]); setTo(u[1]);
+  }, [category]);
+  const unitKeys = Object.keys(units[category]);
+  const tMin = (tNominal - tTol).toFixed(3);
+  const tMax = (tNominal + tTol).toFixed(3);
+  const tStatus = tMeasured >= tNominal-tTol && tMeasured <= tNominal+tTol;
+
+  return (
+    <div className="fade-in max-w-5xl mx-auto px-4 md:px-6 py-8">
+      <div className="mb-8">
+        <div className="text-[11px] font-bold tracking-[0.2em] mb-2" style={{color:'var(--orange)'}}>ENGINEERING CALCULATORS</div>
+        <h1 className="text-3xl md:text-4xl font-black mb-2">Kalkulator Mekanik</h1>
+        <p style={{color:'var(--text2)'}} className="text-sm">Konversi satuan dan kalkulasi toleransi untuk pekerjaan presisi.</p>
+      </div>
+      <div className="grid md:grid-cols-2 gap-6">
+        <div className="card rounded-xl p-6">
+          <div className="flex items-center gap-2 mb-4"><Icon name="refresh" size={16} className="text-[var(--orange)]"/><div className="text-sm font-black">{t.unitConv}</div></div>
+          <div className="flex flex-wrap gap-1.5 mb-4">
+            {cats.map(c => (
+              <button key={c.id} onClick={()=>setCategory(c.id)} className={`chip px-2.5 py-1.5 rounded text-[11px] font-bold ${category===c.id?'!border-[var(--orange)] !text-[var(--orange)]':''}`}>{c.label}</button>
+            ))}
+          </div>
+          <div className="space-y-3">
+            <div>
+              <label className="text-[10px] font-bold tracking-wider block mb-1" style={{color:'var(--text3)'}}>NILAI</label>
+              <div className="flex gap-2">
+                <input type="number" value={val} onChange={e=>setVal(parseFloat(e.target.value)||0)} className="flex-1 px-3 py-2.5 rounded-lg text-sm mono"/>
+                <select value={from} onChange={e=>setFrom(e.target.value)} className="px-3 py-2.5 rounded-lg text-sm font-bold">
+                  {unitKeys.map(u => <option key={u} value={u}>{u}</option>)}
+                </select>
+              </div>
+            </div>
+            <div className="text-center text-[var(--text3)]"><Icon name="arrow" size={16} className="rotate-90 inline"/></div>
+            <div>
+              <label className="text-[10px] font-bold tracking-wider block mb-1" style={{color:'var(--text3)'}}>HASIL</label>
+              <div className="flex gap-2">
+                <div className="flex-1 px-3 py-2.5 rounded-lg text-sm mono font-black" style={{background:'var(--surface3)', color:'var(--orange)'}}>{convert()}</div>
+                <select value={to} onChange={e=>setTo(e.target.value)} className="px-3 py-2.5 rounded-lg text-sm font-bold">
+                  {unitKeys.map(u => <option key={u} value={u}>{u}</option>)}
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="card rounded-xl p-6">
+          <div className="flex items-center gap-2 mb-4"><Icon name="ruler" size={16} className="text-[var(--orange)]"/><div className="text-sm font-black">{t.toleranceCalc}</div></div>
+          <div className="space-y-3">
+            <div className="grid grid-cols-2 gap-2">
+              <div>
+                <label className="text-[10px] font-bold tracking-wider block mb-1" style={{color:'var(--text3)'}}>{t.nominal} (mm)</label>
+                <input type="number" step="0.001" value={tNominal} onChange={e=>setTNominal(parseFloat(e.target.value)||0)} className="w-full px-3 py-2.5 rounded-lg text-sm mono"/>
+              </div>
+              <div>
+                <label className="text-[10px] font-bold tracking-wider block mb-1" style={{color:'var(--text3)'}}>{t.tolerance} (±mm)</label>
+                <input type="number" step="0.001" value={tTol} onChange={e=>setTTol(parseFloat(e.target.value)||0)} className="w-full px-3 py-2.5 rounded-lg text-sm mono"/>
+              </div>
+            </div>
+            <div>
+              <label className="text-[10px] font-bold tracking-wider block mb-1" style={{color:'var(--text3)'}}>{t.measured} (mm)</label>
+              <input type="number" step="0.001" value={tMeasured} onChange={e=>setTMeasured(parseFloat(e.target.value)||0)} className="w-full px-3 py-2.5 rounded-lg text-sm mono"/>
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <div className="p-3 rounded-lg" style={{background:'var(--surface3)'}}>
+                <div className="text-[10px] font-bold" style={{color:'var(--text3)'}}>{t.min.toUpperCase()}</div>
+                <div className="text-sm font-black mono">{tMin} mm</div>
+              </div>
+              <div className="p-3 rounded-lg" style={{background:'var(--surface3)'}}>
+                <div className="text-[10px] font-bold" style={{color:'var(--text3)'}}>{t.max.toUpperCase()}</div>
+                <div className="text-sm font-black mono">{tMax} mm</div>
+              </div>
+            </div>
+            <div className="p-3 rounded-lg flex items-center gap-2" style={{background: tStatus?'rgba(74,222,128,0.1)':'rgba(248,113,113,0.1)', border:`1px solid ${tStatus?'rgba(74,222,128,0.3)':'rgba(248,113,113,0.3)'}`}}>
+              <Icon name={tStatus?'check':'x'} size={16} style={{color: tStatus?'var(--green)':'var(--red)'}}/>
+              <span className="text-xs font-black" style={{color: tStatus?'var(--green)':'var(--red)'}}>{tStatus?t.inSpec:t.outSpec}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+/* ============================================================
+   GLOSSARY PAGE
+   ============================================================ */
+const GlossaryPage = ({ t }) => {
+  const [q, setQ] = useState('');
+  const filtered = GLOSSARY.filter(g => (g.term+g.def).toLowerCase().includes(q.toLowerCase()));
+  return (
+    <div className="fade-in max-w-4xl mx-auto px-4 md:px-6 py-8">
+      <div className="mb-8">
+        <div className="text-[11px] font-bold tracking-[0.2em] mb-2" style={{color:'var(--orange)'}}>GLOSSARY</div>
+        <h1 className="text-3xl md:text-4xl font-black mb-2">Glosarium Otomotif</h1>
+        <p style={{color:'var(--text2)'}} className="text-sm">Istilah teknis yang digunakan dalam dunia mekanik motor.</p>
+      </div>
+      <div className="relative mb-6">
+        <Icon name="search" size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text3)]"/>
+        <input value={q} onChange={e=>setQ(e.target.value)} placeholder="Cari istilah..." className="w-full pl-10 pr-4 py-2.5 rounded-lg text-sm"/>
+      </div>
+      <div className="space-y-2">
+        {filtered.map((g,i) => (
+          <div key={i} className="card rounded-lg p-4 flex gap-4">
+            <div className="text-sm font-black shrink-0 w-28 mono" style={{color:'var(--orange)'}}>{g.term}</div>
+            <div className="text-xs leading-relaxed" style={{color:'var(--text2)'}}>{g.def}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+/* ============================================================
+   BOOKMARKS PAGE
+   ============================================================ */
+const BookmarksPage = ({ t, bookmarks, onOpenGuide, toggleBookmark }) => {
+  const items = GUIDES.filter(g => bookmarks.includes(g.id));
+  return (
+    <div className="fade-in max-w-5xl mx-auto px-4 md:px-6 py-8">
+      <div className="mb-8">
+        <div className="text-[11px] font-bold tracking-[0.2em] mb-2" style={{color:'var(--orange)'}}>YOUR LIBRARY</div>
+        <h1 className="text-3xl md:text-4xl font-black mb-2">{t.bookmarks}</h1>
+        <p style={{color:'var(--text2)'}} className="text-sm">Panduan yang Anda simpan untuk akses cepat.</p>
+      </div>
+      {items.length===0 ? (
+        <div className="card rounded-xl p-12 text-center">
+          <Icon name="bookmarks" size={40} className="mx-auto mb-4 text-[var(--text3)]"/>
+          <div className="text-sm font-bold mb-1">Belum ada panduan tersimpan</div>
+          <div className="text-xs" style={{color:'var(--text3)'}}>Simpan panduan dari halaman Panduan untuk mengaksesnya di sini.</div>
+        </div>
+      ) : (
+        <div className="grid md:grid-cols-2 gap-3">
+          {items.map(g => (
+            <div key={g.id} className="relative">
+              <GuideCard guide={g} onClick={()=>onOpenGuide(g.id)} t={t}/>
+              <button onClick={()=>toggleBookmark(g.id)} className="absolute top-3 right-3 p-1.5 rounded-lg" style={{color:'var(--orange)', background:'var(--surface2)'}}>
+                <Icon name="bookmarks" size={14}/>
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
+
+/* ============================================================
+   SEARCH OVERLAY
+   ============================================================ */
+const SearchOverlay = ({ open, onClose, setPage, onOpenGuide, onOpenSymptom, t }) => {
+  const [q, setQ] = useState('');
+  const inputRef = useRef();
+  useEffect(() => {
+    if (open) { setTimeout(()=>inputRef.current?.focus(),100); setQ(''); }
+  }, [open]);
+  useEffect(() => {
+    const h = (e) => { if (e.key==='Escape') onClose(); if ((e.metaKey||e.ctrlKey) && e.key==='k') { e.preventDefault(); onClose(); } };
+    window.addEventListener('keydown', h); return () => window.removeEventListener('keydown', h);
+  }, [onClose]);
+  const results = useMemo(() => {
+    if (!q.trim()) return [];
+    const ql = q.toLowerCase();
+    const r = [];
+    GUIDES.forEach(g => { if ((g.title+g.subtitle+g.symptoms.join(' ')+g.causes.join(' ')).toLowerCase().includes(ql)) r.push({ type:'guide', label:g.title, sub:CATS.find(c=>c.id===g.cat).name, action:()=>onOpenGuide(g.id) }); });
+    SYMPTOMS.forEach(s => { if (s.name.toLowerCase().includes(ql)) r.push({ type:'symptom', label:s.name, sub:'Diagnosis', action:()=>onOpenSymptom(s.id) }); });
+    TOOLS.forEach(tl => { if (tl.name.toLowerCase().includes(ql)) r.push({ type:'tool', label:tl.name, sub:'Peralatan', action:()=>setPage('tools') }); });
+    GLOSSARY.forEach(g => { if ((g.term+g.def).toLowerCase().includes(ql)) r.push({ type:'glossary', label:g.term, sub:'Glosarium', action:()=>setPage('glossary') }); });
+    BRANDS.forEach(b => b.models.forEach(m => { if ((b.name+' '+m.name).toLowerCase().includes(ql)) r.push({ type:'model', label:`${b.name} ${m.name}`, sub:`Model · ${m.year}`, action:()=>setPage('brands') }); }));
+    return r.slice(0,20);
+  }, [q]);
+  if (!open) return null;
+  return (
+    <div className="fixed inset-0 z-[100] flex items-start justify-center pt-20 md:pt-28 px-4" style={{background:'rgba(0,0,0,0.7)', backdropFilter:'blur(4px)'}} onClick={onClose}>
+      <div className="w-full max-w-2xl rounded-2xl overflow-hidden fade-in" style={{background:'var(--surface)', border:'1px solid var(--border2)'}} onClick={e=>e.stopPropagation()}>
+        <div className="flex items-center gap-3 px-4 py-3" style={{borderBottom:'1px solid var(--border)'}}>
+          <Icon name="search" size={20} className="text-[var(--orange)]"/>
+          <input ref={inputRef} value={q} onChange={e=>setQ(e.target.value)} placeholder={t.search} className="flex-1 bg-transparent border-none outline-none text-sm" style={{background:'transparent'}}/>
+          <button onClick={onClose} className="text-[10px] font-bold mono px-2 py-1 rounded" style={{background:'var(--surface3)', color:'var(--text3)'}}>ESC</button>
+        </div>
+        <div className="max-h-[60vh] overflow-y-auto">
+          {!q.trim() && (
+            <div className="p-6 text-center">
+              <div className="text-xs" style={{color:'var(--text3)'}}>Ketik untuk mencari panduan, gejala, komponen, merek, atau istilah.</div>
+            </div>
+          )}
+          {q.trim() && results.length===0 && <div className="p-8 text-center text-xs" style={{color:'var(--text3)'}}>{t.noResults}</div>}
+          {results.map((r,i) => (
+            <button key={i} onClick={()=>{r.action();onClose();}} className="w-full flex items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-[var(--surface2)]" style={{borderBottom:'1px solid var(--border)'}}>
+              <div className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0" style={{background:'var(--orange-glow)', color:'var(--orange)'}}>
+                <Icon name={r.type==='guide'?'book':r.type==='symptom'?'steth':r.type==='tool'?'tool':r.type==='glossary'?'list':'grid'} size={14}/>
+              </div>
+              <div className="flex-1 min-w-0">
+                <div className="text-xs font-bold truncate">{r.label}</div>
+                <div className="text-[10px] mono" style={{color:'var(--text3)'}}>{r.sub}</div>
+              </div>
+              <Icon name="right" size={12} className="text-[var(--text3)]"/>
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+/* ============================================================
+   BOTTOM NAV (MOBILE)
+   ============================================================ */
+const BottomNav = ({ page, setPage, t, onSearch, moreOpen, setMoreOpen }) => {
+  const items = [
+    { id:'home', icon:'home', label:t.home },
+    { id:'guides', icon:'book', label:t.guides },
+    { id:'diagnose', icon:'steth', label:t.diagnose, center:true },
+    { id:'specs', icon:'gauge', label:t.specs },
+    { id:'more', icon:'menu', label:t.more },
+  ];
+  return (
+    <>
+      <nav className="mobile-only fixed bottom-0 left-0 right-0 z-40" style={{background:'color-mix(in srgb, var(--bg) 92%, transparent)', backdropFilter:'blur(16px)', borderTop:'1px solid var(--border)', paddingBottom:'env(safe-area-inset-bottom)'}}>
+        <div className="flex items-center justify-around h-16">
+          {items.map(it => {
+            if (it.center) return (
+              <button key={it.id} onClick={()=>setPage(it.id)} className="-mt-6 w-14 h-14 rounded-2xl flex items-center justify-center shadow-lg transition-transform active:scale-95" style={{background:'linear-gradient(135deg,#ff6b1a,#ff8a4a)', color:'#0a0a0c', boxShadow:'0 8px 24px -6px var(--orange)'}}>
+                <Icon name={it.icon} size={24}/>
+              </button>
+            );
+            const active = page===it.id;
+            return (
+              <button key={it.id} onClick={()=>it.id==='more'?setMoreOpen(true):setPage(it.id)} className="flex flex-col items-center gap-0.5 px-3 py-1 transition-colors" style={{color: active?'var(--orange)':'var(--text3)'}}>
+                <Icon name={it.icon} size={20}/>
+                <span className="text-[9px] font-bold">{it.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </nav>
+      {moreOpen && (
+        <div className="mobile-only fixed inset-0 z-50" onClick={()=>setMoreOpen(false)} style={{background:'rgba(0,0,0,0.7)'}}>
+          <div className="absolute bottom-0 left-0 right-0 rounded-t-2xl p-4 fade-in" style={{background:'var(--surface)', paddingBottom:'calc(env(safe-area-inset-bottom) + 16px)'}} onClick={e=>e.stopPropagation()}>
+            <div className="w-10 h-1 rounded-full mx-auto mb-4" style={{background:'var(--border2)'}}></div>
+            <div className="grid grid-cols-3 gap-2 mb-2">
+              {[
+                { id:'brands', icon:'grid', label:t.brands },
+                { id:'tools', icon:'tool', label:t.tools },
+                { id:'calc', icon:'calc', label:t.calc },
+                { id:'glossary', icon:'list', label:t.glossary },
+                { id:'bookmarks', icon:'bookmarks', label:t.bookmarks },
+              ].map(it => (
+                <button key={it.id} onClick={()=>{setPage(it.id);setMoreOpen(false);}} className="flex flex-col items-center gap-2 p-4 rounded-xl transition-colors" style={{background:'var(--surface2)'}}>
+                  <Icon name={it.icon} size={22} className="text-[var(--orange)]"/>
+                  <span className="text-[11px] font-bold">{it.label}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  );
+};
+
+/* ============================================================
+   MAIN APP
+   ============================================================ */
+const App = () => {
+  const [page, setPageState] = useState('home');
+  const [pageParams, setPageParams] = useState({});
+  const [lang, setLang] = useState(() => localStorage.getItem('motoexpert-lang') || 'id');
+  const [theme, setTheme] = useState(() => localStorage.getItem('motoexpert-theme') || 'dark');
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
+  const [selectedGuide, setSelectedGuide] = useState(null);
+  const [selectedSymptom, setSelectedSymptom] = useState(null);
+  const [bookmarks, setBookmarks] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('motoexpert-bookmarks') || '[]'); } catch(e) { return []; }
+  });
+  const t = T[lang];
+
+  useEffect(() => {
+    document.body.className = theme==='light'?'light':'';
+    localStorage.setItem('motoexpert-theme', theme);
+  }, [theme]);
+  useEffect(() => { localStorage.setItem('motoexpert-lang', lang); }, [lang]);
+  useEffect(() => { localStorage.setItem('motoexpert-bookmarks', JSON.stringify(bookmarks)); }, [bookmarks]);
+  useEffect(() => { window.scrollTo({top:0, behavior:'smooth'}); }, [page, selectedGuide, selectedSymptom]);
+
+  const setPage = useCallback((p, params={}) => {
+    setPageState(p);
+    setPageParams(params);
+    setSelectedGuide(null);
+    setSelectedSymptom(null);
+    setMoreOpen(false);
+  }, []);
+
+  const openGuide = useCallback((id) => { setSelectedGuide(id); }, []);
+  const openSymptom = useCallback((id) => { setSelectedSymptom(id); setPageState('diagnose'); }, []);
+  const toggleBookmark = useCallback((id) => {
+    setBookmarks(b => b.includes(id) ? b.filter(x=>x!==id) : [...b, id]);
+  }, []);
+
+  const guide = selectedGuide ? GUIDES.find(g=>g.id===selectedGuide) : null;
+
+  let content;
+  if (guide) {
+    content = <GuideDetail guide={guide} t={t} onBack={()=>setSelectedGuide(null)} onOpenGuide={openGuide} bookmarks={bookmarks} toggleBookmark={toggleBookmark}/>;
+  } else if (page==='home') {
+    content = <Home setPage={setPage} t={t} lang={lang} onSearch={()=>setSearchOpen(true)} onOpenGuide={openGuide} onOpenSymptom={openSymptom}/>;
+  } else if (page==='guides') {
+    content = <GuidesPage t={t} initialCat={pageParams.cat} onOpenGuide={openGuide} bookmarks={bookmarks} toggleBookmark={toggleBookmark}/>;
+  } else if (page==='diagnose') {
+    content = <DiagnosticPage t={t} initialSymptom={selectedSymptom} onOpenGuide={openGuide}/>;
+  } else if (page==='specs') {
+    content = <SpecsPage t={t}/>;
+  } else if (page==='brands') {
+    content = <BrandsPage t={t} onOpenGuide={openGuide}/>;
+  } else if (page==='tools') {
+    content = <ToolsPage t={t}/>;
+  } else if (page==='calc') {
+    content = <CalcPage t={t}/>;
+  } else if (page==='glossary') {
+    content = <GlossaryPage t={t}/>;
+  } else if (page==='bookmarks') {
+    content = <BookmarksPage t={t} bookmarks={bookmarks} onOpenGuide={openGuide} toggleBookmark={toggleBookmark}/>;
+  } else {
+    content = <Home setPage={setPage} t={t} lang={lang} onSearch={()=>setSearchOpen(true)} onOpenGuide={openGuide} onOpenSymptom={openSymptom}/>;
+  }
+
+  return (
+    <div style={{minHeight:'100vh', paddingBottom: '5rem'}}>
+      <Header page={page} setPage={setPage} t={t} lang={lang} setLang={setLang} theme={theme} setTheme={setTheme} onSearch={()=>setSearchOpen(true)} bookmarkCount={bookmarks.length} onOpenBookmarks={()=>setPage('bookmarks')}/>
+      <main>{content}</main>
+      <footer className="desktop-only mt-16" style={{borderTop:'1px solid var(--border)', background:'var(--surface)'}}>
+        <div className="max-w-7xl mx-auto px-6 py-8">
+          <div className="grid md:grid-cols-4 gap-6">
+            <div>
+              <div className="flex items-center gap-2 mb-3">
+                <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{background:'linear-gradient(135deg,#ff6b1a,#ff8a4a)'}}>
+                  <span className="text-black font-black">M</span>
+                </div>
+                <div className="text-sm font-black">MOTO EXPERT</div>
+              </div>
+              <p className="text-xs leading-relaxed" style={{color:'var(--text3)'}}>Ultimate Motorcycle Mechanic Knowledge Center. Panduan teknis terverifikasi untuk mekanik profesional.</p>
+            </div>
+            <div>
+              <div className="text-xs font-black mb-3">Platform</div>
+              <div className="space-y-1.5">
+                {['guides','diagnose','specs','brands'].map(p => <button key={p} onClick={()=>setPage(p)} className="block text-xs" style={{color:'var(--text3)'}}>{T.id[p]}</button>)}
+              </div>
+            </div>
+            <div>
+              <div className="text-xs font-black mb-3">Resources</div>
+              <div className="space-y-1.5">
+                {['tools','calc','glossary','bookmarks'].map(p => <button key={p} onClick={()=>setPage(p)} className="block text-xs" style={{color:'var(--text3)'}}>{T.id[p]}</button>)}
+              </div>
+            </div>
+            <div>
+              <div className="text-xs font-black mb-3">Notice</div>
+              <p className="text-[11px] leading-relaxed" style={{color:'var(--text3)'}}>Selalu verifikasi spesifikasi dengan service manual resmi. Nilai teknis dapat berbeda antar model & tahun.</p>
+            </div>
+          </div>
+          <div className="mt-6 pt-4 text-center text-[10px] mono" style={{borderTop:'1px solid var(--border)', color:'var(--text3)'}}>
+            © 2025 MOTO EXPERT · BUILT FOR MECHANICS · ENGINEERED FOR PRECISION
+          </div>
+        </div>
+      </footer>
+      <BottomNav page={page} setPage={setPage} t={t} onSearch={()=>setSearchOpen(true)} moreOpen={moreOpen} setMoreOpen={setMoreOpen}/>
+      <SearchOverlay open={searchOpen} onClose={()=>setSearchOpen(false)} setPage={setPage} onOpenGuide={openGuide} onOpenSymptom={openSymptom} t={t}/>
+    </div>
+  );
+};
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
