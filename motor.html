@@ -10,10 +10,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-<script src="https://cdn.tailwindcss.com"></script>
-<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
-<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
-<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.26.4/babel.min.js"></script>
 <style>
   :root {
     --bg:#0a0a0c; --surface:#121217; --surface2:#18181f; --surface3:#20202a;
@@ -79,6 +79,12 @@
 
 <script type="text/babel" data-presets="react">
 const { useState, useEffect, useMemo, useRef, useCallback } = React;
+
+const _mem = {};
+const safeStorage = {
+  getItem(k){ try { const v = window.localStorage.getItem(k); return v; } catch(e) { return Object.prototype.hasOwnProperty.call(_mem,k) ? _mem[k] : null; } },
+  setItem(k,v){ try { window.localStorage.setItem(k,v); } catch(e) { _mem[k] = String(v); } }
+};
 
 /* ============================================================
    DATA LAYER — MOTO EXPERT
@@ -1120,10 +1126,10 @@ const GuideDetail = ({ guide, t, onBack, onOpenGuide, bookmarks, toggleBookmark 
   const [sectionsDone, setSectionsDone] = useState({});
   const key = `motoexpert-checklist-${guide.id}`;
   useEffect(() => {
-    try { setChecked(JSON.parse(localStorage.getItem(key) || '{}')); } catch(e) { setChecked({}); }
+    try { setChecked(JSON.parse(safeStorage.getItem(key) || '{}')); } catch(e) { setChecked({}); }
   }, [guide.id]);
   useEffect(() => {
-    localStorage.setItem(key, JSON.stringify(checked));
+    safeStorage.setItem(key, JSON.stringify(checked));
   }, [checked, key]);
   const allSteps = [
     ...guide.prep.map(s => ({sec:'Persiapan', txt:s})),
@@ -1930,23 +1936,23 @@ const BottomNav = ({ page, setPage, t, onSearch, moreOpen, setMoreOpen }) => {
 const App = () => {
   const [page, setPageState] = useState('home');
   const [pageParams, setPageParams] = useState({});
-  const [lang, setLang] = useState(() => localStorage.getItem('motoexpert-lang') || 'id');
-  const [theme, setTheme] = useState(() => localStorage.getItem('motoexpert-theme') || 'dark');
+  const [lang, setLang] = useState(() => safeStorage.getItem('motoexpert-lang') || 'id');
+  const [theme, setTheme] = useState(() => safeStorage.getItem('motoexpert-theme') || 'dark');
   const [searchOpen, setSearchOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const [selectedGuide, setSelectedGuide] = useState(null);
   const [selectedSymptom, setSelectedSymptom] = useState(null);
   const [bookmarks, setBookmarks] = useState(() => {
-    try { return JSON.parse(localStorage.getItem('motoexpert-bookmarks') || '[]'); } catch(e) { return []; }
+    try { return JSON.parse(safeStorage.getItem('motoexpert-bookmarks') || '[]'); } catch(e) { return []; }
   });
   const t = T[lang];
 
   useEffect(() => {
     document.body.className = theme==='light'?'light':'';
-    localStorage.setItem('motoexpert-theme', theme);
+    safeStorage.setItem('motoexpert-theme', theme);
   }, [theme]);
-  useEffect(() => { localStorage.setItem('motoexpert-lang', lang); }, [lang]);
-  useEffect(() => { localStorage.setItem('motoexpert-bookmarks', JSON.stringify(bookmarks)); }, [bookmarks]);
+  useEffect(() => { safeStorage.setItem('motoexpert-lang', lang); }, [lang]);
+  useEffect(() => { safeStorage.setItem('motoexpert-bookmarks', JSON.stringify(bookmarks)); }, [bookmarks]);
   useEffect(() => { window.scrollTo({top:0, behavior:'smooth'}); }, [page, selectedGuide, selectedSymptom]);
 
   const setPage = useCallback((p, params={}) => {
