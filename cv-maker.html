@@ -322,7 +322,7 @@ section{scroll-margin-top:82px}
   border:3px solid var(--gold);box-shadow:0 0 0 7px rgba(255,255,255,.1);
   background:rgba(0,0,0,.3);display:grid;place-items:center;
 }
-.hero-photo img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .12s}
+.hero-photo img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .2s}
 .hero-photo .photo-empty{font-size:3.2rem;color:rgba(255,255,255,.3)}
 .photo-edit{
   position:absolute;right:-2px;bottom:-2px;width:38px;height:38px;border-radius:50%;
@@ -574,7 +574,7 @@ a.contact-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-sm);bord
 
 .photo-editor{display:grid;grid-template-columns:200px 1fr;gap:22px;align-items:start}
 .photo-preview{
-  width:200px;height:200px;border-radius:50%;overflow:hidden;border:2px solid var(--gold);
+  width:200px;height:240px;border-radius:16px;overflow:hidden;border:2px solid var(--gold);
   background:var(--card-2);display:grid;place-items:center;
 }
 .photo-preview img{width:100%;height:100%;object-fit:cover;display:block}
@@ -738,7 +738,7 @@ body:not(.edit-on) .tl-actions {
   .section{padding:18px}
   .form-grid{grid-template-columns:1fr}
   .photo-editor{grid-template-columns:1fr;justify-items:center}
-  .photo-preview{width:170px;height:170px}
+  .photo-preview{width:170px;height:200px}
   .section-tools{margin-left:0;width:100%}
   .section-head{gap:10px}
   .theme-grid{grid-template-columns:repeat(2, 1fr)}
@@ -1898,7 +1898,7 @@ function renderHero(){
   const p = DATA.profile;
   const photoHTML = p.photo
     ? `<img src="${p.photo}" alt="${esc(p.name || 'Photo')}"
-            style="${photoStyle(p.photoX, p.photoY, p.photoZoom)}">`
+            style="object-position:${p.photoX}% ${p.photoY}%;transform:scale(${p.photoZoom})">`
     : `<div class="photo-empty">${icon('user')}</div>`;
 
   const chips = [];
@@ -2578,16 +2578,6 @@ function deleteItem(kind, id, label){
 }
 
 /* ---------- 22. PHOTO EDITOR ---------- */
-/* Pan + zoom: x/y 0-100 (50 = tengah). Geser dihitung dari kelebihan area akibat zoom,
-   ditambah object-position untuk kelebihan akibat rasio gambar (object-fit:cover). */
-function photoStyle(x, y, zoom){
-  x = (x == null || isNaN(x)) ? 50 : x;
-  y = (y == null || isNaN(y)) ? 50 : y;
-  zoom = zoom || 1;
-  const tx = ((50 - x) / 50) * ((zoom - 1) / 2) * 100;
-  const ty = ((50 - y) / 50) * ((zoom - 1) / 2) * 100;
-  return `object-fit:cover;object-position:${x}% ${y}%;transform-origin:50% 50%;transform:translate(${tx.toFixed(2)}%,${ty.toFixed(2)}%) scale(${zoom})`;
-}
 function resizeImage(file, maxSize = 720){
   return new Promise((resolve, reject) => {
     if(!file.type.startsWith('image/')){ reject(new Error(t('photo_not_image'))); return; }
@@ -2627,7 +2617,7 @@ function openPhotoModal(){
     <div class="photo-editor">
       <div class="photo-preview">
         <img id="pvImg" src="${temp.photo}" alt="Preview"
-             style="${photoStyle(temp.x, temp.y, temp.zoom)};${temp.photo ? '' : 'display:none'}">
+             style="object-position:${temp.x}% ${temp.y}%;transform:scale(${temp.zoom});${temp.photo ? '' : 'display:none'}">
       </div>
       <div class="photo-controls">
         <label class="upload-btn">
@@ -2670,7 +2660,8 @@ function openPhotoModal(){
     if(temp.photo){
       img.style.display = '';
       img.src = temp.photo;
-      img.style.cssText = photoStyle(temp.x, temp.y, temp.zoom);
+      img.style.objectPosition = `${temp.x}% ${temp.y}%`;
+      img.style.transform = `scale(${temp.zoom})`;
     } else {
       img.style.display = 'none';
     }
