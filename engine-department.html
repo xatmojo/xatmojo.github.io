@@ -1,0 +1,2187 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#050e1c" />
+<title>ENGINE DEPARTMENT – Maritime Engineering Handbook</title>
+<meta name="description" content="Platform pembelajaran maritim profesional untuk seluruh kru Engine Department. Modul ringkas, praktis, dan sistematis tentang mesin kapal, perawatan, troubleshooting, keselamatan, dan prosedur darurat." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        navy: { 950:'#050e1c', 900:'#0a1628', 800:'#0f2847', 700:'#153a5e', 600:'#1e4d7b' },
+        steel: { 400:'#94a3b8', 500:'#64748b', 600:'#475569' },
+        cyanx: { 300:'#67e8f9', 400:'#22d3ee', 500:'#06b6d4', 600:'#0891b2' },
+      },
+      fontFamily: { sans:['Inter','system-ui','sans-serif'], mono:['JetBrains Mono','monospace'] },
+      boxShadow: { glow:'0 0 40px -10px rgba(34,211,238,0.4)' },
+      animation: { 'fade-in':'fadeIn .4s ease-out', 'slide-up':'slideUp .35s ease-out', 'pulse-slow':'pulse 4s ease-in-out infinite' },
+      keyframes: {
+        fadeIn: { '0%':{opacity:0}, '100%':{opacity:1} },
+        slideUp: { '0%':{opacity:0, transform:'translateY(12px)'}, '100%':{opacity:1, transform:'translateY(0)'} },
+      }
+    }
+  }
+}
+</script>
+<script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+  html { scroll-behavior: smooth; }
+  body { background:#050e1c; color:#e2e8f0; -webkit-font-smoothing:antialiased; }
+  ::-webkit-scrollbar{width:10px;height:10px}
+  ::-webkit-scrollbar-track{background:#0a1628}
+  ::-webkit-scrollbar-thumb{background:#153a5e;border-radius:8px}
+  ::-webkit-scrollbar-thumb:hover{background:#1e4d7b}
+  .grid-bg { background-image: linear-gradient(rgba(34,211,238,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(34,211,238,0.05) 1px, transparent 1px); background-size: 40px 40px; }
+  .glass { background: rgba(10,22,40,0.7); backdrop-filter: blur(12px); }
+  .no-scrollbar::-webkit-scrollbar{display:none}
+  .no-scrollbar{-ms-overflow-style:none;scrollbar-width:none}
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel" data-presets="react">
+const { useState, useEffect, useMemo, useRef, useCallback } = React;
+
+/* ============================================================
+   ICONS (inline SVG, Lucide-style)
+============================================================ */
+const ICON_PATHS = {
+  search: <><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></>,
+  bookmark: <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>,
+  check: <polyline points="20 6 9 17 4 12"/>,
+  x: <><path d="M18 6 6 18"/><path d="m6 6 12 12"/></>,
+  menu: <><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></>,
+  chevronRight: <polyline points="9 18 15 12 9 6"/>,
+  chevronLeft: <polyline points="15 18 9 12 15 6"/>,
+  chevronDown: <polyline points="6 9 12 15 18 9"/>,
+  arrowRight: <><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></>,
+  arrowLeft: <><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></>,
+  arrowUp: <><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></>,
+  ship: <><path d="M2 21c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1 .6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M19.38 20A11.6 11.6 0 0 0 21 14l-9-4-9 4c0 2.9.94 5.34 2.81 7.76"/><path d="M19 13V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6"/><path d="M12 10v4"/><path d="M12 2v3"/></>,
+  anchor: <><circle cx="12" cy="5" r="3"/><path d="M12 22V8"/><path d="M5 12H2a10 10 0 0 0 20 0h-3"/></>,
+  settings: <><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></>,
+  wrench: <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>,
+  alertTriangle: <><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></>,
+  alertCircle: <><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></>,
+  shield: <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>,
+  book: <><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></>,
+  bookOpen: <><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></>,
+  users: <><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></>,
+  user: <><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></>,
+  award: <><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></>,
+  gauge: <><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></>,
+  thermometer: <path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/>,
+  droplet: <path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/>,
+  wind: <><path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/><path d="M9.6 4.6A2 2 0 1 1 11 8H2"/><path d="M12.6 19.4A2 2 0 1 0 14 16H2"/></>,
+  flame: <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>,
+  zap: <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>,
+  tool: <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>,
+  clipboardCheck: <><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></>,
+  graduationCap: <><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></>,
+  globe: <><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></>,
+  lifeBuoy: <><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/><path d="m4.93 4.93 4.24 4.24"/><path d="m14.83 9.17 4.24-4.24"/><path d="m14.83 14.83 4.24 4.24"/><path d="m9.17 14.83-4.24 4.24"/></>,
+  compass: <><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></>,
+  hardHat: <><path d="M2 18a1 1 0 0 0 1 1h18a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v2z"/><path d="M10 10V5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v5"/><path d="M4 15v-3a6 6 0 0 1 6-6"/><path d="M14 6a6 6 0 0 1 6 6v3"/></>,
+  waves: <><path d="M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c1.3 0 1.9.5 2.5 1 .6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1 .6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1 .6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/></>,
+  power: <><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><path d="M12 2v10"/></>,
+  activity: <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>,
+  star: <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>,
+  target: <><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></>,
+  layers: <><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></>,
+  fileText: <><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></>,
+  lightbulb: <><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14"/></>,
+  refresh: <><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></>,
+  plus: <><path d="M12 5v14"/><path d="M5 12h14"/></>,
+  minus: <path d="M5 12h14"/>,
+  play: <polygon points="5 3 19 12 5 21 5 3"/>,
+  circle: <circle cx="12" cy="12" r="10"/>,
+  clock: <><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></>,
+  filter: <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>,
+  grid: <><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></>,
+  info: <><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></>,
+  externalLink: <><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></>,
+  home: <><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></>,
+  list: <><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></>,
+  gauge2: <><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></>,
+  crown: <><path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7z"/><path d="M2 20h20"/></>,
+  fuel: <><line x1="3" y1="22" x2="15" y2="22"/><line x1="4" y1="9" x2="14" y2="9"/><path d="M14 22V4a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v18"/><path d="M14 13h2a2 2 0 0 1 2 2v2a2 2 0 0 0 2 2h0a2 2 0 0 0 2-2V9.83a2 2 0 0 0-.59-1.42L18 5"/></>,
+  bell: <><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></>,
+};
+
+const Icon = ({ name, className = "w-5 h-5", strokeWidth = 2 }) => (
+  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    {ICON_PATHS[name] || ICON_PATHS.circle}
+  </svg>
+);
+
+/* ============================================================
+   DATA — ROLES
+============================================================ */
+const ROLES = [
+  {
+    id:'chief-engineer', level:'MANAGEMENT LEVEL', code:'KKM', title:'Chief Engineer', subtitle:'Kepala Kamar Mesin', icon:'crown', color:'cyan',
+    summary:'Perwira tertinggi departemen mesin yang bertanggung jawab penuh atas seluruh mesin, sistem, personel, dan keselamatan kamar mesin.',
+    responsibilities:[
+      'Bertanggung jawab penuh atas seluruh mesin propulsi dan auxiliaries beserta sistem pendukungnya.',
+      'Memastikan ketersediaan dan keandalan semua mesin sesuai kebutuhan operasional kapal.',
+      'Mengelola anggaran pemeliharaan, suku cadang, dan consumable (fuel, LO, chemical).',
+      'Mengawasi pelaksanaan Planned Maintenance System (PMS) secara menyeluruh.',
+      'Mengoordinasikan bunkering, oil transfer, dan pelaporan ke kantor pusat.',
+      'Berkoordinasi dengan Master terkait kesiapan mesin dan operasional kapal.',
+      'Melatih dan menilai kompetensi seluruh personel departemen mesin.',
+      'Memastikan kepatuhan terhadap ISM Code, MARPOL, SOLAS, MLC, dan SMS kapal.',
+      'Mengelola laporan kerusakan, near miss, dan investigasi insiden di kamar mesin.',
+    ],
+    daily:[
+      'Pagi: Review engine logbook, alarm history, dan konsumsi harian (fuel, LO, FW).',
+      'Inspeksi rutin kamar mesin bersama Second Engineer (sound, leakage, temperature).',
+      'Rapat singkat dengan Master dan Chief Officer terkait operasional.',
+      'Review PMS due items dan approve work order.',
+      'Cek status bunker, spares, dan consumable stock.',
+      'Sore: Verifikasi logbook, oil record book, dan laporan harian ke kantor.',
+    ],
+    checklist:{
+      before:['Baca handover & night order book','Cek status PMS dan outstanding defect','Verifikasi stok bunker & LO','Pastikan alat ukur dan PPE tersedia','Cek status permit to work yang masih terbuka'],
+      during:['Supervisi pekerjaan kritikal (overhaul, hot work)','Pantau parameter mesin secara berkala','Pastikan komunikasi antar shift berjalan','Validasi pengisian oil record book'],
+      after:['Review hasil pekerjaan dan test run','Update PMS dan logbook','Serahkan instruksi ke watchkeeper berikutnya','Laporkan ke Master bila ada isu kritis'],
+    },
+    equipment:['Tool set lengkap','Micrometer & vernier caliper','Vibration meter','Thermal imager','Pressure gauge set','Multimeter','Feeler gauge','Borescope'],
+    systems:['Main Engine','Auxiliary Engines','Steering Gear','Boiler','Purifier','Fuel & LO System','Cooling Water System','Compressed Air System','Bilge & Ballast','Fire Fighting System','HVAC/Refrigeration','Emergency Generator'],
+    knowledge:['Diesel engine theory (2-stroke & 4-stroke)','Thermodynamics & fluid mechanics','PMS & CMMS concept','MARPOL & SOLAS compliance','Budgeting & inventory','Failure analysis','Leadership & crew management','ISM & risk assessment'],
+    mistakes:['Terlalu fokus administrasi sampai lupa inspeksi fisik','Mengabaikan early warning alarm','Tidak mendokumentasikan defect secara lengkap','Mendelegasikan pekerjaan kritikal tanpa supervisi','Menunda pelaporan kerusakan ke kantor'],
+    cases:[
+      {t:'Main engine LO pressure drop saat maneuver',d:'CEC mendeteksi LO pressure turun dari 2.8 ke 1.9 bar saat entering port. Tindakan: reduce load, cek LO pump, filter, dan cooler. Ditemukan filter kotor. Filter dibersihkan, pressure kembali normal. Laporan dibuat dan spare filter diorder.'},
+      {t:'Blackout saat maneuvering di pelabuhan',d:'CEC memimpin recovery: cek emergency generator, reset main switchboard, start auxiliary generator, sinkronisasi, restore power bertahap. Investigasi menemukan trip akibat overload kompresor. Prosedur load shedding diperbaiki.'},
+    ],
+    competencies:['COC Chief Engineer (III/2) valid','Advanced fire fighting','Medical first aid','Ship security awareness','ISM lead auditor (internal)','PMS & budgeting','Leadership & communication'],
+  },
+  {
+    id:'second-engineer', level:'MANAGEMENT LEVEL', code:'M1', title:'Second Engineer', subtitle:'Masinis I', icon:'award', color:'cyan',
+    summary:'Wakil Chief Engineer yang memimpin operasional harian kamar mesin dan mengawasi langsung pelaksanaan maintenance.',
+    responsibilities:[
+      'Memimpin operasional harian kamar mesin dan mengawasi watchkeeper.',
+      'Bertanggung jawab atas Main Engine dan seluruh auxiliaries terkait.',
+      'Merencanakan dan mengawasi pekerjaan PMS harian.',
+      'Menyusun jadwal kerja personel kamar mesin.',
+      'Memeriksa dan menyetujui pengisian logbook.',
+      'Bertanggung jawab atas bunkering dan oil transfer di bawah CEC.',
+      'Melaksanakan tool box meeting sebelum pekerjaan kritikal.',
+    ],
+    daily:['Review handover dari Masinis II/III','Inspeksi Main Engine dan auxiliaries','Assign pekerjaan harian ke rating','Supervisi pekerjaan maintenance','Update logbook dan defect list','Laporkan ke CEC'],
+    checklist:{
+      before:['Baca handover night order','Cek outstanding defect','Verifikasi permit to work','Pastikan tool & PPE lengkap','Cek status parameter kritis'],
+      during:['Pantau pekerjaan overhaul','Pastikan LOTO diterapkan','Cek parameter mesin tiap 2 jam','Koordinasi dengan bridge untuk maneuvering'],
+      after:['Test run peralatan','Update PMS & logbook','Laporkan ke CEC','Serahkan handover ke Masinis II'],
+    },
+    equipment:['Tool set lengkap','Micrometer & vernier','Feeler gauge','Pressure gauge set','Torque wrench','Borescope','Vibration meter','Thermal imager'],
+    systems:['Main Engine','Auxiliary Engine','Boiler','Purifier','Air Compressor','Steering Gear','Fuel & LO System','Cooling Water System'],
+    knowledge:['Main engine operation & maneuvering','PMS execution','Troubleshooting diesel engine','Alignment & clearance measurement','Risk assessment','MARPOL compliance'],
+    mistakes:['Tidak memverifikasi hasil pekerjaan rating','Mengabaikan alarm kecil','Tidak menerapkan LOTO','Komunikasi handover tidak lengkap'],
+    cases:[{t:'Overhaul cylinder unit tertunda',d:'PMS menunjukkan overhaul cylinder #3 due. Second Engineer menyusun jadwal, koordinasi dengan CEC, laksanakan overhaul saat kapal di anchorage. Setelah overhaul, test run dan parameter normal.'}],
+    competencies:['COC Second Engineer (III/2)','Advanced fire fighting','Troubleshooting & failure analysis','Leadership rating','PMS execution'],
+  },
+  {
+    id:'third-engineer', level:'OPERATIONAL LEVEL', code:'M2', title:'Third Engineer', subtitle:'Masinis II', icon:'settings', color:'cyan',
+    summary:'Perwira operational yang bertanggung jawab atas auxiliary engines, boiler, purifier, dan sistem pendukung operasional.',
+    responsibilities:[
+      'Bertanggung jawab atas Auxiliary Engines dan generator.',
+      'Mengoperasikan dan merawat boiler, purifier, air compressor.',
+      'Melaksanakan watchkeeping sesuai jadwal.',
+      'Mencatat parameter operasional di logbook.',
+      'Melaksanakan PMS untuk peralatan yang menjadi tanggung jawabnya.',
+      'Melaporkan defect ke Second Engineer.',
+    ],
+    daily:['Ambil watch sesuai jadwal','Cek parameter aux engine tiap jam','Operasikan purifier sesuai kebutuhan','Cek boiler water level & pressure','Update logbook','Serah terima watch'],
+    checklist:{
+      before:['Baca handover','Cek parameter & alarm','Pastikan alat komunikasi aktif','Cek status purifier & boiler'],
+      during:['Catat parameter tiap jam','Respon alarm dengan prosedur','Cek leakage & temperature','Laporkan anomali'],
+      after:['Update logbook','Handover ke watchkeeper berikutnya','Laporkan defect'],
+    },
+    equipment:['Tool set','Multimeter','Pressure gauge','Thermometer','Feeler gauge','Hydrometer','Salinity test kit'],
+    systems:['Auxiliary Engine','Boiler','Purifier','Air Compressor','Fresh Water Generator','Sewage Treatment','Bilge System'],
+    knowledge:['Aux engine operation & parallel operation','Boiler operation & water treatment','Purifier operation','Watchkeeping procedures','Basic electrical'],
+    mistakes:['Tidak mencatat parameter dengan teliti','Mengabaikan alarm purifier','Boiler water level tidak dipantau','Tidak melaporkan defect'],
+    cases:[{t:'Purifier alarm high vibration',d:'Saat watch, purifier alarm vibrasi tinggi. Masinis II stop purifier, cek bowl dan bearing. Ditemukan bowl kotor. Cleaning bowl, reassembly, test run normal.'}],
+    competencies:['COC Officer in Charge of Engineering Watch (III/1)','Advanced fire fighting','Watchkeeping','Basic troubleshooting'],
+  },
+  {
+    id:'fourth-engineer', level:'OPERATIONAL LEVEL', code:'M3', title:'Fourth Engineer', subtitle:'Masinis III', icon:'wrench', color:'cyan',
+    summary:'Perwira operational yang bertanggung jawab atas sistem bantu, pompa, kompresor, dan perawatan rutin.',
+    responsibilities:[
+      'Bertanggung jawab atas pompa, kompresor, separator, dan sistem bantu.',
+      'Melaksanakan watchkeeping sesuai jadwal.',
+      'Melaksanakan PMS untuk equipment yang ditugaskan.',
+      'Membantu Masinis II dan Masinis I dalam pekerjaan maintenance.',
+      'Mencatat konsumsi dan parameter harian.',
+      'Menjaga kebersihan dan kerapian kamar mesin.',
+    ],
+    daily:['Watchkeeping','Cek pompa & kompresor','Bersihkan filter','Catat parameter','Bantu pekerjaan maintenance','Update logbook'],
+    checklist:{
+      before:['Baca handover','Cek status pompa & kompresor','Pastikan PPE lengkap'],
+      during:['Pantau pressure & temperature','Cek leakage','Bersihkan filter sesuai jadwal'],
+      after:['Update logbook','Handover','Laporkan defect'],
+    },
+    equipment:['Tool set','Pressure gauge','Vernier caliper','Multimeter','Grease gun','Filter wrench'],
+    systems:['Pumps','Air Compressor','Bilge & Ballast','Fresh Water','Sewage','Fire Fighting'],
+    knowledge:['Pump operation & maintenance','Compressor operation','Bilge & ballast system','Basic electrical','Basic welding'],
+    mistakes:['Tidak menutup valve setelah transfer','Lupa mencatat parameter','Tidak memakai PPE saat kerja'],
+    cases:[{t:'Bilge pump tidak mengeluarkan air',d:'Masinis III cek suction valve, strainer, dan impeller. Ditemukan strainer tersumbat. Cleaning strainer, pump normal.'}],
+    competencies:['COC Officer in Charge of Engineering Watch (III/1)','Basic fire fighting','Pump & compressor maintenance'],
+  },
+  {
+    id:'engine-cadet', level:'SUPPORT / RATING LEVEL', code:'CDT', title:'Engine Cadet', subtitle:'Taruna Mesin', icon:'graduationCap', color:'steel',
+    summary:'Taruna yang sedang menjalani praktik laut untuk memenuhi syarat sertifikasi perwira mesin.',
+    responsibilities:[
+      'Mengikuti program pelatihan terstruktur di kamar mesin.',
+      'Membantu pekerjaan rutin di bawah supervisi perwira.',
+      'Mempelajari sistem dan peralatan kamar mesin.',
+      'Mengisi training record book sesuai STCW.',
+      'Menjaga kebersihan kamar mesin.',
+      'Tidak diperbolehkan melakukan pekerjaan tanpa supervisi.',
+    ],
+    daily:['Ikuti perwira watch','Bantu pekerjaan maintenance','Belajar sistem & komponen','Isi training record book','Bersihkan area kerja'],
+    checklist:{
+      before:['Pahami pekerjaan yang akan dilakukan','Pastikan PPE lengkap','Pahami lokasi emergency stop & escape'],
+      during:['Ikuti instruksi perwira','Bertanya jika tidak paham','Jangan menyentuh alat tanpa izin'],
+      after:['Bersihkan area kerja','Catat pembelajaran di training record book','Laporkan ke perwira pembimbing'],
+    },
+    equipment:['PPE lengkap','Basic hand tools','Notebook & training record book'],
+    systems:['Semua sistem (dalam pengawasan)'],
+    knowledge:['Basic diesel engine','Basic safety','Basic tools','Ship terminology','Basic English maritime'],
+    mistakes:['Bekerja tanpa supervisi','Tidak memakai PPE','Tidak mencatat training','Malu bertanya'],
+    cases:[{t:'Cadet menemukan kebocoran LO',d:'Cadet melaporkan kebocoran LO pada flange ke perwira watch. Perwira mengisolasi dan memperbaiki. Cadet mendapat apresiasi karena proaktif melapor.'}],
+    competencies:['Basic safety training (BST)','Training record book lengkap','Basic engine knowledge','English proficiency'],
+  },
+  {
+    id:'motorman', level:'SUPPORT / RATING LEVEL', code:'MM', title:'Motorman', subtitle:'Juru Mesin', icon:'tool', color:'steel',
+    summary:'Rating senior yang membantu perwira dalam perawatan mesin dan watchkeeping.',
+    responsibilities:[
+      'Membantu perwira dalam pekerjaan maintenance.',
+      'Melaksanakan watchkeeping di bawah supervisi.',
+      'Merawat pompa, kompresor, dan peralatan bantu.',
+      'Menjaga kebersihan kamar mesin.',
+      'Melaporkan kerusakan ke perwira.',
+    ],
+    daily:['Ikuti perintah perwira','Bersihkan filter','Greasing','Bantu overhaul','Cek leakage'],
+    checklist:{
+      before:['Pahami pekerjaan','PPE lengkap','Pahami LOTO jika diperlukan'],
+      during:['Ikuti prosedur','Jangan bekerja sendiri untuk pekerjaan kritikal','Laporkan bahaya'],
+      after:['Bersihkan area','Laporkan hasil','Kembalikan tool'],
+    },
+    equipment:['Hand tools','Grease gun','Filter wrench','PPE'],
+    systems:['Pumps','Compressor','Bilge','Fire Fighting'],
+    knowledge:['Basic engine maintenance','Tool usage','Basic safety','LOTO awareness'],
+    mistakes:['Bekerja tanpa LOTO','Tidak memakai PPE','Tidak melaporkan defect'],
+    cases:[{t:'Motorman menemukan bearing panas',d:'Saat greasing, motorman meraba bearing pompa terasa panas. Lapor perwira, pompa diisolasi, bearing diganti.'}],
+    competencies:['Rating certificate','Basic safety','Engine maintenance basic'],
+  },
+  {
+    id:'oiler', level:'SUPPORT / RATING LEVEL', code:'OL', title:'Oiler', subtitle:'Pelumas Mesin', icon:'droplet', color:'steel',
+    summary:'Rating yang bertanggung jawab pada pelumasan, kebersihan, dan pemantauan mesin di kamar mesin.',
+    responsibilities:[
+      'Melaksanakan pelumasan mesin sesuai jadwal.',
+      'Memantau level oli dan kebocoran.',
+      'Membersihkan kamar mesin dan peralatan.',
+      'Membantu watchkeeping di bawah supervisi.',
+      'Melaporkan kejanggalan ke perwira.',
+    ],
+    daily:['Cek level oli','Greasing','Bersihkan kamar mesin','Bantu watch','Laporkan anomali'],
+    checklist:{
+      before:['Cek jadwal greasing','PPE lengkap','Pahami lokasi grease point'],
+      during:['Gunakan grease yang benar','Catat konsumsi','Cek kebocoran'],
+      after:['Bersihkan alat','Laporkan hasil','Kembalikan alat'],
+    },
+    equipment:['Grease gun','Oil can','PPE','Hand tools'],
+    systems:['Lubrication points','Bilge','Cooling water'],
+    knowledge:['Types of lubricants','Greasing schedule','Basic safety','Basic engine parts'],
+    mistakes:['Salah jenis grease','Tidak mencatat','Tidak memakai PPE'],
+    cases:[{t:'Oiler menemukan level oli turun',d:'Level oli ME turun dari batas normal. Oiler lapor perwira. Ditemukan kebocoran pada flange. Diperbaiki dan level ditambah.'}],
+    competencies:['Rating certificate','Basic safety','Lubrication knowledge'],
+  },
+  {
+    id:'wiper', level:'SUPPORT / RATING LEVEL', code:'WP', title:'Wiper', subtitle:'Pembersih Kamar Mesin', icon:'refresh', color:'steel',
+    summary:'Rating pemula yang bertanggung jawab atas kebersihan kamar mesin dan membantu pekerjaan dasar.',
+    responsibilities:[
+      'Membersihkan kamar mesin dan area kerja.',
+      'Membantu pekerjaan dasar di bawah supervisi.',
+      'Menjaga kebersihan alat dan area kerja.',
+      'Melaporkan bahaya ke perwira.',
+      'Mempelajari dasar-dasar kamar mesin.',
+    ],
+    daily:['Bersihkan lantai & area kerja','Bantu pekerjaan','Cuci alat','Buang sampah sesuai prosedur'],
+    checklist:{
+      before:['PPE lengkap','Pahami area kerja','Pahami lokasi escape'],
+      during:['Bersihkan sesuai prosedur','Jangan menyentuh alat berjalan','Laporkan bahaya'],
+      after:['Bersihkan alat','Kembalikan alat','Laporkan hasil'],
+    },
+    equipment:['PPE','Cleaning tools','Basic hand tools'],
+    systems:['Engine room cleanliness','Waste management'],
+    knowledge:['Basic safety','Cleaning procedures','Waste segregation (MARPOL Annex V)','Basic engine parts'],
+    mistakes:['Bersihkan area mesin berjalan tanpa izin','Tidak memakai PPE','Buang sampah tidak sesuai'],
+    cases:[{t:'Wiper menemukan oli tumpah',d:'Wiper menemukan oli tumpah di lantai. Segera pasang absorbent, lapor perwira, dan bersihkan sesuai prosedur MARPOL.'}],
+    competencies:['Rating certificate','Basic safety','MARPOL awareness'],
+  },
+];
+
+/* ============================================================
+   DATA — MODULES & LESSONS
+============================================================ */
+const MODULES = [
+  {
+    id:'mod-01', number:'01', title:'Main Engine', icon:'engine', tag:'Propulsi',
+    description:'Modul inti tentang mesin induk: prinsip kerja, komponen, operasi, dan troubleshooting.',
+    lessons:[
+      {
+        id:'me-01', title:'Pengenalan Main Engine', duration:5, difficulty:'Easy',
+        sections:{
+          what:'Main Engine (ME) adalah mesin diesel utama yang menggerakkan propeller kapal melalui shaft dan reduction gear. Pada kapal niaga modern umumnya menggunakan mesin diesel 2-stroke low-speed yang langsung terhubung ke propeller.',
+          fn:'Mengubah energi kimia bahan bakar menjadi energi mekanik putar untuk menggerakkan kapal, serta menyediakan tenaga untuk sistem shaft generator (jika ada).',
+          how:['Udara dikompresi di ruang bakar hingga tekanan & suhu tinggi.','Bahan bakar diinjeksikan dan terbakar spontan.','Gas pembakaran mendorong piston ke bawah menghasilkan tenaga.','Tenaga disalurkan melalui connecting rod ke crankshaft.','Crankshaft memutar propeller melalui intermediate & tail shaft.'],
+          components:[
+            {n:'Bedplate & Frame',d:'Struktur utama penopang seluruh komponen mesin.'},
+            {n:'Crankshaft',d:'Mengubah gerak naik-turun piston menjadi gerak putar.'},
+            {n:'Cylinder Liner',d:'Ruang tempat piston bergerak dan proses pembakaran.'},
+            {n:'Piston & Piston Rod',d:'Menerima tekanan pembakaran dan meneruskan ke crankshaft.'},
+            {n:'Connecting Rod',d:'Menghubungkan piston rod dengan crankshaft.'},
+            {n:'Cylinder Cover',d:'Penutup silinder, tempat fuel injector dan exhaust valve.'},
+            {n:'Exhaust Valve',d:'Mengatur pembuangan gas buang.'},
+            {n:'Fuel Injector',d:'Menginjeksikan bahan bakar ke ruang bakar.'},
+            {n:'Turbocharger',d:'Meningkatkan tekanan udara bilas menggunakan gas buang.'},
+            {n:'Air Cooler',d:'Mendinginkan udara bilas sebelum masuk silinder.'},
+          ],
+          operation:['Pastikan semua sistem (LO, cooling, fuel, air) siap.','Lakukan pre-start check sesuai manual maker.','Starting dengan compressed air, lalu alihkan ke bahan bakar.','Naikkan RPM perlahan sesuai perintah bridge.','Maneuvering sesuai telegraph order.','Stopping sesuai prosedur, lanjutkan turning gear setelah dingin.'],
+          inspection:['Tekanan & temperatur LO.','Tekanan & temperatur cooling water.','Tekanan & temperatur scavenge air.','Exhaust gas temperature tiap cylinder.','Fuel oil pressure & viscosity.','Tingkat kebocoran pada flange & seal.','Vibrasi & suara abnormal.','Level oli & bahan bakar.'],
+          problems:['ME tidak bisa start.','LO pressure rendah.','Cooling water temperature tinggi.','Exhaust gas temperature tidak normal.','Vibrasi berlebih.','Asap hitam/putih berlebih.'],
+          solutions:['Cek starting air pressure & valve.','Cek LO pump, filter, cooler.','Cek cooling water pump, sea water, thermostat.','Cek injector, fuel timing, scavenge air.','Cek alignment & bearing.','Cek load, injector, air filter.'],
+          risks:['Luka bakar akibat permukaan panas.','Terjepit rotating parts.','Kebakaran akibat kebocoran fuel/LO.','Keracunan gas buang di ruang tertutup.','Kebisingan tinggi (gunakan ear protection).'],
+        },
+        refs:['Maker operating manual (MAN B&W, Wärtsilä, dll.)','IMO Model Course 7.02 – Marine Engineering','Marine Engineering textbooks (Pounder, Woodyard)'],
+      },
+      {
+        id:'me-02', title:'Prinsip Kerja Diesel 2-Stroke & 4-Stroke', duration:6, difficulty:'Intermediate',
+        sections:{
+          what:'Mesin diesel adalah internal combustion engine yang menyalakan bahan bakar dengan kompresi udara tinggi (bukan busi). Dua jenis utama: 2-stroke (satu siklus per 2 langkah piston) dan 4-stroke (satu siklus per 4 langkah).',
+          fn:'Menghasilkan tenaga mekanik dari pembakaran bahan bakar untuk propulsi dan auxiliaries.',
+          how:['4-Stroke: Intake → Compression → Power → Exhaust (2 putaran crankshaft).','2-Stroke: Scavenging & compression → Power & exhaust (1 putaran crankshaft).','2-Stroke menggunakan scavenge ports & exhaust valve, tanpa intake/exhaust valve konvensional.','Udara bilas (scavenge air) mendorong gas buang keluar dan mengisi silinder.','2-Stroke umumnya low-speed, langsung ke propeller; 4-Stroke medium-speed, sering untuk generator.'],
+          components:[
+            {n:'Scavenge Port',d:'Lubang masuk udara bilas pada 2-stroke.'},
+            {n:'Exhaust Valve',d:'Katup buang pada 2-stroke.'},
+            {n:'Intake & Exhaust Valve',d:'Katup masuk & buang pada 4-stroke.'},
+            {n:'Camshaft',d:'Mengatur timing katup & injeksi (4-stroke).'},
+            {n:'Fuel Injection Pump',d:'Mengatur timing & jumlah injeksi bahan bakar.'},
+            {n:'Turbocharger',d:'Memasok udara bertekanan tinggi.'},
+          ],
+          operation:['Pahami firing order & timing.','Cek scavenge air pressure & temperature.','Pastikan exhaust valve timing tepat.','Monitor exhaust temperature tiap cylinder.','Cek compression pressure secara berkala.'],
+          inspection:['Scavenge air pressure & temperature.','Exhaust gas temperature deviation antar cylinder.','Compression pressure tiap cylinder.','Fuel injection timing.','Valve clearance (4-stroke).'],
+          problems:['Exhaust gas temperature deviasi.','Asap hitam berlebih.','Starting sulit.','Tenaga turun.'],
+          solutions:['Cek injector & fuel pump.','Cek scavenge air & air cooler.','Cek compression & valve sealing.','Cek turbocharger.'],
+          risks:['High pressure fuel injection – bahaya injeksi ke kulit.','Panas permukaan – luka bakar.','Rotating parts saat engine running.'],
+        },
+        refs:['Maker manual','Basic Marine Engineering textbooks'],
+      },
+      {
+        id:'me-03', title:'Starting, Maneuvering & Stopping', duration:5, difficulty:'Intermediate',
+        sections:{
+          what:'Prosedur operasi Main Engine meliputi persiapan, starting, maneuvering sesuai telegraph, dan stopping yang aman.',
+          fn:'Memastikan ME dioperasikan secara aman dan efisien sesuai perintah bridge.',
+          how:['Persiapan: turning gear dilepas, semua sistem siap, alarm test.','Starting: compressed air masuk, engine berputar, bahan bakar masuk.','Maneuvering: RPM dinaikkan bertahap sesuai telegraph.','Stopping: bahan bakar dipotong, engine berhenti, turning gear dipasang setelah dingin.'],
+          components:[
+            {n:'Starting Air Valve',d:'Memasukkan udara start ke silinder.'},
+            {n:'Air Distributor',d:'Mengatur timing udara start.'},
+            {n:'Telegraph',d:'Komunikasi perintah dari bridge.'},
+            {n:'Turning Gear',d:'Memutar engine manual saat maintenance.'},
+          ],
+          operation:['Baca telegraph order dengan jelas & ulangi.','Pastikan interlock & safety aktif.','Naikkan RPM perlahan, hindari critical speed.','Pantau parameter selama maneuvering.','Catat setiap perintah di bell book.'],
+          inspection:['Starting air pressure (min 20-30 bar).','Semua sistem siap.','Tidak ada alarm aktif.','Turning gear terlepas.'],
+          problems:['Engine tidak start.','Start lambat.','RPM tidak naik.'],
+          solutions:['Cek starting air pressure & valve.','Cek fuel supply & injector.','Cek safety interlock.','Cek governor.'],
+          risks:['Bahaya sudden start saat maintenance (LOTO wajib).','Terjepit rotating parts.','Kebakaran bila ada kebocoran.'],
+        },
+        refs:['Maker manual','SMS kapal'],
+      },
+      {
+        id:'me-04', title:'Monitoring Parameter & Troubleshooting ME', duration:6, difficulty:'Advanced',
+        sections:{
+          what:'Pemantauan parameter dan troubleshooting merupakan inti pekerjaan perwira mesin untuk menjaga keandalan ME.',
+          fn:'Mendeteksi anomali lebih awal dan mengambil tindakan tepat sebelum kerusakan meluas.',
+          how:['Bandingkan parameter aktual dengan nilai normal & trend.','Identifikasi deviasi antar cylinder.','Korelasikan dengan load & kondisi lingkungan.','Gunakan alarm history & logbook sebagai referensi.','Ikuti urutan troubleshooting sistematis: symptom → cause → action.'],
+          components:[
+            {n:'Pressure Gauge',d:'Mengukur tekanan LO, fuel, cooling, scavenge.'},
+            {n:'Thermometer/Sensor',d:'Mengukur temperatur.'},
+            {n:'Tachometer',d:'Mengukur RPM.'},
+            {n:'Alarm System',d:'Memberi peringatan dini.'},
+            {n:'Vibration Meter',d:'Mendeteksi vibrasi abnormal.'},
+          ],
+          operation:['Catat parameter tiap jam di logbook.','Bandingkan dengan trend harian/mingguan.','Respon alarm sesuai prosedur.','Laporkan anomali ke atasan.','Dokumentasikan tindakan.'],
+          inspection:['Exhaust gas temperature deviation.','LO pressure & temperature.','Cooling water temperature.','Scavenge air pressure.','Vibration & sound.'],
+          problems:['High exhaust temp.','Low LO pressure.','High cooling temp.','Vibration.','Turbocharger surging.'],
+          solutions:['Cek injector & fuel pump.','Cek LO pump & filter.','Cek cooling pump & sea water.','Cek bearing & alignment.','Cek air cooler & scavenge.'],
+          risks:['Keputusan salah dapat memperparah kerusakan.','Bekerja di area panas & bertekanan.','Kebakaran akibat fuel leak.'],
+        },
+        refs:['Maker troubleshooting manual','Failure analysis references'],
+      },
+    ],
+  },
+  {
+    id:'mod-02', number:'02', title:'Auxiliary Engine / Generator', icon:'power', tag:'Kelistrikan',
+    description:'Mesin bantu dan generator: operasi, parallel, synchronizing, dan emergency recovery.',
+    lessons:[
+      {
+        id:'ae-01', title:'Prinsip Kerja Auxiliary Engine', duration:5, difficulty:'Easy',
+        sections:{
+          what:'Auxiliary Engine (AE) adalah mesin diesel 4-stroke medium-speed yang menggerakkan generator listrik untuk memenuhi kebutuhan listrik kapal.',
+          fn:'Memasok listrik untuk semua sistem kapal: pompa, HVAC, navigasi, komunikasi, dan peralatan lainnya.',
+          how:['Bahan bakar dibakar di silinder → piston bergerak.','Crankshaft memutar rotor generator.','Generator menghasilkan listrik AC 3-phase.','Listrik didistribusikan ke main switchboard.'],
+          components:[
+            {n:'Diesel Engine',d:'Penggerak utama generator.'},
+            {n:'Alternator',d:'Mengubah energi mekanik menjadi listrik.'},
+            {n:'Governor',d:'Mengatur kecepatan & frekuensi.'},
+            {n:'AVR',d:'Mengatur tegangan output.'},
+            {n:'Cooling & Lube System',d:'Menjaga temperatur & pelumasan.'},
+          ],
+          operation:['Pre-start check: level oli, cooling, fuel.','Start engine, cek parameter.','Tunggu stabil, lalu tutup breaker.','Distribusikan beban sesuai kebutuhan.','Monitor parameter berkala.'],
+          inspection:['Level oli & coolant.','Frekuensi (50/60 Hz).','Tegangan (380/440 V).','Arus & beban.','Temperature & pressure.'],
+          problems:['Gagal start.','Frekuensi tidak stabil.','Overload.','Tegangan turun.'],
+          solutions:['Cek baterai & starting system.','Cek governor & fuel.','Cek beban & load sharing.','Cek AVR & eksitasi.'],
+          risks:['Sengatan listrik.','Kebakaran bahan bakar.','Kebisingan tinggi.'],
+        },
+        refs:['Maker manual','Electrical safety references'],
+      },
+      {
+        id:'ae-02', title:'Parallel Operation, Synchronizing & Load Sharing', duration:6, difficulty:'Intermediate',
+        sections:{
+          what:'Parallel operation adalah pengoperasian dua atau lebih generator secara bersamaan pada busbar yang sama. Synchronizing adalah proses menyamakan frekuensi, tegangan, dan fase sebelum menghubungkan generator ke busbar.',
+          fn:'Menjamin kontinuitas pasokan listrik dan pembagian beban yang seimbang antar generator.',
+          how:['Start generator, atur kecepatan hingga frekuensi mendekati busbar.','Atur tegangan sama dengan busbar.','Cek urutan fase & sinkronoskop.','Tutup breaker saat sinkronoskop di posisi 12 jam.','Atur governor untuk load sharing.'],
+          components:[
+            {n:'Synchronoscope',d:'Indikator sinkronisasi.'},
+            {n:'Reverse Power Relay',d:'Mencegah generator menjadi motor.'},
+            {n:'Load Sharing Unit',d:'Membagi beban antar generator.'},
+            {n:'Frequency Meter',d:'Mengukur frekuensi.'},
+          ],
+          operation:['Ikuti prosedur synchronizing manual atau auto.','Jangan pernah menutup breaker tanpa sinkron.','Amati load sharing setelah parallel.','Hindari overload pada satu generator.'],
+          inspection:['Frekuensi & tegangan.','Load sharing seimbang.','Daya (kW & kVAR).','Temperature & alarm.'],
+          problems:['Gagal sinkron.','Load tidak seimbang.','Reverse power trip.','Frekuensi tidak stabil.'],
+          solutions:['Cek governor & AVR.','Cek setting load sharing.','Cek relay & wiring.','Cek bahan bakar.'],
+          risks:['Kerusakan generator akibat out-of-phase.','Blackout.','Kebakaran switchboard.'],
+        },
+        refs:['Maker manual','Electrical engineering references'],
+      },
+      {
+        id:'ae-03', title:'Emergency Generator & Blackout Recovery', duration:5, difficulty:'Advanced',
+        sections:{
+          what:'Emergency Generator adalah generator yang secara otomatis menyala saat blackout untuk memasok listrik ke peralatan darurat (emergency lighting, steering, navigation, fire pump).',
+          fn:'Menjaga keselamatan kapal saat terjadi kehilangan listrik utama.',
+          how:['Blackout terdeteksi → emergency switchboard mengirim sinyal.','Emergency generator auto-start.','Setelah tegangan stabil, breaker emergency menutup.','Listrik dialirkan ke beban darurat.','Main generator di-restart dan recover.'],
+          components:[
+            {n:'Emergency Generator',d:'Generator khusus darurat.'},
+            {n:'Emergency Switchboard',d:'Panel distribusi darurat.'},
+            {n:'Auto Start Panel',d:'Sistem otomatis start.'},
+            {n:'Battery Bank',d:'Sumber start.'},
+          ],
+          operation:['Test emergency generator mingguan.','Pastikan auto-start berfungsi.','Cek level bahan bakar.','Saat blackout: tenang, ikuti prosedur recovery.','Restart main generator, sinkronisasi, restore beban.'],
+          inspection:['Auto-start test.','Level bahan bakar.','Tegangan & frekuensi.','Baterai.','Alarm.'],
+          problems:['Emergency gen gagal start.','Blackout total.','Breaker tidak menutup.'],
+          solutions:['Cek baterai & starting.','Cek bahan bakar.','Cek relay & panel.','Restart manual jika perlu.'],
+          risks:['Kehilangan navigasi & komunikasi.','Tabrakan/karam.','Kebakaran akibat overcurrent.'],
+        },
+        refs:['SOLAS II-1 Reg. 42-43','Maker manual'],
+      },
+    ],
+  },
+  {
+    id:'mod-03', number:'03', title:'Engine Room System', icon:'layers', tag:'Sistem',
+    description:'Semua sistem pendukung di kamar mesin: fuel, LO, cooling, udara, bilge, ballast, dan lainnya.',
+    lessons:[
+      {
+        id:'sys-01', title:'Fuel Oil & Lubricating Oil System', duration:6, difficulty:'Intermediate',
+        sections:{
+          what:'Fuel Oil System menyalurkan bahan bakar dari bunker tank ke Main Engine & Auxiliary Engine. Lubricating Oil System menyediakan oli untuk pelumasan mesin.',
+          fn:'Fuel: menyediakan bahan bakar bersih dengan viskositas & tekanan yang tepat. LO: mengurangi gesekan, pendinginan, dan pembersihan.',
+          how:['Fuel: bunker → settling tank → purifier → service tank → transfer pump → heater (HFO) → injection.','LO: sump tank → pump → cooler → filter → engine → kembali ke sump.'],
+          components:[
+            {n:'Settling Tank',d:'Tangki pengendapan bahan bakar.'},
+            {n:'Purifier',d:'Memisahkan air & kotoran dari bahan bakar/oli.'},
+            {n:'Service Tank',d:'Tangki siap pakai.'},
+            {n:'Fuel Transfer Pump',d:'Memindahkan bahan bakar.'},
+            {n:'Fuel Heater',d:'Memanaskan HFO agar viskositas tepat.'},
+            {n:'LO Pump',d:'Mensirkulasikan oli.'},
+            {n:'LO Cooler',d:'Mendinginkan oli.'},
+            {n:'LO Filter',d:'Menyaring kotoran.'},
+          ],
+          operation:['Cek level tangki.','Jalankan purifier sesuai jadwal.','Pantau tekanan & temperatur.','Cek viskositas fuel.','Cek LO pressure & temperature.'],
+          inspection:['Level tangki.','Tekanan & temperatur.','Kebocoran.','Kondisi filter.','Salinity & water content.'],
+          problems:['Tekanan fuel turun.','LO pressure rendah.','Purifier alarm.','Kebocoran.'],
+          solutions:['Cek pump & filter.','Cek purifier & setting.','Cek kebocoran & ganti seal.','Ganti filter.'],
+          risks:['Kebakaran fuel/LO.','Slip & fall akibat tumpahan.','Pencemaran (MARPOL).'],
+        },
+        refs:['MARPOL Annex I','Maker manual','Fuel oil bunkering checklist'],
+      },
+      {
+        id:'sys-02', title:'Cooling Water, Compressed Air & Bilge System', duration:5, difficulty:'Intermediate',
+        sections:{
+          what:'Sistem pendingin menjaga temperatur mesin; compressed air menyediakan udara bertekanan untuk starting & kontrol; bilge system membuang air kotor dari kamar mesin.',
+          fn:'Menjaga temperatur operasional, menyediakan udara instrumen & start, serta menjaga kamar mesin kering.',
+          how:['Cooling: FW jacket → cooler → kembali. SW mendinginkan FW di cooler.','Air: compressor → air receiver → distributor.','Bilge: bilge well → pump → oily water separator → overboard (sesuai MARPOL).'],
+          components:[
+            {n:'FW Pump',d:'Sirkulasi air pendingin tawar.'},
+            {n:'SW Pump',d:'Sirkulasi air laut.'},
+            {n:'Heat Exchanger',d:'Memindahkan panas.'},
+            {n:'Air Compressor',d:'Menghasilkan udara bertekanan.'},
+            {n:'Air Receiver',d:'Menyimpan udara bertekanan.'},
+            {n:'Bilge Pump',d:'Membuang air bilge.'},
+            {n:'OWS',d:'Memisahkan oli dari air bilge.'},
+          ],
+          operation:['Pantau temperatur & tekanan.','Cek level FW expansion tank.','Drain air dari air receiver.','Operasikan OWS sesuai MARPOL.'],
+          inspection:['Temperatur FW/SW.','Tekanan udara.','Level expansion tank.','Kondisi OWS & 15 ppm alarm.'],
+          problems:['Temperatur tinggi.','Air pressure turun.','Bilge pump lemah.'],
+          solutions:['Cek pump & cooler.','Cek compressor & valve.','Cek strainer & impeller.'],
+          risks:['Overheat mesin.','Kegagalan starting.','Pencemaran laut (MARPOL).'],
+        },
+        refs:['MARPOL Annex I','Maker manual'],
+      },
+      {
+        id:'sys-03', title:'Purifier, Boiler & Steering Gear', duration:6, difficulty:'Advanced',
+        sections:{
+          what:'Purifier memisahkan air & kotoran dari fuel/LO. Boiler menghasilkan steam untuk pemanas & kebutuhan lain. Steering gear menggerakkan rudder.',
+          fn:'Menjaga kualitas bahan bakar/oli, menyediakan steam, dan mengendalikan arah kapal.',
+          how:['Purifier: centrifugal separation.','Boiler: bahan bakar dibakar → air jadi steam.','Steering: pompa hidrolik menggerakkan ram → rudder.'],
+          components:[
+            {n:'Purifier Bowl',d:'Bagian pemisah sentrifugal.'},
+            {n:'Boiler Burner',d:'Pembakar bahan bakar.'},
+            {n:'Steam Drum',d:'Penampung uap.'},
+            {n:'Hydraulic Pump',d:'Pompa hidrolik steering.'},
+            {n:'Rudder Ram',d:'Penggerak rudder.'},
+          ],
+          operation:['Purifier: start, cek getaran & suhu.','Boiler: nyalakan burner, pantau level & tekanan.','Steering: test sebelum berlayar & sebelum masuk pelabuhan.'],
+          inspection:['Purifier vibration & temperature.','Boiler water level & pressure.','Steering hydraulic pressure & leakage.'],
+          problems:['Purifier alarm.','Boiler flame failure.','Steering lambat.'],
+          solutions:['Cek bowl & bearing.','Cek burner & photocell.','Cek pump & valve.'],
+          risks:['Ledakan boiler.','Kegagalan steering.','Luka bakar.'],
+        },
+        refs:['SOLAS II-1 steering requirements','Maker manual'],
+      },
+    ],
+  },
+  {
+    id:'mod-04', number:'04', title:'Machinery Maintenance', icon:'tool', tag:'Perawatan',
+    description:'PMS, overhaul, pengukuran clearance, dan perawatan komponen.',
+    lessons:[
+      {
+        id:'mt-01', title:'PMS & Preventive Maintenance', duration:5, difficulty:'Easy',
+        sections:{
+          what:'Planned Maintenance System (PMS) adalah sistem terjadwal untuk merawat mesin sebelum terjadi kerusakan.',
+          fn:'Mencegah breakdown, memperpanjang umur mesin, dan memenuhi persyaratan ISM.',
+          how:['Identifikasi equipment & interval.','Buat work order.','Laksanakan pekerjaan.','Catat hasil & defect.','Update PMS.'],
+          components:[{n:'PMS Software',d:'Sistem manajemen maintenance.'},{n:'Work Order',d:'Perintah kerja.'},{n:'Checklist',d:'Panduan pekerjaan.'}],
+          operation:['Review due items harian.','Assign ke personel.','Supervisi & verifikasi.','Update status.'],
+          inspection:['Due items.','Outstanding defect.','Spare part stock.'],
+          problems:['Pekerjaan tertunda.','Spare tidak tersedia.'],
+          solutions:['Prioritaskan item kritikal.','Order spare lebih awal.'],
+          risks:['Kegagalan mesin bila PMS diabaikan.'],
+        },
+        refs:['ISM Code','Maker manual'],
+      },
+      {
+        id:'mt-02', title:'Overhauling & Pengukuran Clearance', duration:6, difficulty:'Intermediate',
+        sections:{
+          what:'Overhauling adalah pembongkaran dan pemeriksaan menyeluruh komponen mesin untuk menilai keausan.',
+          fn:'Mengetahui kondisi komponen & mengganti bagian yang aus sebelum gagal.',
+          how:['Isolasi energi (LOTO).','Bongkar komponen.','Bersihkan & periksa.','Ukur clearance.','Ganti jika melebihi limit.','Reassembly & test run.'],
+          components:[{n:'Micrometer',d:'Mengukur diameter.'},{n:'Vernier Caliper',d:'Mengukur dimensi.'},{n:'Feeler Gauge',d:'Mengukur celah.'},{n:'Borescope',d:'Inspeksi visual internal.'}],
+          operation:['Ikuti manual maker.','Gunakan tool yang tepat.','Catat hasil pengukuran.','Bandingkan dengan limit.'],
+          inspection:['Clearance.','Keausan.','Retak.','Korosi.'],
+          problems:['Clearance melebihi limit.','Retak.','Keausan tidak merata.'],
+          solutions:['Ganti komponen.','Machining ulang.','Cek alignment.'],
+          risks:['Terjepit.','Luka bakar.','Terpapar bahan kimia.'],
+        },
+        refs:['Maker manual','Machinery maintenance textbooks'],
+      },
+      {
+        id:'mt-03', title:'Micrometer & Vernier Caliper', duration:5, difficulty:'Easy',
+        sections:{
+          what:'Alat ukur presisi untuk mengukur dimensi komponen mesin.',
+          fn:'Memastikan komponen sesuai spesifikasi.',
+          how:['Micrometer: baca skala utama + thimble.','Vernier: baca skala utama + vernier.','Kalibrasi nol sebelum digunakan.'],
+          components:[{n:'Micrometer',d:'Akurasi 0.01 mm.'},{n:'Vernier Caliper',d:'Akurasi 0.02 mm.'}],
+          operation:['Bersihkan permukaan.','Tutup rahang, cek nol.','Ukur benda.','Baca skala.','Catat hasil.'],
+          inspection:['Kalibrasi nol.','Kondisi rahang.','Kebersihan.'],
+          problems:['Hasil tidak konsisten.','Nol tidak tepat.'],
+          solutions:['Kalibrasi ulang.','Bersihkan alat.'],
+          risks:['Hasil ukur salah → keputusan maintenance salah.'],
+        },
+        refs:['Manufacturer manual','Metrology references'],
+      },
+    ],
+  },
+  {
+    id:'mod-06', number:'06', title:'Safety & Emergency', icon:'shield', tag:'Keselamatan',
+    description:'Keselamatan kerja dan prosedur darurat di kamar mesin.',
+    lessons:[
+      {
+        id:'sf-01', title:'Engine Room Safety & PPE', duration:5, difficulty:'Easy',
+        sections:{
+          what:'Keselamatan di kamar mesin mencakup identifikasi bahaya, penggunaan PPE, dan prosedur kerja aman.',
+          fn:'Mencegah kecelakaan dan cedera personel.',
+          how:['Identifikasi bahaya (hazard).','Gunakan PPE sesuai pekerjaan.','Ikuti prosedur kerja aman.','Laporkan near miss.'],
+          components:[{n:'Helm',d:'Pelindung kepala.'},{n:'Safety Shoes',d:'Pelindung kaki.'},{n:'Gloves',d:'Pelindung tangan.'},{n:'Ear Plug',d:'Pelindung pendengaran.'},{n:'Safety Glasses',d:'Pelindung mata.'}],
+          operation:['Inspeksi area sebelum kerja.','Gunakan PPE.','Ikuti tool box meeting.','Laporkan bahaya.'],
+          inspection:['Kondisi PPE.','Kebersihan area.','Jalur escape.'],
+          problems:['PPE tidak lengkap.','Area licin.','Alat rusak.'],
+          solutions:['Lengkapi PPE.','Bersihkan area.','Ganti alat.'],
+          risks:['Cedera.','Kematian.','Kebakaran.'],
+        },
+        refs:['ISM Code','SOLAS','SMS kapal'],
+      },
+      {
+        id:'sf-02', title:'Permit to Work & LOTO', duration:5, difficulty:'Intermediate',
+        sections:{
+          what:'Permit to Work (PTW) adalah izin tertulis untuk pekerjaan berisiko. Lock Out Tag Out (LOTO) adalah prosedur isolasi energi.',
+          fn:'Memastikan pekerjaan berisiko dilakukan dengan aman.',
+          how:['Identifikasi pekerjaan berisiko.','Ajukan PTW.','Isolasi energi (LOTO).','Verifikasi zero energy.','Laksanakan pekerjaan.','Tutup PTW.'],
+          components:[{n:'PTW Form',d:'Formulir izin kerja.'},{n:'Lock',d:'Kunci isolasi.'},{n:'Tag',d:'Label isolasi.'}],
+          operation:['Ajukan PTW sebelum kerja.','Pasang lock & tag.','Test zero energy.','Kerjakan.','Lepas LOTO.'],
+          inspection:['Validitas PTW.','LOTO terpasang.','Zero energy terverifikasi.'],
+          problems:['PTW kadaluarsa.','LOTO tidak lengkap.'],
+          solutions:['Perbarui PTW.','Lengkapi LOTO.'],
+          risks:['Sengatan listrik.','Terjepit.','Kematian.'],
+        },
+        refs:['ISM Code','OSHA/ILO guidance','SMS kapal'],
+      },
+      {
+        id:'sf-03', title:'Enclosed Space Entry & Hot Work', duration:6, difficulty:'Advanced',
+        sections:{
+          what:'Enclosed space entry adalah masuk ke ruang tertutup (tank, cofferdam, void space). Hot work adalah pekerjaan panas (welding, cutting).',
+          fn:'Memastikan pekerjaan berisiko tinggi dilakukan dengan aman.',
+          how:['Enclosed space: risk assessment → atmosphere test → PTW → standby man → komunikasi.','Hot work: PTW → fire watch → alat pemadam → isolasi area.'],
+          components:[{n:'Gas Detector',d:'Mengukur O2, LEL, H2S, CO.'},{n:'SCBA',d:'Alat bantu pernapasan.'},{n:'Fire Extinguisher',d:'Pemadam api.'},{n:'Fire Blanket',d:'Selimut api.'}],
+          operation:['Test atmosfer sebelum masuk.','Standby man di luar.','Komunikasi berkala.','Fire watch saat hot work.'],
+          inspection:['Atmosfer (O2 19.5-23.5%, LEL <1%, H2S <5ppm, CO <35ppm).','PTW valid.','Alat komunikasi.','Fire watch.'],
+          problems:['Gas berbahaya.','Komunikasi hilang.','Kebakaran.'],
+          solutions:['Ventilasi.','Evakuasi.','Pemadaman.'],
+          risks:['Sesak napas.','Ledakan.','Kebakaran.','Kematian.'],
+        },
+        refs:['IMO Res. A.1050(27)','SOLAS','ISM Code'],
+      },
+    ],
+  },
+  {
+    id:'mod-07', number:'07', title:'Marine Engineering Knowledge', icon:'bookOpen', tag:'Pengetahuan',
+    description:'Membaca P&ID, alarm system, dasar thermodynamics, hydraulics, electricity, dan instrumentation.',
+    lessons:[
+      {
+        id:'kn-01', title:'Membaca P&ID & Machinery Drawing', duration:5, difficulty:'Intermediate',
+        sections:{
+          what:'P&ID (Piping & Instrumentation Diagram) adalah diagram yang menunjukkan aliran proses, komponen, dan instrumen.',
+          fn:'Memahami sistem & troubleshooting dengan cepat.',
+          how:['Baca legend & simbol.','Ikuti alur dari sumber ke tujuan.','Identifikasi valve, pump, instrument.','Cocokkan dengan kondisi aktual.'],
+          components:[{n:'Simbol Valve',d:'Gate, globe, check, control valve.'},{n:'Simbol Pump',d:'Centrifugal, positive displacement.'},{n:'Simbol Instrument',d:'Pressure, temperature, flow transmitter.'}],
+          operation:['Gunakan P&ID saat troubleshooting.','Tandai perubahan.','Update drawing.'],
+          inspection:['Kesesuaian dengan aktual.','Revisi drawing.'],
+          problems:['P&ID tidak update.','Simbol sulit dipahami.'],
+          solutions:['Update drawing.','Pelajari legend.'],
+          risks:['Kesalahan operasi.'],
+        },
+        refs:['ISA standards','Maker manual'],
+      },
+      {
+        id:'kn-02', title:'Alarm System & Parameter (P, T, Flow, RPM)', duration:5, difficulty:'Intermediate',
+        sections:{
+          what:'Alarm system memberi peringatan saat parameter keluar dari batas normal.',
+          fn:'Deteksi dini anomali untuk mencegah kerusakan.',
+          how:['Sensor mengukur parameter.','Transmitter mengirim sinyal.','Controller membandingkan dengan setpoint.','Alarm aktif jika melebihi limit.'],
+          components:[{n:'Sensor',d:'Mengukur parameter.'},{n:'Transmitter',d:'Mengirim sinyal.'},{n:'Alarm Panel',d:'Menampilkan alarm.'}],
+          operation:['Respon alarm dengan prosedur.','Catat alarm di logbook.','Investigasi penyebab.'],
+          inspection:['Fungsi alarm.','Kalibrasi sensor.','Alarm history.'],
+          problems:['False alarm.','Alarm tidak aktif.'],
+          solutions:['Kalibrasi.','Cek wiring.','Ganti sensor.'],
+          risks:['Kerusakan mesin.','Kecelakaan.'],
+        },
+        refs:['Maker manual','Instrumentation references'],
+      },
+    ],
+  },
+  {
+    id:'mod-08', number:'08', title:'International Maritime Knowledge', icon:'globe', tag:'Regulasi',
+    description:'SOLAS, MARPOL, STCW, ISM, ISPS, MLC, dan logbook.',
+    lessons:[
+      {
+        id:'im-01', title:'SOLAS & MARPOL Overview', duration:5, difficulty:'Easy',
+        sections:{
+          what:'SOLAS: konvensi keselamatan jiwa di laut. MARPOL: konvensi pencegahan pencemaran dari kapal.',
+          fn:'Menjamin keselamatan & perlindungan lingkungan maritim.',
+          how:['SOLAS mencakup konstruksi, peralatan, operasi.','MARPOL mencakup 6 annex pencemaran.','Pelaksanaan melalui SMS & survey.'],
+          components:[{n:'SOLAS',d:'Keselamatan.'},{n:'MARPOL',d:'Pencemaran.'}],
+          operation:['Ikuti SMS.','Laksanakan drill.','Catat record book.'],
+          inspection:['Sertifikat.','Record book.','Drill record.'],
+          problems:['Ketidaksesuaian.','Record tidak lengkap.'],
+          solutions:['Perbaikan.','Pelatihan.'],
+          risks:['Detensi.','Denda.','Pencemaran.'],
+        },
+        refs:['IMO SOLAS','IMO MARPOL'],
+      },
+      {
+        id:'im-02', title:'STCW, ISM, ISPS & MLC', duration:5, difficulty:'Intermediate',
+        sections:{
+          what:'STCW: standar pelatihan & sertifikasi. ISM: manajemen keselamatan. ISPS: keamanan kapal. MLC: kesejahteraan pelaut.',
+          fn:'Mengatur kompetensi, keselamatan, keamanan, dan hak pelaut.',
+          how:['STCW: sertifikat & training.','ISM: SMS & audit.','ISPS: SSP & drill.','MLC: kontrak kerja & kondisi kerja.'],
+          components:[{n:'STCW',d:'Kompetensi.'},{n:'ISM',d:'SMS.'},{n:'ISPS',d:'Keamanan.'},{n:'MLC',d:'Kesejahteraan.'}],
+          operation:['Ikuti pelatihan.','Patuhi SMS.','Ikuti drill.','Pahami hak kerja.'],
+          inspection:['Sertifikat valid.','SMS sesuai.','Drill record.'],
+          problems:['Sertifikat kadaluarsa.','SMS tidak dipatuhi.'],
+          solutions:['Perbarui sertifikat.','Pelatihan.'],
+          risks:['Detensi.','Kecelakaan.'],
+        },
+        refs:['IMO STCW','IMO ISM','IMO ISPS','ILO MLC 2006'],
+      },
+      {
+        id:'im-03', title:'MARPOL Annex I–VI & Logbook', duration:5, difficulty:'Intermediate',
+        sections:{
+          what:'MARPOL memiliki 6 annex yang mengatur pencemaran minyak, bahan kimia, barang berbahaya, sewage, garbage, dan udara.',
+          fn:'Mencegah pencemaran laut dari operasi kapal.',
+          how:['Annex I: Oil Record Book.','Annex II: NLS.','Annex III: Harmful substances.','Annex IV: Sewage.','Annex V: Garbage Record Book.','Annex VI: Emisi udara.'],
+          components:[{n:'Oil Record Book',d:'Catatan operasi minyak.'},{n:'Garbage Record Book',d:'Catatan sampah.'},{n:'Bunker Checklist',d:'Checklist bunkering.'}],
+          operation:['Catat setiap operasi.','Ikuti prosedur discharge.','Simpan record minimal 3 tahun.'],
+          inspection:['Record book lengkap.','Discharge sesuai.','Alat OWS berfungsi.'],
+          problems:['Record tidak lengkap.','Discharge ilegal.'],
+          solutions:['Perbaiki pencatatan.','Pelatihan.'],
+          risks:['Denda besar.','Pidana.','Pencemaran.'],
+        },
+        refs:['IMO MARPOL Annex I-VI'],
+      },
+    ],
+  },
+];
+
+/* ============================================================
+   DATA — TROUBLESHOOTING
+============================================================ */
+const TROUBLES = [
+  {id:'ts-01', title:'Main Engine Tidak Bisa Start', icon:'engine', severity:'High',
+    symptom:'Engine tidak berputar saat starting, atau berputar tetapi tidak mau firing.',
+    causes:['Starting air pressure rendah.','Starting air valve macet.','Fuel supply tidak ada.','Safety interlock aktif.','Governor setting salah.','Baterai/control system lemah.'],
+    checks:['Cek starting air pressure (min 20-30 bar).','Cek valve starting air.','Cek fuel supply & valve.','Cek interlock & alarm.','Cek turning gear terlepas.'],
+    actions:['Isolasi & LOTO sebelum perbaikan.','Perbaiki sesuai temuan.','Test run tanpa beban.','Catat di logbook.'],
+    prevention:['Rutin drain air receiver.','Cek valve berkala.','PMS starting system.'],
+    report:'Laporkan ke Second Engineer / Chief Engineer jika tidak dapat diatasi dalam 15 menit atau menyangkut safety.'},
+  {id:'ts-02', title:'Tekanan LO Rendah', icon:'droplet', severity:'High',
+    symptom:'LO pressure gauge turun di bawah normal, alarm aktif.',
+    causes:['Pompa LO lemah.','Filter kotor.','Kebocoran sistem.','LO cooler tersumbat.','Level oli rendah.','Bearing aus.'],
+    checks:['Cek level oli.','Cek filter & pressure drop.','Cek kebocoran.','Cek pompa.','Cek temperature.'],
+    actions:['Reduce load.','Ganti filter bila kotor.','Perbaiki kebocoran.','Tambahkan oli.','Ganti pompa bila perlu.'],
+    prevention:['Ganti filter sesuai PMS.','Cek level tiap watch.','Analisa oli berkala.'],
+    report:'Segera laporkan ke atasan bila pressure tidak kembali normal dalam 5 menit.'},
+  {id:'ts-03', title:'Temperatur Cooling Water Tinggi', icon:'thermometer', severity:'High',
+    symptom:'Temperatur FW/SW di atas normal, alarm aktif.',
+    causes:['Sea water pump lemah.','Cooler tersumbat.','Thermostat rusak.','Level coolant rendah.','Kebocoran.','Beban berlebih.'],
+    checks:['Cek level expansion tank.','Cek SW pump & strainer.','Cek cooler.','Cek thermostat.'],
+    actions:['Reduce load.','Bersihkan strainer & cooler.','Tambahkan coolant.','Ganti thermostat.'],
+    prevention:['Bersihkan cooler berkala.','Cek level tiap watch.','Test thermostat.'],
+    report:'Laporkan bila suhu terus naik meski sudah tindakan.'},
+  {id:'ts-04', title:'Exhaust Gas Temperature Tidak Normal', icon:'flame', severity:'Medium',
+    symptom:'Suhu gas buang salah satu silinder berbeda signifikan dari yang lain.',
+    causes:['Injector kotor/rusak.','Fuel pump timing salah.','Scavenge air kurang.','Air cooler kotor.','Valve bocor.','Compression rendah.'],
+    checks:['Bandingkan suhu antar silinder.','Cek injector.','Cek scavenge air pressure.','Cek air cooler.'],
+    actions:['Bersihkan/ganti injector.','Perbaiki timing.','Bersihkan air cooler.','Cek valve.'],
+    prevention:['PMS injector.','Monitoring harian.','Jaga kualitas fuel.'],
+    report:'Laporkan bila deviasi >30°C atau berlanjut.'},
+  {id:'ts-05', title:'Generator Gagal Start', icon:'power', severity:'High',
+    symptom:'AE tidak start atau start tapi tidak firing.',
+    causes:['Baterai lemah.','Starting system rusak.','Fuel supply tidak ada.','Safety interlock.','Governor.'],
+    checks:['Cek tegangan baterai.','Cek starting motor.','Cek fuel.','Cek alarm.'],
+    actions:['Charge/ganti baterai.','Perbaiki starting.','Perbaiki fuel supply.','Reset interlock.'],
+    prevention:['Cek baterai rutin.','PMS starting system.','Latihan emergency start.'],
+    report:'Laporkan bila butuh waktu lama untuk recover power.'},
+  {id:'ts-06', title:'Generator Overload', icon:'alertTriangle', severity:'High',
+    symptom:'Load melebihi kapasitas generator, alarm overload, breaker trip.',
+    causes:['Beban berlebih.','Load sharing tidak seimbang.','Short circuit.','Generator capacity kurang.'],
+    checks:['Cek load meter.','Cek load sharing.','Cek breaker.','Cek insulation.'],
+    actions:['Shedding beban non-esensial.','Start generator tambahan.','Perbaiki load sharing.','Cek isolasi.'],
+    prevention:['Rencanakan load.','Rutin test load sharing.','Load shedding otomatis.'],
+    report:'Laporkan ke atasan bila terjadi overload berulang.'},
+  {id:'ts-07', title:'Pompa Tidak Mengeluarkan Tekanan', icon:'wrench', severity:'Medium',
+    symptom:'Pompa berjalan tapi tidak ada flow/pressure.',
+    causes:['Suction valve tertutup.','Strainer tersumbat.','Air lock.','Impeller aus.','Cavitation.','Kebocoran suction.'],
+    checks:['Cek valve suction/discharge.','Cek strainer.','Cek level tangki.','Cek kebocoran.','Cek impeller.'],
+    actions:['Buka valve.','Bersihkan strainer.','Bleed air.','Ganti impeller.','Perbaiki kebocoran.'],
+    prevention:['Cek valve sebelum start.','Bersihkan strainer berkala.','Jangan biarkan pompa kering.'],
+    report:'Laporkan bila pompa penting (bilge, fire) tidak berfungsi.'},
+  {id:'ts-08', title:'Purifier Alarm', icon:'refresh', severity:'Medium',
+    symptom:'Purifier alarm (vibrasi, temperature, atau tidak achieve setpoint).',
+    causes:['Bowl kotor.','Bearing aus.','Unbalance.','Feed terlalu banyak.','Seal bocor.'],
+    checks:['Cek vibrasi.','Cek temperature.','Cek feed rate.','Cek bowl & bearing.'],
+    actions:['Cleaning bowl.','Ganti bearing.','Seimbangkan.','Adjust feed.'],
+    prevention:['Cleaning sesuai PMS.','Ganti bearing berkala.','Cek feed.'],
+    report:'Laporkan bila alarm berulang setelah cleaning.'},
+  {id:'ts-09', title:'Air Compressor Gagal Bekerja', icon:'wind', severity:'Medium',
+    symptom:'Compressor tidak start atau tidak menghasilkan udara.',
+    causes:['Power supply.','Valve rusak.','Filter kotor.','Oil level.','Unloader macet.'],
+    checks:['Cek power.','Cek valve.','Cek filter.','Cek oli.','Cek unloader.'],
+    actions:['Perbaiki power.','Ganti valve/filter.','Tambah oli.','Servis unloader.'],
+    prevention:['PMS compressor.','Ganti filter berkala.'],
+    report:'Laporkan bila tekanan udara tidak tercapai.'},
+  {id:'ts-10', title:'Boiler Mengalami Gangguan', icon:'flame', severity:'High',
+    symptom:'Boiler flame failure, level low, atau pressure tidak naik.',
+    causes:['Burner kotor.','Photocell kotor.','Fuel supply.','Water level low.','Safety trip.'],
+    checks:['Cek burner.','Cek photocell.','Cek fuel.','Cek level.','Cek alarm.'],
+    actions:['Bersihkan burner.','Bersihkan photocell.','Tambahkan air.','Reset trip.'],
+    prevention:['PMS boiler.','Cek level & pressure rutin.'],
+    report:'Segera laporkan bila boiler tidak dapat dioperasikan.'},
+  {id:'ts-11', title:'Blackout di Kapal', icon:'zap', severity:'Critical',
+    symptom:'Kehilangan seluruh listrik utama.',
+    causes:['Overload.','Short circuit.','Generator trip.','Human error.','Fuel issue.'],
+    checks:['Cek emergency generator.','Cek main switchboard.','Cek generator.','Cek fuel.'],
+    actions:['Tenang, ikuti prosedur.','Start emergency generator.','Restart main generator.','Sinkronisasi bertahap.','Restore beban prioritas.'],
+    prevention:['Latihan blackout drill.','Cek load sharing.','PMS electrical.','Load shedding.'],
+    report:'Laporkan ke Master & Chief Engineer segera. Catat investigasi.'},
+];
+
+/* ============================================================
+   DATA — SAFETY TOPICS
+============================================================ */
+const SAFETY = [
+  {id:'s1', title:'Engine Room Safety', icon:'hardHat', desc:'Identifikasi bahaya, housekeeping, dan prosedur kerja aman di kamar mesin.', points:['Identifikasi hazard sebelum kerja','Jaga kebersihan & kerapian','Patuhi jalur escape','Gunakan PPE lengkap','Laporkan near miss']},
+  {id:'s2', title:'Permit to Work (PTW)', icon:'fileText', desc:'Izin tertulis untuk pekerjaan berisiko.', points:['Ajukan sebelum kerja','Isolasi energi','Verifikasi zero energy','Fire watch bila perlu','Tutup PTW setelah selesai']},
+  {id:'s3', title:'Lock Out Tag Out (LOTO)', icon:'lock', desc:'Prosedur isolasi energi untuk mencegah start tak terduga.', points:['Identifikasi semua sumber energi','Pasang lock & tag','Test zero energy','Hanya yang pasang yang boleh lepas','Catat di LOTO register']},
+  {id:'s4', title:'Enclosed Space Entry', icon:'alertCircle', desc:'Masuk ruang tertutup dengan prosedur ketat.', points:['Risk assessment','Test atmosfer (O2 19.5-23.5%)','Ventilasi','Standby man','Komunikasi berkala']},
+  {id:'s5', title:'Hot Work', icon:'flame', desc:'Pekerjaan panas: welding, cutting, grinding.', points:['PTW hot work','Fire watch','Alat pemadam siap','Isolasi area','Cek atmosfer']},
+  {id:'s6', title:'Working Aloft', icon:'arrowUp', desc:'Pekerjaan di ketinggian.', points:['Safety harness','Tool lanyard','Cek cuaca','Standby man','Barikade area']},
+  {id:'s7', title:'Personal Protective Equipment (PPE)', icon:'shield', desc:'Perlengkapan pelindung diri wajib.', points:['Helm','Safety shoes','Gloves','Ear protection','Safety glasses']},
+  {id:'s8', title:'Fire Emergency', icon:'flame', desc:'Respons kebakaran di kamar mesin.', points:['Raise alarm','Identifikasi jenis api','Gunakan extinguisher tepat','Isolasi bahan bakar','Evakuasi bila perlu']},
+  {id:'s9', title:'Oil Spill Response', icon:'droplet', desc:'Respons tumpahan minyak.', points:['Stop source','Barikade','Absorbent','Lapor Master','Catat di ORB']},
+  {id:'s10', title:'Abandon Ship', icon:'lifeBuoy', desc:'Evakuasi dari kapal.', points:['Ikuti muster list','Bawa survival kit','Lifeboat/liferaft','Lapor ke muster station','Jangan panik']},
+  {id:'s11', title:'Man Overboard', icon:'lifeBuoy', desc:'Orang jatuh ke laut.', points:['Lemparkan lifebuoy','Shout "Man Overboard"','Tandai posisi','Ikuti prosedur bridge','Recovery']},
+  {id:'s12', title:'Emergency Escape', icon:'arrowRight', desc:'Jalur evakuasi darurat.', points:['Hafalkan jalur escape','Jaga jalur tetap bersih','Latihan rutin','Emergency lighting','Assembly point']},
+  {id:'s13', title:'Enclosed Space Rescue', icon:'alertTriangle', desc:'Penyelamatan di ruang tertutup.', points:['Jangan masuk tanpa SCBA','Panggil bantuan','Gunakan rescue equipment','Komunikasi','Evakuasi korban']},
+  {id:'s14', title:'Emergency Shutdown', icon:'power', desc:'Mematikan mesin darurat.', points:['Kenali lokasi tombol','Ikuti prosedur','Isolasi energi','Lapor atasan','Investigasi']},
+];
+
+/* ============================================================
+   DATA — GLOSSARY
+============================================================ */
+const GLOSSARY = [
+  {t:'Main Engine (ME)',d:'Mesin induk penggerak propeller.'},
+  {t:'Auxiliary Engine (AE)',d:'Mesin bantu penggerak generator.'},
+  {t:'Scavenge Air',d:'Udara bilas untuk membuang gas buang & mengisi silinder.'},
+  {t:'Turbocharger',d:'Pemampat udara digerakkan gas buang.'},
+  {t:'Intercooler / Air Cooler',d:'Pendingin udara bilas sebelum masuk silinder.'},
+  {t:'Crankshaft',d:'Poros engkol pengubah gerak piston jadi putaran.'},
+  {t:'Piston',d:'Komponen bergerak naik-turun di silinder.'},
+  {t:'Cylinder Liner',d:'Lapisan silinder tempat piston bergerak.'},
+  {t:'Connecting Rod',d:'Batang penghubung piston rod dengan crankshaft.'},
+  {t:'Fuel Injector',d:'Penginjeksi bahan bakar ke ruang bakar.'},
+  {t:'Fuel Pump',d:'Pompa bahan bakar bertekanan.'},
+  {t:'Governor',d:'Pengatur kecepatan mesin.'},
+  {t:'Purifier',d:'Pemisah air & kotoran dari fuel/LO secara sentrifugal.'},
+  {t:'Clarifier',d:'Purifier yang fokus memisahkan kotoran padat.'},
+  {t:'Settling Tank',d:'Tangki pengendapan bahan bakar.'},
+  {t:'Service Tank',d:'Tangki bahan bakar siap pakai.'},
+  {t:'Lubricating Oil (LO)',d:'Minyak pelumas mesin.'},
+  {t:'Cooling Water',d:'Air pendingin mesin.'},
+  {t:'Fresh Water Generator (FWG)',d:'Pembuat air tawar dari air laut.'},
+  {t:'Boiler',d:'Pembangkit uap.'},
+  {t:'Air Compressor',d:'Pemampat udara.'},
+  {t:'Air Receiver',d:'Tabung penyimpan udara bertekanan.'},
+  {t:'Bilge',d:'Air kotor dari kamar mesin.'},
+  {t:'Ballast',d:'Air pemberat kapal.'},
+  {t:'Oily Water Separator (OWS)',d:'Pemisah minyak dari air bilge.'},
+  {t:'Steering Gear',d:'Sistem penggerak kemudi.'},
+  {t:'Shaft Generator',d:'Generator yang digerakkan poros propeller.'},
+  {t:'Emergency Generator',d:'Generator darurat.'},
+  {t:'Switchboard',d:'Panel distribusi listrik.'},
+  {t:'Synchronizing',d:'Penyamaan frekuensi, tegangan, fase sebelum parallel.'},
+  {t:'Load Sharing',d:'Pembagian beban antar generator parallel.'},
+  {t:'Blackout',d:'Kehilangan listrik total.'},
+  {t:'PMS',d:'Planned Maintenance System.'},
+  {t:'LOTO',d:'Lock Out Tag Out, isolasi energi.'},
+  {t:'PTW',d:'Permit to Work, izin kerja.'},
+  {t:'SMS',d:'Safety Management System.'},
+  {t:'ISM Code',d:'International Safety Management Code.'},
+  {t:'SOLAS',d:'Safety of Life at Sea.'},
+  {t:'MARPOL',d:'Marine Pollution prevention convention.'},
+  {t:'STCW',d:'Standards of Training, Certification and Watchkeeping.'},
+  {t:'ISPS',d:'International Ship and Port Facility Security Code.'},
+  {t:'MLC',d:'Maritime Labour Convention 2006.'},
+  {t:'Oil Record Book (ORB)',d:'Catatan operasi minyak.'},
+  {t:'Garbage Record Book',d:'Catatan pembuangan sampah.'},
+  {t:'Bunker Checklist',d:'Checklist operasi bunkering.'},
+  {t:'P&ID',d:'Piping and Instrumentation Diagram.'},
+  {t:'Exhaust Gas Temperature',d:'Suhu gas buang.'},
+  {t:'Compression Pressure',d:'Tekanan kompresi silinder.'},
+  {t:'Clearance',d:'Celah antara dua komponen.'},
+  {t:'Overhaul',d:'Pembongkaran & pemeriksaan menyeluruh.'},
+];
+
+/* ============================================================
+   DATA — QUIZ
+============================================================ */
+const QUIZ = [
+  {q:'Apa fungsi utama turbocharger pada mesin diesel?', o:['Mendinginkan oli','Meningkatkan tekanan udara bilas','Memompa bahan bakar','Mengatur kecepatan'], a:1, d:'Easy', e:'Turbocharger memanfaatkan gas buang untuk memampatkan udara bilas sehingga densitas udara meningkat.'},
+  {q:'Berapa tekanan minimum starting air untuk Main Engine?', o:['5 bar','10 bar','20-30 bar','50 bar'], a:2, d:'Easy', e:'Umumnya 20-30 bar sesuai maker, namun ikuti manual spesifik.'},
+  {q:'Apa itu scavenging pada mesin 2-stroke?', o:['Pembakaran bahan bakar','Proses membuang gas buang & mengisi udara','Pelumasan silinder','Pendinginan mesin'], a:1, d:'Easy', e:'Scavenging adalah proses pertukaran gas: buang gas sisa, isi udara segar.'},
+  {q:'Alat apa yang digunakan untuk mengukur clearance?', o:['Multimeter','Feeler gauge','Hydrometer','Borescope'], a:1, d:'Easy', e:'Feeler gauge mengukur celah antara dua permukaan.'},
+  {q:'Sebutkan salah satu penyebab LO pressure rendah.', o:['Filter bersih','Level oli tinggi','Filter kotor','Pompa baru'], a:2, d:'Easy', e:'Filter kotor meningkatkan pressure drop sehingga tekanan turun.'},
+  {q:'Apa fungsi AVR pada generator?', o:['Mengatur kecepatan','Mengatur tegangan output','Mendinginkan generator','Melumasi bearing'], a:1, d:'Intermediate', e:'Automatic Voltage Regulator menjaga tegangan output stabil.'},
+  {q:'Sebelum parallel generator, yang harus disamakan adalah...', o:['Warna kabel','Frekuensi, tegangan, fase','Suhu dan tekanan','Level oli'], a:1, d:'Intermediate', e:'Sinkronisasi membutuhkan frekuensi, tegangan, dan fase yang sama.'},
+  {q:'Apa itu LOTO?', o:['Log On To Operation','Lock Out Tag Out','Low Output Test Only','Load On The Output'], a:1, d:'Intermediate', e:'LOTO adalah prosedur isolasi energi untuk mencegah start tak terduga.'},
+  {q:'Berapa kadar O2 minimum untuk masuk enclosed space?', o:['15%','17%','19.5%','22%'], a:2, d:'Intermediate', e:'Standar IMO: O2 19.5-23.5% volume.'},
+  {q:'Apa fungsi OWS (Oily Water Separator)?', o:['Memisahkan oli dari air bilge','Memanaskan bahan bakar','Mendinginkan mesin','Memompa ballast'], a:0, d:'Intermediate', e:'OWS memisahkan oli dari air bilge sebelum dibuang sesuai MARPOL Annex I.'},
+  {q:'Apa yang dimaksud dengan blackout?', o:['Lampu mati satu','Kehilangan listrik total','Generator parallel','Kabel putus'], a:1, d:'Intermediate', e:'Blackout adalah kehilangan seluruh pasokan listrik utama.'},
+  {q:'Sebutkan salah satu Annex MARPOL yang mengatur sampah.', o:['Annex I','Annex IV','Annex V','Annex VI'], a:2, d:'Intermediate', e:'MARPOL Annex V mengatur garbage (sampah).'},
+  {q:'Apa itu scavenge air?', o:['Udara bilas','Bahan bakar','Oli','Air pendingin'], a:0, d:'Easy', e:'Scavenge air adalah udara bilas untuk proses scavenging.'},
+  {q:'Alat apa untuk mengukur diameter poros dengan presisi?', o:['Penggaris','Micrometer','Kompas','Termometer'], a:1, d:'Easy', e:'Micrometer akurasi hingga 0.01 mm.'},
+  {q:'Apa tindakan pertama saat terjadi kebakaran kecil di kamar mesin?', o:['Tinggalkan area','Raise alarm & gunakan extinguisher','Telepon kantor','Tunggu atasan'], a:1, d:'Intermediate', e:'Raise alarm adalah prioritas, lalu padamkan dengan extinguisher yang tepat.'},
+  {q:'Apa fungsi settling tank?', o:['Menyimpan bahan bakar siap pakai','Mengendapkan kotoran & air dari bahan bakar','Mendinginkan bahan bakar','Memanaskan bahan bakar'], a:1, d:'Easy', e:'Settling tank memberi waktu pengendapan sebelum purifier.'},
+  {q:'Apa yang harus dilakukan sebelum enclosed space entry?', o:['Langsung masuk','Test atmosfer & PTW','Nyalakan api','Tutup ventilasi'], a:1, d:'Intermediate', e:'Wajib test atmosfer (O2, LEL, H2S, CO) dan PTW sebelum masuk.'},
+  {q:'Apa yang dimaksud dengan load sharing?', o:['Membagi beban antar generator parallel','Menambah beban','Mengurangi beban','Memutus beban'], a:0, d:'Intermediate', e:'Load sharing membagi beban secara proporsional antar generator parallel.'},
+  {q:'MARPOL Annex I mengatur tentang...', o:['Sampah','Minyak','Udara','Sewage'], a:1, d:'Intermediate', e:'Annex I mengatur pencegahan pencemaran minyak.'},
+  {q:'Apa itu PMS?', o:['Planned Maintenance System','Power Management System','Pressure Monitoring System','Primary Motor System'], a:0, d:'Easy', e:'PMS adalah sistem perawatan terjadwal.'},
+];
+
+/* ============================================================
+   DATA — CHECKLISTS
+============================================================ */
+const CHECKLISTS = [
+  {id:'cl-1', title:'Checklist Sebelum Starting Main Engine', icon:'engine', items:['Level oli & coolant normal','Starting air pressure ≥ 20 bar','Fuel supply tersedia','Turning gear terlepas','Semua alarm test OK','Tidak ada alarm aktif','Sistem pre-lubrication jalan','Komunikasi dengan bridge OK']},
+  {id:'cl-2', title:'Checklist Watchkeeping Kamar Mesin', icon:'clock', items:['Catat parameter tiap jam','Cek level tangki','Cek kebocoran','Cek temperature & pressure','Cek alarm panel','Cek bilge level','Cek running hours','Update logbook']},
+  {id:'cl-3', title:'Checklist Maintenance Harian', icon:'wrench', items:['Cek filter & strainer','Greasing point','Cek belt & coupling','Cek vibrasi abnormal','Cek kebocoran','Bersihkan area kerja','Kembalikan tool','Laporkan defect']},
+  {id:'cl-4', title:'Checklist Emergency', icon:'alertTriangle', items:['Kenali lokasi tombol emergency stop','Kenali jalur escape','APD & alat darurat siap','Emergency generator ready','Fire pump ready','Komunikasi darurat OK','Muster station diketahui','Life saving appliance siap']},
+  {id:'cl-5', title:'Checklist Bunkering', icon:'fuel', items:['Bunker plan disetujui','Komunikasi dengan barge OK','Scupper plug terpasang','Oil boom siap','Sampling point siap','Tangki diukur','Alarm high level test','Record book disiapkan']},
+  {id:'cl-6', title:'Checklist Parallel Generator', icon:'power', items:['Frekuensi sama dengan busbar','Tegangan sama','Fase sama (sinkronoskop 12 jam)','Breaker siap','Load sharing unit aktif','Parameter normal','Alarm dimatikan setelah stabil']},
+];
+
+/* ============================================================
+   HELPERS
+============================================================ */
+const ls = {
+  get: (k, def) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : def; } catch(e){ return def; } },
+  set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} },
+};
+
+const ALL_LESSONS = MODULES.flatMap(m => m.lessons.map(l => ({...l, moduleId:m.id, moduleTitle:m.title, moduleNumber:m.number})));
+const ALL_LESSON_IDS = ALL_LESSONS.map(l => l.id);
+
+/* ============================================================
+   COMPONENTS
+============================================================ */
+const Badge = ({children, color='cyan'}) => {
+  const map = { cyan:'bg-cyanx-500/15 text-cyanx-300 border-cyanx-500/30', steel:'bg-steel-600/20 text-steel-400 border-steel-600/40', red:'bg-red-500/15 text-red-300 border-red-500/30', amber:'bg-amber-500/15 text-amber-300 border-amber-500/30', green:'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' };
+  return <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[10px] font-semibold uppercase tracking-wider ${map[color]||map.cyan}`}>{children}</span>;
+};
+
+const SectionTitle = ({icon, title, sub, right}) => (
+  <div className="flex items-end justify-between gap-4 mb-6">
+    <div className="flex items-center gap-3">
+      <div className="w-10 h-10 rounded-xl bg-cyanx-500/10 border border-cyanx-500/30 flex items-center justify-center text-cyanx-400">
+        <Icon name={icon} className="w-5 h-5"/>
+      </div>
+      <div>
+        <h2 className="text-lg md:text-xl font-bold text-white leading-tight">{title}</h2>
+        {sub && <p className="text-xs md:text-sm text-steel-400 mt-0.5">{sub}</p>}
+      </div>
+    </div>
+    {right}
+  </div>
+);
+
+const Card = ({children, className='', onClick, hover=false}) => (
+  <div onClick={onClick} className={`bg-navy-900/60 border border-navy-700/60 rounded-2xl ${hover?'hover:border-cyanx-500/40 hover:bg-navy-800/60 transition-all cursor-pointer':''} ${className}`}>{children}</div>
+);
+
+/* ============================================================
+   HEADER
+============================================================ */
+const Header = ({onNav, onSearch, query, setQuery}) => {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const navItems = [
+    {id:'home', label:'Home', icon:'home'},
+    {id:'modules', label:'Modules', icon:'bookOpen'},
+    {id:'roles', label:'Jabatan', icon:'users'},
+    {id:'troubleshooting', label:'Troubleshoot', icon:'wrench'},
+    {id:'safety', label:'Safety', icon:'shield'},
+    {id:'quiz', label:'Quiz', icon:'award'},
+    {id:'glossary', label:'Glossary', icon:'book'},
+  ];
+  return (
+    <header className="sticky top-0 z-40 glass border-b border-navy-700/60">
+      <div className="max-w-7xl mx-auto px-4 md:px-6">
+        <div className="flex items-center justify-between h-16">
+          <button onClick={()=>onNav('home')} className="flex items-center gap-3 group">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-cyanx-500 to-cyanx-600 flex items-center justify-center text-navy-950 shadow-glow group-hover:scale-105 transition">
+              <Icon name="settings" className="w-6 h-6" strokeWidth={2.5}/>
+            </div>
+            <div className="text-left hidden sm:block">
+              <div className="text-sm font-black tracking-tight text-white leading-none">ENGINE DEPARTMENT</div>
+              <div className="text-[10px] font-semibold tracking-widest text-cyanx-400 mt-1">MARITIME ENGINEERING HANDBOOK</div>
+            </div>
+          </button>
+
+          <nav className="hidden lg:flex items-center gap-1">
+            {navItems.map(n => (
+              <button key={n.id} onClick={()=>onNav(n.id)} className="px-3 py-2 rounded-lg text-xs font-semibold text-steel-400 hover:text-cyanx-300 hover:bg-navy-800/60 transition flex items-center gap-1.5">
+                <Icon name={n.icon} className="w-4 h-4"/>{n.label}
+              </button>
+            ))}
+          </nav>
+
+          <div className="flex items-center gap-2">
+            <button onClick={()=>setSearchOpen(!searchOpen)} className="p-2 rounded-lg text-steel-400 hover:text-cyanx-300 hover:bg-navy-800/60 transition" aria-label="Search">
+              <Icon name="search" className="w-5 h-5"/>
+            </button>
+            <button onClick={()=>onNav('bookmarks')} className="p-2 rounded-lg text-steel-400 hover:text-cyanx-300 hover:bg-navy-800/60 transition" aria-label="Bookmarks">
+              <Icon name="bookmark" className="w-5 h-5"/>
+            </button>
+            <button onClick={()=>setMenuOpen(!menuOpen)} className="lg:hidden p-2 rounded-lg text-steel-400 hover:text-cyanx-300 hover:bg-navy-800/60 transition" aria-label="Menu">
+              <Icon name={menuOpen?'x':'menu'} className="w-5 h-5"/>
+            </button>
+          </div>
+        </div>
+
+        {searchOpen && (
+          <div className="pb-4 animate-fade-in">
+            <div className="relative">
+              <Icon name="search" className="w-5 h-5 absolute left-4 top-1/2 -translate-y-1/2 text-steel-400"/>
+              <input
+                autoFocus
+                value={query}
+                onChange={e=>setQuery(e.target.value)}
+                onKeyDown={e=>{ if(e.key==='Enter' && query.trim()){ onSearch(query); setSearchOpen(false); } }}
+                placeholder="Cari modul, komponen, alarm, gejala kerusakan..."
+                className="w-full pl-12 pr-4 py-3 rounded-xl bg-navy-900 border border-navy-700 focus:border-cyanx-500/60 focus:outline-none focus:ring-2 focus:ring-cyanx-500/20 text-sm placeholder:text-steel-600"
+              />
+            </div>
+          </div>
+        )}
+
+        {menuOpen && (
+          <div className="lg:hidden pb-4 animate-fade-in">
+            <div className="grid grid-cols-2 gap-1.5">
+              {navItems.map(n => (
+                <button key={n.id} onClick={()=>{onNav(n.id); setMenuOpen(false);}} className="px-3 py-2.5 rounded-lg text-xs font-semibold text-steel-400 hover:text-cyanx-300 bg-navy-900/60 border border-navy-700/60 flex items-center gap-2">
+                  <Icon name={n.icon} className="w-4 h-4"/>{n.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    </header>
+  );
+};
+
+/* ============================================================
+   HERO
+============================================================ */
+const Hero = ({onNav, stats}) => (
+  <section className="relative overflow-hidden border-b border-navy-700/60">
+    <div className="absolute inset-0 grid-bg opacity-50"></div>
+    <div className="absolute inset-0 bg-gradient-to-br from-cyanx-500/5 via-transparent to-transparent"></div>
+    <div className="relative max-w-7xl mx-auto px-4 md:px-6 py-14 md:py-20">
+      <div className="grid lg:grid-cols-2 gap-10 items-center">
+        <div className="animate-slide-up">
+          <Badge>Knowledge • Engineering • Safety • Professionalism</Badge>
+          <h1 className="mt-4 text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-white leading-tight">
+            Engine Department<br/>
+            <span className="text-cyanx-400">Maritime Engineering</span><br/>
+            Handbook
+          </h1>
+          <p className="mt-4 text-sm md:text-base text-steel-400 max-w-lg leading-relaxed">
+            Buku panduan digital untuk seluruh kru kamar mesin — dari Chief Engineer hingga Wiper. Modul ringkas, sistematis, dan praktis tentang mesin kapal, perawatan, troubleshooting, keselamatan, dan prosedur darurat.
+          </p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <button onClick={()=>onNav('modules')} className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-cyanx-500 text-navy-950 font-bold text-sm hover:bg-cyanx-400 transition shadow-glow">
+              Mulai Belajar <Icon name="arrowRight" className="w-4 h-4"/>
+            </button>
+            <button onClick={()=>onNav('emergency')} className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-navy-800 border border-navy-700 text-white font-semibold text-sm hover:border-red-500/40 hover:text-red-300 transition">
+              <Icon name="alertTriangle" className="w-4 h-4"/> Emergency Guide
+            </button>
+          </div>
+          <div className="mt-8 grid grid-cols-3 gap-3 max-w-md">
+            {[
+              {v: stats.modules, l:'Modul'},
+              {v: stats.lessons, l:'Materi'},
+              {v: stats.roles, l:'Jabatan'},
+            ].map(s => (
+              <div key={s.l} className="bg-navy-900/60 border border-navy-700/60 rounded-xl p-3 text-center">
+                <div className="text-xl font-black text-cyanx-400">{s.v}</div>
+                <div className="text-[10px] uppercase tracking-widest text-steel-500 mt-0.5">{s.l}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="relative animate-fade-in">
+          <div className="relative rounded-3xl overflow-hidden border border-navy-700/60 bg-gradient-to-br from-navy-800 to-navy-950 aspect-[4/3]">
+            <svg viewBox="0 0 400 300" className="w-full h-full" preserveAspectRatio="xMidYMid slice">
+              <defs>
+                <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#0f2847"/>
+                  <stop offset="100%" stopColor="#050e1c"/>
+                </linearGradient>
+                <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#153a5e"/>
+                  <stop offset="100%" stopColor="#050e1c"/>
+                </linearGradient>
+                <linearGradient id="glow" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#22d3ee" stopOpacity="0.8"/>
+                  <stop offset="100%" stopColor="#22d3ee" stopOpacity="0"/>
+                </linearGradient>
+              </defs>
+              <rect width="400" height="300" fill="url(#sky)"/>
+              {[0,1,2,3,4,5,6,7,8,9].map(i => (
+                <circle key={i} cx={20+i*40} cy={20+((i*37)%40)} r={1.2} fill="#22d3ee" opacity="0.5"/>
+              ))}
+              <rect y="200" width="400" height="100" fill="url(#sea)"/>
+              <path d="M0 210 Q50 205 100 210 T200 210 T300 210 T400 210" stroke="#22d3ee" strokeWidth="0.8" fill="none" opacity="0.4"/>
+              <path d="M0 230 Q50 225 100 230 T200 230 T300 230 T400 230" stroke="#22d3ee" strokeWidth="0.8" fill="none" opacity="0.3"/>
+              <path d="M0 250 Q50 245 100 250 T200 250 T300 250 T400 250" stroke="#22d3ee" strokeWidth="0.8" fill="none" opacity="0.2"/>
+
+              {/* Ship */}
+              <g transform="translate(100, 130)">
+                <path d="M0 60 L20 70 L180 70 L200 60 L190 60 L180 55 L20 55 L10 60 Z" fill="#1e4d7b"/>
+                <rect x="20" y="30" width="160" height="25" fill="#0f2847" stroke="#22d3ee" strokeWidth="0.5" opacity="0.9"/>
+                <rect x="40" y="10" width="120" height="20" fill="#153a5e" stroke="#22d3ee" strokeWidth="0.5" opacity="0.8"/>
+                {/* funnel */}
+                <rect x="140" y="-5" width="20" height="30" fill="#1e4d7b"/>
+                <rect x="140" y="-5" width="20" height="6" fill="#22d3ee" opacity="0.7"/>
+                {/* windows */}
+                {[0,1,2,3,4].map(i => <rect key={i} x={50+i*20} y="16" width="8" height="6" fill="#67e8f9" opacity="0.7"/>)}
+                {/* propeller glow */}
+                <circle cx="200" cy="62" r="6" fill="url(#glow)"/>
+                <circle cx="200" cy="62" r="3" fill="#22d3ee"/>
+              </g>
+
+              {/* Engine room glow */}
+              <g opacity="0.6">
+                <circle cx="180" cy="215" r="40" fill="#22d3ee" opacity="0.08"/>
+                <circle cx="180" cy="215" r="20" fill="#22d3ee" opacity="0.12"/>
+              </g>
+            </svg>
+            <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between text-[10px] uppercase tracking-widest">
+              <span className="text-cyanx-400 font-bold">Engine Room</span>
+              <span className="text-steel-500">M/V Example • IMO 0000000</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+);
+
+/* ============================================================
+   DASHBOARD
+============================================================ */
+const Dashboard = ({progress, onNav, stats}) => {
+  const completed = Object.keys(progress).filter(k=>progress[k]).length;
+  const total = ALL_LESSONS.length;
+  const pct = total ? Math.round((completed/total)*100) : 0;
+  const last = ALL_LESSONS.find(l => progress[l.id]);
+  const next = ALL_LESSONS.find(l => !progress[l.id]) || ALL_LESSONS[0];
+  return (
+    <section className="max-w-7xl mx-auto px-4 md:px-6 py-10">
+      <SectionTitle icon="activity" title="Dashboard Pembelajaran" sub="Pantau progress belajar dan lanjutkan modul terakhir."/>
+      <div className="grid md:grid-cols-3 gap-4">
+        <Card className="p-5 md:col-span-2">
+          <div className="flex items-center justify-between mb-3">
+            <div className="text-xs uppercase tracking-widest text-steel-500 font-semibold">Progress Keseluruhan</div>
+            <Badge>{pct}%</Badge>
+          </div>
+          <div className="w-full h-2.5 rounded-full bg-navy-800 overflow-hidden">
+            <div className="h-full rounded-full bg-gradient-to-r from-cyanx-500 to-cyanx-400 transition-all duration-700" style={{width: pct+'%'}}></div>
+          </div>
+          <div className="mt-4 grid grid-cols-3 gap-3">
+            <div>
+              <div className="text-2xl font-black text-white">{completed}<span className="text-sm text-steel-500">/{total}</span></div>
+              <div className="text-[10px] uppercase tracking-widest text-steel-500">Materi Selesai</div>
+            </div>
+            <div>
+              <div className="text-2xl font-black text-cyanx-400">{stats.modules}</div>
+              <div className="text-[10px] uppercase tracking-widest text-steel-500">Modul</div>
+            </div>
+            <div>
+              <div className="text-2xl font-black text-cyanx-400">{stats.roles}</div>
+              <div className="text-[10px] uppercase tracking-widest text-steel-500">Jabatan</div>
+            </div>
+          </div>
+        </Card>
+        <Card className="p-5">
+          <div className="text-xs uppercase tracking-widest text-steel-500 font-semibold mb-3">Rekomendasi Berikutnya</div>
+          <div className="text-sm font-semibold text-white mb-1">{next.title}</div>
+          <div className="text-xs text-steel-400 mb-3">{next.moduleTitle}</div>
+          <button onClick={()=>onNav('lesson', {lessonId: next.id})} className="w-full inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-cyanx-500 text-navy-950 font-bold text-xs hover:bg-cyanx-400 transition">
+            Lanjutkan <Icon name="arrowRight" className="w-3.5 h-3.5"/>
+          </button>
+        </Card>
+      </div>
+    </section>
+  );
+};
+
+/* ============================================================
+   ROLE CARDS
+============================================================ */
+const RoleCards = ({onNav}) => {
+  const levels = ['MANAGEMENT LEVEL','OPERATIONAL LEVEL','SUPPORT / RATING LEVEL'];
+  return (
+    <section className="max-w-7xl mx-auto px-4 md:px-6 py-10">
+      <SectionTitle icon="users" title="Berdasarkan Jabatan" sub="Pilih jabatan Anda untuk melihat tugas, tanggung jawab, dan kompetensi."/>
+      <div className="space-y-6">
+        {levels.map(lvl => (
+          <div key={lvl}>
+            <div className="text-[10px] uppercase tracking-widest text-cyanx-400 font-bold mb-3 flex items-center gap-2">
+              <span className="w-6 h-px bg-cyanx-500/50"></span>{lvl}
+            </div>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              {ROLES.filter(r=>r.level===lvl).map(r => (
+                <Card key={r.id} hover onClick={()=>onNav('role',{roleId:r.id})} className="p-4 group">
+                  <div className="flex items-start justify-between mb-3">
+                    <div className="w-10 h-10 rounded-xl bg-cyanx-500/10 border border-cyanx-500/20 flex items-center justify-center text-cyanx-400 group-hover:bg-cyanx-500/20 transition">
+                      <Icon name={r.icon} className="w-5 h-5"/>
+                    </div>
+                    <Badge color="steel">{r.code}</Badge>
+                  </div>
+                  <div className="font-bold text-white text-sm leading-tight">{r.title}</div>
+                  <div className="text-xs text-steel-400 mt-0.5">{r.subtitle}</div>
+                  <div className="mt-3 flex items-center gap-1 text-[11px] text-cyanx-400 font-semibold group-hover:gap-2 transition-all">
+                    Buka Modul <Icon name="arrowRight" className="w-3 h-3"/>
+                  </div>
+                </Card>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+};
+
+/* ============================================================
+   MODULE CARDS
+============================================================ */
+const ModuleCards = ({onNav}) => (
+  <section className="max-w-7xl mx-auto px-4 md:px-6 py-10">
+    <SectionTitle icon="bookOpen" title="Kategori Modul Pembelajaran" sub="8 modul inti, ratusan materi ringkas dan praktis."/>
+    <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      {MODULES.map(m => (
+        <Card key={m.id} hover onClick={()=>onNav('module',{moduleId:m.id})} className="p-4 group">
+          <div className="flex items-start justify-between mb-3">
+            <div className="w-10 h-10 rounded-xl bg-cyanx-500/10 border border-cyanx-500/20 flex items-center justify-center text-cyanx-400 group-hover:bg-cyanx-500/20 transition">
+              <Icon name={m.icon} className="w-5 h-5"/>
+            </div>
+            <span className="text-2xl font-black text-navy-700 group-hover:text-cyanx-500/40 transition">{m.number}</span>
+          </div>
+          <div className="font-bold text-white text-sm leading-tight">{m.title}</div>
+          <div className="text-[11px] text-steel-400 mt-1 line-clamp-2">{m.description}</div>
+          <div className="mt-3 flex items-center justify-between">
+            <Badge color="steel">{m.lessons.length} materi</Badge>
+            <Icon name="chevronRight" className="w-4 h-4 text-cyanx-400"/>
+          </div>
+        </Card>
+      ))}
+    </div>
+  </section>
+);
+
+/* ============================================================
+   POPULAR TOPICS
+============================================================ */
+const PopularTopics = ({onNav}) => {
+  const topics = [
+    {id:'me-01', title:'Pengenalan Main Engine', module:'MODUL 01', icon:'engine'},
+    {id:'sys-01', title:'Fuel Oil & LO System', module:'MODUL 03', icon:'fuel'},
+    {id:'ae-02', title:'Synchronizing & Load Sharing', module:'MODUL 02', icon:'power'},
+    {id:'sf-02', title:'Permit to Work & LOTO', module:'MODUL 06', icon:'shield'},
+    {id:'ts-11', title:'Blackout Recovery', module:'TROUBLESHOOT', icon:'zap'},
+    {id:'im-01', title:'SOLAS & MARPOL', module:'MODUL 08', icon:'globe'},
+  ];
+  return (
+    <section className="max-w-7xl mx-auto px-4 md:px-6 py-10">
+      <SectionTitle icon="star" title="Popular Engineering Topics" sub="Materi yang paling sering dibuka oleh kru kamar mesin."/>
+      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        {topics.map(t => (
+          <Card key={t.id} hover onClick={()=>{
+            if (t.id.startsWith('ts-')) onNav('troubleshooting', {caseId:t.id});
+            else onNav('lesson', {lessonId:t.id});
+          }} className="p-4 flex items-center gap-3 group">
+            <div className="w-10 h-10 rounded-xl bg-cyanx-500/10 border border-cyanx-500/20 flex items-center justify-center text-cyanx-400 shrink-0">
+              <Icon name={t.icon} className="w-5 h-5"/>
+            </div>
+            <div className="flex-1 min-w-0">
+              <div className="text-[10px] uppercase tracking-widest text-cyanx-400 font-bold">{t.module}</div>
+              <div className="text-sm font-semibold text-white truncate">{t.title}</div>
+            </div>
+            <Icon name="chevronRight" className="w-4 h-4 text-steel-500 group-hover:text-cyanx-400 transition"/>
+          </Card>
+        ))}
+      </div>
+    </section>
+  );
+};
+
+/* ============================================================
+   TROUBLESHOOTING VIEW
+============================================================ */
+const TroubleshootingView = ({params, onNav}) => {
+  const [open, setOpen] = useState(params.caseId || null);
+  useEffect(()=>{ if(params.caseId) setOpen(params.caseId); }, [params.caseId]);
+  return (
+    <section className="max-w-5xl mx-auto px-4 md:px-6 py-10">
+      <SectionTitle icon="wrench" title="Troubleshooting Center" sub="Panduan identifikasi masalah berdasarkan gejala. Selalu ikuti prosedur isolasi energi & manual maker."/>
+      <div className="space-y-3">
+        {TROUBLES.map(t => (
+          <Card key={t.id} className="overflow-hidden">
+            <button onClick={()=>setOpen(open===t.id?null:t.id)} className="w-full px-4 py-4 flex items-center gap-3 text-left hover:bg-navy-800/40 transition">
+              <div className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${t.severity==='Critical'?'bg-red-500/15 text-red-400 border border-red-500/30':t.severity==='High'?'bg-amber-500/15 text-amber-400 border border-amber-500/30':'bg-cyanx-500/15 text-cyanx-400 border border-cyanx-500/30'}`}>
+                <Icon name={t.icon} className="w-4 h-4"/>
+              </div>
+              <div className="flex-1 min-w-0">
+                <div className="font-semibold text-white text-sm">{t.title}</div>
+                <div className="text-xs text-steel-400 truncate">{t.symptom}</div>
+              </div>
+              <Badge color={t.severity==='Critical'?'red':t.severity==='High'?'amber':'cyan'}>{t.severity}</Badge>
+              <Icon name={open===t.id?'chevronDown':'chevronRight'} className="w-4 h-4 text-steel-500"/>
+            </button>
+            {open===t.id && (
+              <div className="px-4 pb-5 pt-1 space-y-4 border-t border-navy-700/60 animate-fade-in">
+                {[
+                  {t:'1. Gejala Masalah', items:[t.symptom], color:'text-amber-300'},
+                  {t:'2. Kemungkinan Penyebab', items:t.causes, color:'text-cyanx-300'},
+                  {t:'3. Pemeriksaan Awal', items:t.checks, color:'text-cyanx-300'},
+                  {t:'4. Langkah Penanganan', items:t.actions, color:'text-emerald-300'},
+                  {t:'5. Tindakan Pencegahan', items:t.prevention, color:'text-cyanx-300'},
+                ].map((s,i)=>(
+                  <div key={i}>
+                    <div className={`text-[11px] uppercase tracking-widest font-bold mb-2 ${s.color}`}>{s.t}</div>
+                    <ul className="space-y-1.5">
+                      {s.items.map((x,j)=>(
+                        <li key={j} className="text-sm text-steel-300 flex gap-2">
+                          <span className="w-1.5 h-1.5 rounded-full bg-cyanx-500/60 mt-1.5 shrink-0"></span>{x}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+                <div className="bg-red-500/10 border border-red-500/30 rounded-xl p-3">
+                  <div className="text-[11px] uppercase tracking-widest font-bold text-red-300 mb-1">6. Kapan Harus Melapor</div>
+                  <p className="text-sm text-steel-300">{t.report}</p>
+                </div>
+              </div>
+            )}
+          </Card>
+        ))}
+      </div>
+      <div className="mt-6 p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-200 flex gap-2">
+        <Icon name="alertTriangle" className="w-4 h-4 shrink-0 mt-0.5"/>
+        <span>Panduan ini bersifat umum. Prosedur perbaikan aktual WAJIB mengikuti manual maker, SMS kapal, instruksi Chief Engineer, serta regulasi yang berlaku. Terapkan isolasi energi (LOTO) dan Permit to Work sebelum perbaikan.</span>
+      </div>
+    </section>
+  );
+};
+
+/* ============================================================
+   SAFETY VIEW
+============================================================ */
+const SafetyView = ({onNav}) => (
+  <section className="max-w-6xl mx-auto px-4 md:px-6 py-10">
+    <SectionTitle icon="shield" title="Safety & Emergency Quick Guide" sub="Panduan keselamatan dan prosedur darurat di kamar mesin."/>
+    <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+      {SAFETY.map(s => (
+        <Card key={s.id} className="p-4 hover:border-cyanx-500/40 transition">
+          <div className="flex items-start gap-3 mb-3">
+            <div className="w-10 h-10 rounded-xl bg-red-500/10 border border-red-500/20 flex items-center justify-center text-red-400 shrink-0">
+              <Icon name={s.icon} className="w-5 h-5"/>
+            </div>
+            <div>
+              <div className="font-bold text-white text-sm leading-tight">{s.title}</div>
+              <div className="text-[11px] text-steel-400 mt-0.5">{s.desc}</div>
+            </div>
+          </div>
+          <ul className="space-y-1">
+            {s.points.map((p,i)=>(
+              <li key={i} className="text-xs text-steel-300 flex gap-2">
+                <Icon name="check" className="w-3 h-3 text-cyanx-400 mt-0.5 shrink-0"/>{p}
+              </li>
+            ))}
+          </ul>
+        </Card>
+      ))}
+    </div>
+    <div className="mt-6 grid sm:grid-cols-2 gap-3">
+      <Card className="p-4 border-red-500/30 bg-red-500/5">
+        <div className="flex items-center gap-2 mb-2 text-red-300 font-bold text-sm">
+          <Icon name="alertTriangle" className="w-4 h-4"/> Emergency Numbers
+        </div>
+        <ul className="text-xs text-steel-300 space-y-1">
+          <li>• Master / Bridge: tekan tombol paging / VHF Ch. 16</li>
+          <li>• Engine Control Room (ECR): internal phone</li>
+          <li>• Muster Station: Assembly Station (lihat muster list)</li>
+          <li>• Fire Alarm: tekan manual call point terdekat</li>
+        </ul>
+      </Card>
+      <Card className="p-4">
+        <div className="flex items-center gap-2 mb-2 text-cyanx-300 font-bold text-sm">
+          <Icon name="info" className="w-4 h-4"/> Reminder
+        </div>
+        <p className="text-xs text-steel-300">Selalu ikuti SMS kapal, muster list, dan instruksi Chief Engineer. Drill keselamatan dilaksanakan sesuai jadwal SOLAS.</p>
+      </Card>
+    </div>
+  </section>
+);
+
+/* ============================================================
+   GLOSSARY VIEW
+============================================================ */
+const GlossaryView = () => {
+  const [q, setQ] = useState('');
+  const filtered = GLOSSARY.filter(g => g.t.toLowerCase().includes(q.toLowerCase()) || g.d.toLowerCase().includes(q.toLowerCase()));
+  return (
+    <section className="max-w-4xl mx-auto px-4 md:px-6 py-10">
+      <SectionTitle icon="book" title="Maritime Dictionary" sub="Kamus istilah teknis permesinan kapal — Indonesia & Inggris."/>
+      <div className="relative mb-4">
+        <Icon name="search" className="w-5 h-5 absolute left-4 top-1/2 -translate-y-1/2 text-steel-400"/>
+        <input value={q} onChange={e=>setQ(e.target.value)} placeholder="Cari istilah..." className="w-full pl-12 pr-4 py-3 rounded-xl bg-navy-900 border border-navy-700 focus:border-cyanx-500/60 focus:outline-none text-sm"/>
+      </div>
+      <div className="grid sm:grid-cols-2 gap-2">
+        {filtered.map((g,i)=>(
+          <Card key={i} className="p-3">
+            <div className="font-bold text-cyanx-300 text-sm">{g.t}</div>
+            <div className="text-xs text-steel-400 mt-0.5">{g.d}</div>
+          </Card>
+        ))}
+      </div>
+      {filtered.length===0 && <p className="text-sm text-steel-400 text-center py-10">Tidak ada istilah yang cocok.</p>}
+    </section>
+  );
+};
+
+/* ============================================================
+   QUIZ VIEW
+============================================================ */
+const QuizView = ({onNav}) => {
+  const [difficulty, setDifficulty] = useState('Easy');
+  const [index, setIndex] = useState(0);
+  const [selected, setSelected] = useState(null);
+  const [showExp, setShowExp] = useState(false);
+  const [score, setScore] = useState(0);
+  const [done, setDone] = useState(false);
+  const questions = QUIZ.filter(q => q.d === difficulty);
+  const current = questions[index];
+
+  const reset = () => { setIndex(0); setSelected(null); setShowExp(false); setScore(0); setDone(false); };
+  useEffect(()=>{ reset(); }, [difficulty]);
+
+  const submit = () => {
+    if (selected===null) return;
+    setShowExp(true);
+    if (selected === current.a) setScore(s=>s+1);
+  };
+  const next = () => {
+    if (index+1 >= questions.length) { setDone(true); return; }
+    setIndex(i=>i+1); setSelected(null); setShowExp(false);
+  };
+
+  return (
+    <section className="max-w-3xl mx-auto px-4 md:px-6 py-10">
+      <SectionTitle icon="award" title="Quiz Center" sub="Uji pengetahuan Anda dengan pertanyaan pilihan ganda."/>
+      <div className="flex flex-wrap gap-2 mb-4">
+        {['Easy','Intermediate','Advanced'].map(d => (
+          <button key={d} onClick={()=>setDifficulty(d)} className={`px-4 py-2 rounded-lg text-xs font-bold transition ${difficulty===d?'bg-cyanx-500 text-navy-950':'bg-navy-800 text-steel-400 border border-navy-700 hover:border-cyanx-500/40'}`}>{d}</button>
+        ))}
+      </div>
+
+      {questions.length === 0 ? (
+        <Card className="p-8 text-center text-steel-400 text-sm">Belum ada pertanyaan untuk tingkat ini.</Card>
+      ) : done ? (
+        <Card className="p-8 text-center">
+          <div className="w-20 h-20 mx-auto rounded-full bg-cyanx-500/10 border border-cyanx-500/30 flex items-center justify-center text-cyanx-400 mb-4">
+            <Icon name="award" className="w-10 h-10"/>
+          </div>
+          <div className="text-3xl font-black text-white mb-1">{score}/{questions.length}</div>
+          <div className="text-sm text-steel-400 mb-4">Skor Anda: {Math.round((score/questions.length)*100)}%</div>
+          <button onClick={reset} className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-cyanx-500 text-navy-950 font-bold text-sm hover:bg-cyanx-400 transition">
+            <Icon name="refresh" className="w-4 h-4"/> Ulangi
+          </button>
+        </Card>
+      ) : (
+        <Card className="p-6">
+          <div className="flex items-center justify-between mb-3">
+            <Badge>{difficulty}</Badge>
+            <span className="text-xs text-steel-500">Soal {index+1} / {questions.length}</span>
+          </div>
+          <div className="h-1.5 rounded-full bg-navy-800 mb-5 overflow-hidden">
+            <div className="h-full bg-cyanx-500 transition-all" style={{width:((index)/questions.length*100)+'%'}}></div>
+          </div>
+          <h3 className="text-base md:text-lg font-bold text-white mb-4 leading-snug">{current.q}</h3>
+          <div className="space-y-2">
+            {current.o.map((opt,i)=>{
+              const isCorrect = i===current.a;
+              const isSelected = i===selected;
+              let cls = 'border-navy-700 bg-navy-900/60 hover:border-cyanx-500/40';
+              if (showExp) {
+                if (isCorrect) cls = 'border-emerald-500/60 bg-emerald-500/10';
+                else if (isSelected) cls = 'border-red-500/60 bg-red-500/10';
+              } else if (isSelected) cls = 'border-cyanx-500 bg-cyanx-500/10';
+              return (
+                <button key={i} disabled={showExp} onClick={()=>setSelected(i)} className={`w-full text-left px-4 py-3 rounded-xl border text-sm transition ${cls}`}>
+                  <span className="inline-flex items-center justify-center w-6 h-6 rounded-md bg-navy-800 text-xs font-bold mr-3 text-cyanx-300">{String.fromCharCode(65+i)}</span>
+                  {opt}
+                </button>
+              );
+            })}
+          </div>
+          {showExp && (
+            <div className="mt-4 p-3 rounded-xl bg-cyanx-500/10 border border-cyanx-500/30 text-xs text-cyanx-100 animate-fade-in">
+              <div className="font-bold mb-1">Pembahasan:</div>{current.e}
+            </div>
+          )}
+          <div className="mt-5 flex justify-end gap-2">
+            {!showExp ? (
+              <button onClick={submit} disabled={selected===null} className="px-5 py-2.5 rounded-xl bg-cyanx-500 text-navy-950 font-bold text-sm disabled:opacity-40 disabled:cursor-not-allowed hover:bg-cyanx-400 transition">Jawab</button>
+            ) : (
+              <button onClick={next} className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-cyanx-500 text-navy-950 font-bold text-sm hover:bg-cyanx-400 transition">
+                {index+1 >= questions.length ? 'Lihat Hasil' : 'Soal Berikutnya'} <Icon name="arrowRight" className="w-4 h-4"/>
+              </button>
+            )}
+          </div>
+        </Card>
+      )}
+    </section>
+  );
+};
+
+/* ============================================================
+   CHECKLIST VIEW
+============================================================ */
+const ChecklistView = () => {
+  const [state, setState] = useState(()=>ls.get('ed_checklist', {}));
+  const toggle = (clid, idx) => {
+    const key = `${clid}-${idx}`;
+    const next = {...state, [key]: !state[key]};
+    setState(next); ls.set('ed_checklist', next);
+  };
+  const reset = (clid) => {
+    const next = {...state};
+    Object.keys(next).forEach(k => { if(k.startsWith(clid+'-')) delete next[k]; });
+    setState(next); ls.set('ed_checklist', next);
+  };
+  return (
+    <section className="max-w-4xl mx-auto px-4 md:px-6 py-10">
+      <SectionTitle icon="clipboardCheck" title="Digital Checklist" sub="Checklist pemeriksaan mesin, watchkeeping, maintenance, dan emergency."/>
+      <div className="space-y-4">
+        {CHECKLISTS.map(cl => {
+          const done = cl.items.filter((_,i)=>state[`${cl.id}-${i}`]).length;
+          return (
+            <Card key={cl.id} className="p-5">
+              <div className="flex items-center justify-between mb-3 gap-2 flex-wrap">
+                <div className="flex items-center gap-2">
+                  <div className="w-9 h-9 rounded-lg bg-cyanx-500/10 border border-cyanx-500/30 flex items-center justify-center text-cyanx-400">
+                    <Icon name={cl.icon} className="w-4 h-4"/>
+                  </div>
+                  <div>
+                    <div className="font-bold text-white text-sm">{cl.title}</div>
+                    <div className="text-[10px] uppercase tracking-widest text-steel-500">{done}/{cl.items.length} selesai</div>
+                  </div>
+                </div>
+                <button onClick={()=>reset(cl.id)} className="text-xs text-steel-400 hover:text-cyanx-300 flex items-center gap-1">
+                  <Icon name="refresh" className="w-3.5 h-3.5"/> Reset
+                </button>
+              </div>
+              <div className="h-1 rounded-full bg-navy-800 mb-3 overflow-hidden">
+                <div className="h-full bg-cyanx-500 transition-all" style={{width: (cl.items.length? (done/cl.items.length*100):0)+'%'}}></div>
+              </div>
+              <div className="grid sm:grid-cols-2 gap-1.5">
+                {cl.items.map((it,i)=>{
+                  const checked = !!state[`${cl.id}-${i}`];
+                  return (
+                    <button key={i} onClick={()=>toggle(cl.id,i)} className={`text-left px-3 py-2 rounded-lg border text-xs flex items-center gap-2 transition ${checked?'bg-cyanx-500/10 border-cyanx-500/40 text-cyanx-200':'bg-navy-900/60 border-navy-700 text-steel-300 hover:border-cyanx-500/30'}`}>
+                      <div className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 ${checked?'bg-cyanx-500 border-cyanx-500 text-navy-950':'border-steel-600'}`}>
+                        {checked && <Icon name="check" className="w-3 h-3" strokeWidth={3}/>}
+                      </div>
+                      {it}
+                    </button>
+                  );
+                })}
+              </div>
+            </Card>
+          );
+        })}
+      </div>
+    </section>
+  );
+};
+
+/* ============================================================
+   BOOKMARKS VIEW
+============================================================ */
+const BookmarksView = ({bookmarks, onNav, toggleBookmark}) => {
+  const items = ALL_LESSONS.filter(l => bookmarks.includes(l.id));
+  return (
+    <section className="max-w-4xl mx-auto px-4 md:px-6 py-10">
+      <SectionTitle icon="bookmark" title="Bookmark Saya" sub="Materi favorit yang tersimpan di perangkat Anda."/>
+      {items.length === 0 ? (
+        <Card className="p-10 text-center">
+          <Icon name="bookmark" className="w-10 h-10 text-steel-600 mx-auto mb-3"/>
+          <p className="text-sm text-steel-400">Belum ada bookmark. Buka materi dan tekan ikon bookmark untuk menyimpannya.</p>
+          <button onClick={()=>onNav('modules')} className="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-cyanx-500 text-navy-950 text-xs font-bold hover:bg-cyanx-400 transition">Jelajahi Modul</button>
+        </Card>
+      ) : (
+        <div className="space-y-2">
+          {items.map(l => (
+            <Card key={l.id} hover onClick={()=>onNav('lesson',{lessonId:l.id})} className="p-4 flex items-center gap-3 group">
+              <div className="w-9 h-9 rounded-lg bg-cyanx-500/10 border border-cyanx-500/30 flex items-center justify-center text-cyanx-400 shrink-0">
+                <Icon name="bookOpen" className="w-4 h-4"/>
+              </div>
+              <div className="flex-1 min-w-0">
+                <div className="text-[10px] uppercase tracking-widest text-cyanx-400 font-bold">MODUL {l.moduleNumber}</div>
+                <div className="text-sm font-semibold text-white truncate">{l.title}</div>
+              </div>
+              <button onClick={(e)=>{e.stopPropagation(); toggleBookmark(l.id);}} className="p-1.5 rounded-lg text-cyanx-400 hover:bg-navy-800 transition" aria-label="Remove bookmark">
+                <Icon name="x" className="w-4 h-4"/>
+              </button>
+            </Card>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+};
+
+/* ============================================================
+   EMERGENCY VIEW
+============================================================ */
+const EmergencyView = ({onNav}) => (
+  <section className="max-w-4xl mx-auto px-4 md:px-6 py-10">
+    <div className="p-5 rounded-2xl bg-red-500/10 border border-red-500/30 mb-6 flex items-start gap-3">
+      <Icon name="alertTriangle" className="w-6 h-6 text-red-400 shrink-0 mt-0.5"/>
+      <div>
+        <div className="font-bold text-red-300">Panduan Cepat Darurat</div>
+        <p className="text-sm text-steel-300 mt-1">Akses cepat saat situasi darurat. Selalu ikuti muster list, SMS kapal, dan instruksi atasan. Jangan bertindak sendiri.</p>
+      </div>
+    </div>
+    <div className="grid sm:grid-cols-2 gap-3">
+      {SAFETY.filter(s => ['s1','s3','s4','s8','s9','s10','s11','s12','s13','s14'].includes(s.id)).map(s => (
+        <Card key={s.id} className="p-4">
+          <div className="flex items-center gap-2 mb-2">
+            <Icon name={s.icon} className="w-5 h-5 text-red-400"/>
+            <div className="font-bold text-white text-sm">{s.title}</div>
+          </div>
+          <ul className="space-y-1">
+            {s.points.slice(0,4).map((p,i)=>(
+              <li key={i} className="text-xs text-steel-300 flex gap-2"><span className="text-red-400">›</span>{p}</li>
+            ))}
+          </ul>
+        </Card>
+      ))}
+    </div>
+    <button onClick={()=>onNav('safety')} className="mt-6 w-full py-3 rounded-xl bg-navy-800 border border-navy-700 text-sm font-semibold text-cyanx-300 hover:border-cyanx-500/40 transition">
+      Lihat Semua Prosedur Keselamatan →
+    </button>
+  </section>
+);
+
+/* ============================================================
+   REFERENCES
+============================================================ */
+const ReferencesView = () => (
+  <section className="max-w-4xl mx-auto px-4 md:px-6 py-10">
+    <SectionTitle icon="fileText" title="Reference & Disclaimer" sub="Sumber referensi dan catatan penting penggunaan materi."/>
+    <div className="space-y-3">
+      <Card className="p-5">
+        <div className="font-bold text-white text-sm mb-3">Sumber Referensi</div>
+        <ul className="text-sm text-steel-300 space-y-1.5">
+          <li>• IMO – International Maritime Organization (SOLAS, MARPOL, STCW, ISM, ISPS, Ballast Water Management).</li>
+          <li>• ILO – Maritime Labour Convention (MLC) 2006.</li>
+          <li>• Maker manual mesin (MAN B&W, Wärtsilä, Caterpillar, Mitsubishi, dll.).</li>
+          <li>• Marine Engineering textbooks (Pounder, Woodyard, etc.).</li>
+          <li>• Manufacturer technical documentation.</li>
+          <li>• Pedoman keselamatan maritim resmi.</li>
+        </ul>
+      </Card>
+      <Card className="p-5 border-amber-500/30 bg-amber-500/5">
+        <div className="font-bold text-amber-300 text-sm mb-2 flex items-center gap-2"><Icon name="alertTriangle" className="w-4 h-4"/> Disclaimer Penting</div>
+        <p className="text-sm text-steel-300 leading-relaxed">
+          Seluruh materi dalam website ini bersifat edukatif dan informasi umum. Prosedur operasional aktual <strong>WAJIB mengikuti</strong> Safety Management System (SMS) kapal, instruksi Chief Engineer, manual maker, serta regulasi nasional dan internasional yang berlaku. Materi tidak menggantikan pelatihan resmi, sertifikasi STCW, atau prosedur spesifik kapal. Segala risiko penggunaan sepenuhnya tanggung jawab pengguna.
+        </p>
+      </Card>
+    </div>
+  </section>
+);
+
+/* ============================================================
+   ROLE DETAIL
+============================================================ */
+const RoleDetail = ({roleId, onNav}) => {
+  const role = ROLES.find(r=>r.id===roleId);
+  useEffect(()=>{ window.scrollTo({top:0, behavior:'smooth'}); }, [roleId]);
+  if (!role) return null;
+  const Block = ({title, icon, children}) => (
+    <Card className="p-5">
+      <div className="flex items-center gap-2 mb-3">
+        <Icon name={icon} className="w-4 h-4 text-cyanx-400"/>
+        <div className="text-xs uppercase tracking-widest font-bold text-cyanx-300">{title}</div>
+      </div>
+      {children}
+    </Card>
+  );
+  const List = ({items}) => (
+    <ul className="space-y-1.5">
+      {items.map((x,i)=><li key={i} className="text-sm text-steel-300 flex gap-2"><span className="w-1.5 h-1.5 rounded-full bg-cyanx-500/60 mt-1.5 shrink-0"></span>{x}</li>)}
+    </ul>
+  );
+  return (
+    <section className="max-w-5xl mx-auto px-4 md:px-6 py-10">
+      <button onClick={()=>onNav('home')} className="inline-flex items-center gap-1.5 text-xs text-steel-400 hover:text-cyanx-300 mb-4">
+        <Icon name="arrowLeft" className="w-3.5 h-3.5"/> Kembali
+      </button>
+      <div className="flex items-start gap-4 mb-6">
+        <div className="w-14 h-14 rounded-2xl bg-cyanx-500/10 border border-cyanx-500/30 flex items-center justify-center text-cyanx-400 shrink-0">
+          <Icon name={role.icon} className="w-7 h-7"/>
+        </div>
+        <div>
+          <Badge color="steel">{role.level}</Badge>
+          <h1 className="text-2xl md:text-3xl font-black text-white mt-1 leading-tight">{role.title} <span className="text-steel-500 text-lg font-mono">({role.code})</span></h1>
+          <div className="text-sm text-cyanx-300 mt-1">{role.subtitle}</div>
+          <p className="text-sm text-steel-400 mt-2 max-w-2xl">{role.summary}</p>
+        </div>
+      </div>
+
+      <div className="grid md:grid-cols-2 gap-3">
+        <Block title="Tugas & Tanggung Jawab" icon="check"><List items={role.responsibilities}/></Block>
+        <Block title="Rutinitas Harian" icon="clock"><List items={role.daily}/></Block>
+        <Block title="Checklist Sebelum Kerja" icon="clipboardCheck"><List items={role.checklist.before}/></Block>
+        <Block title="Checklist Selama Kerja" icon="clipboardCheck"><List items={role.checklist.during}/></Block>
+        <Block title="Checklist Setelah Kerja" icon="clipboardCheck"><List items={role.checklist.after}/></Block>
+        <Block title="Peralatan Wajib Dikuasai" icon="tool"><div className="flex flex-wrap gap-1.5">{role.equipment.map((e,i)=><Badge key={i} color="steel">{e}</Badge>)}</div></Block>
+        <Block title="Mesin & Sistem Tanggung Jawab" icon="engine"><div className="flex flex-wrap gap-1.5">{role.systems.map((e,i)=><Badge key={i}>{e}</Badge>)}</div></Block>
+        <Block title="Pengetahuan Teknis" icon="bookOpen"><div className="flex flex-wrap gap-1.5">{role.knowledge.map((e,i)=><Badge key={i} color="steel">{e}</Badge>)}</div></Block>
+        <Block title="Kesalahan Umum" icon="alertTriangle"><List items={role.mistakes}/></Block>
+        <Block title="Kompetensi Sebelum Naik Jenjang" icon="award"><List items={role.competencies}/></Block>
+      </div>
+
+      <div className="mt-3">
+        <Block title="Contoh Kasus di Kapal" icon="layers">
+          <div className="space-y-3">
+            {role.cases.map((c,i)=>(
+              <div key={i} className="p-3 rounded-xl bg-navy-800/50 border border-navy-700">
+                <div className="font-semibold text-cyanx-300 text-sm">{c.t}</div>
+                <p className="text-xs text-steel-300 mt-1 leading-relaxed">{c.d}</p>
+              </div>
+            ))}
+          </div>
+        </Block>
+      </div>
+    </section>
+  );
+};
+
+/* ============================================================
+   MODULE DETAIL
+============================================================ */
+const ModuleDetail = ({moduleId, onNav, progress, bookmarks, toggleBookmark}) => {
+  const mod = MODULES.find(m=>m.id===moduleId);
+  useEffect(()=>{ window.scrollTo({top:0, behavior:'smooth'}); }, [moduleId]);
+  if (!mod) return null;
+  return (
+    <section className="max-w-4xl mx-auto px-4 md:px-6 py-10">
+      <button onClick={()=>onNav('home')} className="inline-flex items-center gap-1.5 text-xs text-steel-400 hover:text-cyanx-300 mb-4">
+        <Icon name="arrowLeft" className="w-3.5 h-3.5"/> Kembali
+      </button>
+      <div className="flex items-start gap-4 mb-6">
+        <div className="w-14 h-14 rounded-2xl bg-cyanx-500/10 border border-cyanx-500/30 flex items-center justify-center text-cyanx-400 shrink-0">
+          <Icon name={mod.icon} className="w-7 h-7"/>
+        </div>
+        <div>
+          <Badge>MODUL {mod.number} • {mod.tag}</Badge>
+          <h1 className="text-2xl md:text-3xl font-black text-white mt-1 leading-tight">{mod.title}</h1>
+          <p className="text-sm text-steel-400 mt-2 max-w-2xl">{mod.description}</p>
+        </div>
+      </div>
+      <div className="space-y-2">
+        {mod.lessons.map((l,i)=>{
+          const done = !!progress[l.id];
+          const marked = bookmarks.includes(l.id);
+          return (
+            <Card key={l.id} hover onClick={()=>onNav('lesson',{lessonId:l.id})} className="p-4 flex items-center gap-3 group">
+              <div className={`w-9 h-9 rounded-lg flex items-center justify-center text-sm font-bold shrink-0 ${done?'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40':'bg-navy-800 text-cyanx-400 border border-navy-700'}`}>
+                {done ? <Icon name="check" className="w-4 h-4" strokeWidth={3}/> : String(i+1).padStart(2,'0')}
+              </div>
+              <div className="flex-1 min-w-0">
+                <div className="text-sm font-semibold text-white truncate">{l.title}</div>
+                <div className="flex items-center gap-2 mt-0.5 text-[10px] uppercase tracking-widest text-steel-500">
+                  <span className="flex items-center gap-1"><Icon name="clock" className="w-3 h-3"/>{l.duration} menit</span>
+                  <span>•</span>
+                  <span>{l.difficulty}</span>
+                </div>
+              </div>
+              <button onClick={(e)=>{e.stopPropagation(); toggleBookmark(l.id);}} className={`p-1.5 rounded-lg transition ${marked?'text-cyanx-400':'text-steel-600 hover:text-steel-400'}`} aria-label="Bookmark">
+                <Icon name="bookmark" className="w-4 h-4" fill={marked?'currentColor':'none'}/>
+              </button>
+              <Icon name="chevronRight" className="w-4 h-4 text-steel-500 group-hover:text-cyanx-400 transition"/>
+            </Card>
+          );
+        })}
+      </div>
+    </section>
+  );
+};
+
+/* ============================================================
+   LESSON DETAIL
+============================================================ */
+const LessonDetail = ({lessonId, onNav, progress, markComplete, bookmarks, toggleBookmark}) => {
+  const lesson = ALL_LESSONS.find(l=>l.id===lessonId);
+  useEffect(()=>{ window.scrollTo({top:0, behavior:'smooth'}); }, [lessonId]);
+  if (!lesson) return null;
+  const done = !!progress[lessonId];
+  const marked = bookmarks.includes(lessonId);
+  const s = lesson.sections;
+
+  const Block = ({title, icon, children, color='cyanx'}) => (
+    <Card className="p-5">
+      <div className="flex items-center gap-2 mb-3">
+        <div className={`w-8 h-8 rounded-lg bg-${color}-500/10 border border-${color}-500/20 flex items-center justify-center text-${color}-400`}>
+          <Icon name={icon} className="w-4 h-4"/>
+        </div>
+        <div className="text-xs uppercase tracking-widest font-bold text-cyanx-300">{title}</div>
+      </div>
+      {children}
+    </Card>
+  );
+  const List = ({items, color='cyanx-500/60'}) => (
+    <ul className="space-y-1.5">
+      {items.map((x,i)=><li key={i} className="text-sm text-steel-300 flex gap-2"><span className={`w-1.5 h-1.5 rounded-full bg-${color} mt-1.5 shrink-0`}></span>{x}</li>)}
+    </ul>
+  );
+
+  return (
+    <section className="max-w-3xl mx-auto px-4 md:px-6 py-10">
+      <button onClick={()=>onNav('module',{moduleId:lesson.moduleId})} className="inline-flex items-center gap-1.5 text-xs text-steel-400 hover:text-cyanx-300 mb-4">
+        <Icon name="arrowLeft" className="w-3.5 h-3.5"/> {lesson.moduleTitle}
+      </button>
+
+      <div className="flex items-start justify-between gap-3 mb-6">
+        <div>
+          <Badge>MODUL {lesson.moduleNumber} • {lesson.difficulty}</Badge>
+          <h1 className="text-2xl md:text-3xl font-black text-white mt-2 leading-tight">{lesson.title}</h1>
+          <div className="flex items-center gap-3 mt-2 text-[11px] uppercase tracking-widest text-steel-500">
+            <span className="flex items-center gap-1"><Icon name="clock" className="w-3 h-3"/>{lesson.duration} menit</span>
+            <span>•</span>
+            <span>~3-7 menit baca</span>
+          </div>
+        </div>
+        <button onClick={()=>toggleBookmark(lessonId)} className={`p-2.5 rounded-xl border transition shrink-0 ${marked?'bg-cyanx-500/20 border-cyanx-500/50 text-cyanx-300':'bg-navy-800 border-navy-700 text-steel-400 hover:text-cyanx-300'}`} aria-label="Bookmark">
+          <Icon name="bookmark" className="w-5 h-5" fill={marked?'currentColor':'none'}/>
+        </button>
+      </div>
+
+      <div className="space-y-3">
+        <Block title="Apa Itu?" icon="info">
+          <p className="text-sm text-steel-200 leading-relaxed">{s.what}</p>
+        </Block>
+        <Block title="Apa Fungsinya?" icon="target">
+          <p className="text-sm text-steel-200 leading-relaxed">{s.fn}</p>
+        </Block>
+        <Block title="Bagaimana Cara Kerjanya?" icon="activity"><List items={s.how}/></Block>
+        <Block title="Komponen Utama" icon="layers">
+          <div className="grid sm:grid-cols-2 gap-2">
+            {s.components.map((c,i)=>(
+              <div key={i} className="p-2.5 rounded-lg bg-navy-800/50 border border-navy-700">
+                <div className="text-xs font-bold text-cyanx-300">{c.n}</div>
+                <div className="text-[11px] text-steel-400 mt-0.5">{c.d}</div>
+              </div>
+            ))}
+          </div>
+        </Block>
+        <Block title="Cara Mengoperasikan" icon="play"><List items={s.operation}/></Block>
+        <Block title="Yang Harus Diperiksa" icon="clipboardCheck"><List items={s.inspection}/></Block>
+        <Block title="Masalah yang Sering Terjadi" icon="alertTriangle" color="amber"><List items={s.problems} color="amber-500/60"/></Block>
+        <Block title="Cara Mengatasi" icon="wrench" color="emerald"><List items={s.solutions} color="emerald-500/60"/></Block>
+        <Block title="Risiko Keselamatan" icon="shield" color="red"><List items={s.risks} color="red-500/60"/></Block>
+        <Card className="p-5">
+          <div className="text-xs uppercase tracking-widest font-bold text-cyanx-300 mb-2">Referensi</div>
+          <ul className="space-y-1">
+            {s.refs.map((r,i)=><li key={i} className="text-xs text-steel-400 flex gap-2"><Icon name="fileText" className="w-3 h-3 text-cyanx-500 mt-0.5 shrink-0"/>{r}</li>)}
+          </ul>
+        </Card>
+      </div>
+
+      <div className="mt-6 flex flex-col sm:flex-row gap-2">
+        <button onClick={()=>markComplete(lessonId)} className={`flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl font-bold text-sm transition ${done?'bg-emerald-500/20 border border-emerald-500/50 text-emerald-300':'bg-cyanx-500 text-navy-950 hover:bg-cyanx-400'}`}>
+          <Icon name={done?'check':'check'} className="w-4 h-4" strokeWidth={3}/> {done?'Materi Selesai':'Tandai Selesai'}
+        </button>
+        <button onClick={()=>onNav('module',{moduleId:lesson.moduleId})} className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-navy-800 border border-navy-700 text-sm font-semibold text-white hover:border-cyanx-500/40 transition">
+          <Icon name="list" className="w-4 h-4"/> Kembali ke Modul
+        </button>
+      </div>
+    </section>
+  );
+};
+
+/* ============================================================
+   SEARCH VIEW
+============================================================ */
+const SearchView = ({query, onNav}) => {
+  const q = query.toLowerCase().trim();
+  const lessons = ALL_LESSONS.filter(l =>
+    l.title.toLowerCase().includes(q) ||
+    l.moduleTitle.toLowerCase().includes(q) ||
+    Object.values(l.sections).flat().some(v => typeof v === 'string' && v.toLowerCase().includes(q))
+  );
+  const roles = ROLES.filter(r => r.title.toLowerCase().includes(q) || r.summary.toLowerCase().includes(q));
+  const troubles = TROUBLES.filter(t => t.title.toLowerCase().includes(q) || t.symptom.toLowerCase().includes(q) || t.causes.some(c=>c.toLowerCase().includes(q)));
+  const glossary = GLOSSARY.filter(g => g.t.toLowerCase().includes(q) || g.d.toLowerCase().includes(q));
+  const total = lessons.length + roles.length + troubles.length + glossary.length;
+
+  return (
+    <section className="max-w-4xl mx-auto px-4 md:px-6 py-10">
+      <SectionTitle icon="search" title={`Hasil Pencarian: "${query}"`} sub={`${total} hasil ditemukan.`}/>
+      {total===0 && (
+        <Card className="p-10 text-center">
+          <Icon name="search" className="w-10 h-10 text-steel-600 mx-auto mb-3"/>
+          <p className="text-sm text-steel-400">Tidak ada hasil. Coba kata kunci lain seperti "purifier", "LO pressure", "blackout", atau "MARPOL".</p>
+        </Card>
+      )}
+      {lessons.length>0 && (
+        <div className="mb-5">
+          <div className="text-[10px] uppercase tracking-widest font-bold text-cyanx-400 mb-2">Materi ({lessons.length})</div>
+          <div className="space-y-1.5">
+            {lessons.map(l=>(
+              <Card key={l.id} hover onClick={()=>onNav('lesson',{lessonId:l.id})} className="p-3 flex items-center gap-3">
+                <Icon name="bookOpen" className="w-4 h-4 text-cyanx-400 shrink-0"/>
+                <div className="flex-1 min-w-0">
+                  <div className="text-sm font-semibold text-white truncate">{l.title}</div>
+                  <div className="text-[10px] text-steel-500">{l.moduleTitle}</div>
+                </div>
+                <Icon name="chevronRight" className="w-4 h-4 text-steel-500"/>
+              </Card>
+            ))}
+          </div>
+        </div>
+      )}
+      {troubles.length>0 && (
+        <div className="mb-5">
+          <div className="text-[10px] uppercase tracking-widest font-bold text-cyanx-400 mb-2">Troubleshooting ({troubles.length})</div>
+          <div className="space-y-1.5">
+            {troubles.map(t=>(
+              <Card key={t.id} hover onClick={()=>onNav('troubleshooting',{caseId:t.id})} className="p-3 flex items-center gap-3">
+                <Icon name="wrench" className="w-4 h-4 text-amber-400 shrink-0"/>
+                <div className="flex-1 min-w-0">
+                  <div className="text-sm font-semibold text-white truncate">{t.title}</div>
+                  <div className="text-[10px] text-steel-500 truncate">{t.symptom}</div>
+                </div>
+                <Icon name="chevronRight" className="w-4 h-4 text-steel-500"/>
+              </Card>
+            ))}
+          </div>
+        </div>
+      )}
+      {roles.length>0 && (
+        <div className="mb-5">
+          <div className="text-[10px] uppercase tracking-widest font-bold text-cyanx-400 mb-2">Jabatan ({roles.length})</div>
+          <div className="space-y-1.5">
+            {roles.map(r=>(
+              <Card key={r.id} hover onClick={()=>onNav('role',{roleId:r.id})} className="p-3 flex items-center gap-3">
+                <Icon name={r.icon} className="w-4 h-4 text-cyanx-400 shrink-0"/>
+                <div className="flex-1 min-w-0">
+                  <div className="text-sm font-semibold text-white">{r.title}</div>
+                  <div className="text-[10px] text-steel-500">{r.subtitle}</div>
+                </div>
+                <Icon name="chevronRight" className="w-4 h-4 text-steel-500"/>
+              </Card>
+            ))}
+          </div>
+        </div>
+      )}
+      {glossary.length>0 && (
+        <div className="mb-5">
+          <div className="text-[10px] uppercase tracking-widest font-bold text-cyanx-400 mb-2">Glosarium ({glossary.length})</div>
+          <div className="grid sm:grid-cols-2 gap-2">
+            {glossary.slice(0,8).map((g,i)=>(
+              <Card key={i} className="p-3">
+                <div className="text-sm font-bold text-cyanx-300">{g.t}</div>
+                <div className="text-xs text-steel-400 mt-0.5">{g.d}</div>
+              </Card>
+            ))}
+          </div>
+        </div>
+      )}
+    </section>
+  );
+};
+
+/* ============================================================
+   FOOTER
+============================================================ */
+const Footer = ({onNav}) => (
+  <footer className="border-t border-navy-700/60 bg-navy-950 mt-10">
+    <div className="max-w-7xl mx-auto px-4 md:px-6 py-10">
+      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div>
+          <div className="flex items-center gap-2 mb-3">
+            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-cyanx-500 to-cyanx-600 flex items-center justify-center text-navy-950">
+              <Icon name="settings" className="w-4 h-4" strokeWidth={2.5}/>
+            </div>
+            <div>
+              <div className="text-xs font-black text-white">ENGINE DEPARTMENT</div>
+              <div className="text-[9px] tracking-widest text-cyanx-400 font-bold">MARITIME HANDBOOK</div>
+            </div>
+          </div>
+          <p className="text-xs text-steel-400 leading-relaxed">Knowledge • Engineering • Safety • Professionalism</p>
+        </div>
+        <div>
+          <div className="text-[10px] uppercase tracking-widest font-bold text-cyanx-400 mb-2">Modul</div>
+          <ul className="space-y-1">
+            {MODULES.slice(0,5).map(m=>(
+              <li key={m.id}><button onClick={()=>onNav('module',{moduleId:m.id})} className="text-xs text-steel-400 hover:text-cyanx-300">{m.title}</button></li>
+            ))}
+          </ul>
+        </div>
+        <div>
+          <div className="text-[10px] uppercase tracking-widest font-bold text-cyanx-400 mb-2">Fitur</div>
+          <ul className="space-y-1">
+            <li><button onClick={()=>onNav('quiz')} className="text-xs text-steel-400 hover:text-cyanx-300">Quiz Center</button></li>
+            <li><button onClick={()=>onNav('glossary')} className="text-xs text-steel-400 hover:text-cyanx-300">Glosarium</button></li>
+            <li><button onClick={()=>onNav('checklist')} className="text-xs text-steel-400 hover:text-cyanx-300">Checklist</button></li>
+            <li><button onClick={()=>onNav('troubleshooting')} className="text-xs text-steel-400 hover:text-cyanx-300">Troubleshooting</button></li>
+            <li><button onClick={()=>onNav('safety')} className="text-xs text-steel-400 hover:text-cyanx-300">Safety</button></li>
+            <li><button onClick={()=>onNav('emergency')} className="text-xs text-steel-400 hover:text-cyanx-300">Emergency</button></li>
+          </ul>
+        </div>
+        <div>
+          <div className="text-[10px] uppercase tracking-widest font-bold text-cyanx-400 mb-2">Info</div>
+          <ul className="space-y-1">
+            <li><button onClick={()=>onNav('references')} className="text-xs text-steel-400 hover:text-cyanx-300">Reference & Disclaimer</button></li>
+            <li><button onClick={()=>onNav('bookmarks')} className="text-xs text-steel-400 hover:text-cyanx-300">Bookmark Saya</button></li>
+          </ul>
+        </div>
+      </div>
+      <div className="mt-8 pt-6 border-t border-navy-800 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <p className="text-[10px] text-steel-500">© {new Date().getFullYear()} ENGINE DEPARTMENT – Maritime Engineering Handbook. Untuk keperluan edukasi.</p>
+        <p className="text-[10px] text-steel-500">Progress & bookmark tersimpan di perangkat Anda.</p>
+      </div>
+    </div>
+  </footer>
+);
+
+/* ============================================================
+   APP
+============================================================ */
+const App = () => {
+  const [view, setView] = useState('home');
+  const [params, setParams] = useState({});
+  const [searchQuery, setSearchQuery] = useState('');
+  const [bookmarks, setBookmarks] = useState(()=>ls.get('ed_bookmarks', []));
+  const [progress, setProgress] = useState(()=>ls.get('ed_progress', {}));
+
+  useEffect(()=>{ ls.set('ed_bookmarks', bookmarks); }, [bookmarks]);
+  useEffect(()=>{ ls.set('ed_progress', progress); }, [progress]);
+
+  const nav = (v, p={}) => { setView(v); setParams(p); };
+  const onSearch = (q) => { setSearchQuery(q); setView('search'); window.scrollTo({top:0}); };
+  const toggleBookmark = (id) => setBookmarks(b => b.includes(id) ? b.filter(x=>x!==id) : [...b, id]);
+  const markComplete = (id) => setProgress(p => ({...p, [id]: !p[id]}));
+
+  const stats = { modules: MODULES.length, lessons: ALL_LESSONS.length, roles: ROLES.length };
+
+  return (
+    <div className="min-h-screen bg-navy-950 text-slate-200">
+      <Header onNav={nav} onSearch={onSearch} query={searchQuery} setQuery={setSearchQuery}/>
+      <main>
+        {view==='home' && (
+          <>
+            <Hero onNav={nav} stats={stats}/>
+            <Dashboard progress={progress} onNav={nav} stats={stats}/>
+            <RoleCards onNav={nav}/>
+            <ModuleCards onNav={nav}/>
+            <PopularTopics onNav={nav}/>
+            <section className="max-w-7xl mx-auto px-4 md:px-6 py-10">
+              <SectionTitle icon="wrench" title="Troubleshooting Center" sub="Panduan singkat identifikasi masalah mesin." right={
+                <button onClick={()=>nav('troubleshooting')} className="text-xs text-cyanx-400 font-semibold hover:gap-2 flex items-center gap-1">Lihat Semua <Icon name="arrowRight" className="w-3.5 h-3.5"/></button>
+              }/>
+              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                {TROUBLES.slice(0,6).map(t=>(
+                  <Card key={t.id} hover onClick={()=>nav('troubleshooting',{caseId:t.id})} className="p-4 group">
+                    <div className="flex items-center justify-between mb-2">
+                      <div className="w-8 h-8 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400">
+                        <Icon name={t.icon} className="w-4 h-4"/>
+                      </div>
+                      <Badge color={t.severity==='Critical'?'red':t.severity==='High'?'amber':'cyan'}>{t.severity}</Badge>
+                    </div>
+                    <div className="text-sm font-semibold text-white leading-snug">{t.title}</div>
+                    <div className="text-[11px] text-steel-400 mt-1 line-clamp-2">{t.symptom}</div>
+                  </Card>
+                ))}
+              </div>
+            </section>
+            <section className="max-w-7xl mx-auto px-4 md:px-6 py-10">
+              <SectionTitle icon="shield" title="Safety & Emergency Quick Guide" sub="Prosedur keselamatan dan darurat." right={
+                <button onClick={()=>nav('safety')} className="text-xs text-cyanx-400 font-semibold flex items-center gap-1">Lihat Semua <Icon name="arrowRight" className="w-3.5 h-3.5"/></button>
+              }/>
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+                {SAFETY.slice(0,6).map(s=>(
+                  <button key={s.id} onClick={()=>nav('safety')} className="p-3 rounded-xl bg-navy-900/60 border border-navy-700/60 hover:border-red-500/40 transition text-left">
+                    <Icon name={s.icon} className="w-5 h-5 text-red-400 mb-2"/>
+                    <div className="text-xs font-semibold text-white leading-tight">{s.title}</div>
+                  </button>
+                ))}
+              </div>
+            </section>
+            <section className="max-w-7xl mx-auto px-4 md:px-6 py-10">
+              <div className="grid md:grid-cols-3 gap-3">
+                <Card className="p-5">
+                  <Icon name="book" className="w-6 h-6 text-cyanx-400 mb-2"/>
+                  <div className="font-bold text-white mb-1">Maritime Dictionary</div>
+                  <p className="text-xs text-steel-400 mb-3">Kamus istilah teknis permesinan kapal.</p>
+                  <button onClick={()=>nav('glossary')} className="text-xs text-cyanx-400 font-semibold flex items-center gap-1">Buka <Icon name="arrowRight" className="w-3 h-3"/></button>
+                </Card>
+                <Card className="p-5">
+                  <Icon name="award" className="w-6 h-6 text-cyanx-400 mb-2"/>
+                  <div className="font-bold text-white mb-1">Quiz Center</div>
+                  <p className="text-xs text-steel-400 mb-3">Uji pengetahuan dengan skor otomatis.</p>
+                  <button onClick={()=>nav('quiz')} className="text-xs text-cyanx-400 font-semibold flex items-center gap-1">Mulai <Icon name="arrowRight" className="w-3 h-3"/></button>
+                </Card>
+                <Card className="p-5">
+                  <Icon name="clipboardCheck" className="w-6 h-6 text-cyanx-400 mb-2"/>
+                  <div className="font-bold text-white mb-1">Digital Checklist</div>
+                  <p className="text-xs text-steel-400 mb-3">Checklist kerja yang bisa dicentang.</p>
+                  <button onClick={()=>nav('checklist')} className="text-xs text-cyanx-400 font-semibold flex items-center gap-1">Buka <Icon name="arrowRight" className="w-3 h-3"/></button>
+                </Card>
+              </div>
+            </section>
+            <ReferencesView/>
+          </>
+        )}
+        {view==='role' && <RoleDetail roleId={params.roleId} onNav={nav}/>}
+        {view==='module' && <ModuleDetail moduleId={params.moduleId} onNav={nav} progress={progress} bookmarks={bookmarks} toggleBookmark={toggleBookmark}/>}
+        {view==='lesson' && <LessonDetail lessonId={params.lessonId} onNav={nav} progress={progress} markComplete={markComplete} bookmarks={bookmarks} toggleBookmark={toggleBookmark}/>}
+        {view==='troubleshooting' && <TroubleshootingView params={params} onNav={nav}/>}
+        {view==='safety' && <SafetyView onNav={nav}/>}
+        {view==='glossary' && <GlossaryView/>}
+        {view==='quiz' && <QuizView onNav={nav}/>}
+        {view==='checklist' && <ChecklistView/>}
+        {view==='bookmarks' && <BookmarksView bookmarks={bookmarks} onNav={nav} toggleBookmark={toggleBookmark}/>}
+        {view==='emergency' && <EmergencyView onNav={nav}/>}
+        {view==='references' && <ReferencesView/>}
+        {view==='search' && <SearchView query={searchQuery} onNav={nav}/>}
+      </main>
+      <Footer onNav={nav}/>
+    </div>
+  );
+};
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
