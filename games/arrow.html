@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#07111B">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<script>try{var __s=JSON.parse(localStorage.getItem("arrowEscape.save.v1"));if(__s&&__s.settings&&__s.settings.theme==="light")document.documentElement.setAttribute("data-theme","light");}catch(e){}</script>
 <title>Arrow Escape — Neon Direction Puzzle</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
@@ -51,6 +52,7 @@ canvas{position:absolute;inset:0;display:block;}
 .fs-btn.unsupported{display:none;}
 .menu-fs{position:absolute;z-index:11;
   top:calc(env(safe-area-inset-top,0px) + 14px);right:calc(env(safe-area-inset-right,0px) + 16px);}
+#btnPlay{flex-direction:column;gap:0;}
 .btn small{display:block;font-size:10px;letter-spacing:2px;opacity:.78;font-weight:800;margin-top:3px;}
 
 .icon-btn{
@@ -140,6 +142,10 @@ canvas{position:absolute;inset:0;display:block;}
 .level-btn.locked{opacity:.32;pointer-events:none;}
 .level-btn.locked .ln{color:#4a6d87;}
 
+/* Settings / Levels overlay: dim + blur whatever is underneath (game, HUD) */
+#screenSettings,#screenLevels{background:rgba(4,10,18,.9);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);}
+
 /* Settings */
 .settings-body{flex:1;display:flex;flex-direction:column;gap:14px;overflow-y:auto;padding-bottom:20px;}
 .setting-row{display:flex;align-items:center;justify-content:space-between;gap:16px;
@@ -187,6 +193,58 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:none;border-ra
 .vic-stat b{display:block;font-size:19px;font-weight:900;color:#dceefb;margin-top:4px;}
 .vic-score{font-size:12px;letter-spacing:2px;color:#7fb4d8;font-weight:800;margin-bottom:4px;}
 .vic-best{font-size:10px;letter-spacing:1.5px;color:#4f7d9e;font-weight:700;margin-bottom:18px;}
+
+/* ---------- Theme button ---------- */
+.theme-btn .i-moon{display:none;}
+[data-theme=light] .theme-btn .i-sun{display:none;}
+[data-theme=light] .theme-btn .i-moon{display:block;}
+.menu-theme{position:absolute;z-index:11;
+  top:calc(env(safe-area-inset-top,0px) + 14px);right:calc(env(safe-area-inset-right,0px) + 68px);}
+.hud-top{gap:9px;}
+
+/* ---------- LIGHT THEME ---------- */
+[data-theme=light],[data-theme=light] body{background:#EAF1F8;}
+[data-theme=light] body{color:#17324A;}
+[data-theme=light] #app{background:radial-gradient(ellipse at 50% 0%,#ffffff 0%,#EAF1F8 55%,#D9E5F0 100%);}
+[data-theme=light] .hud-level{color:#4F7391;}
+[data-theme=light] .hud-level b{color:#0E2A43;}
+[data-theme=light] .bar{background:rgba(30,80,130,.15);}
+[data-theme=light] .hud-chip{color:#2F5B7E;background:rgba(255,255,255,.8);border-color:rgba(30,80,130,.18);}
+[data-theme=light] .hud-stat .lbl{color:#5F7F99;}
+[data-theme=light] .hud-stat b{color:#0E2A43;}
+[data-theme=light] .icon-btn{background:linear-gradient(180deg,#ffffff,#E1ECF6);border-color:rgba(30,80,130,.2);color:#1F4565;box-shadow:0 4px 14px rgba(30,70,110,.16);}
+[data-theme=light] .icon-btn:active{border-color:rgba(30,80,130,.45);}
+[data-theme=light] .logo h1{background:linear-gradient(180deg,#0E2A43 10%,#1F5C8F 60%,#3A86C0 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 16px rgba(60,140,210,.25));}
+[data-theme=light] .logo h1 span{background:linear-gradient(90deg,#E01F78,#8B3FE0 55%,#0FA7C4);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 16px rgba(224,31,120,.25));}
+[data-theme=light] .tagline{color:#5F85A3;}
+[data-theme=light] .menu-footer{color:#6F8DA6;}
+[data-theme=light] .btn{background:linear-gradient(180deg,#ffffff,#E1ECF6);border-color:rgba(30,80,130,.2);color:#1F4565;box-shadow:0 6px 18px rgba(30,70,110,.16);}
+[data-theme=light] .btn-primary{background:linear-gradient(135deg,#FF2E88 0%,#A855F7 100%);border-color:transparent;color:#fff;box-shadow:0 8px 26px rgba(255,46,136,.32);}
+[data-theme=light] .btn-ghost{background:transparent;border-color:rgba(30,80,130,.2);color:#4F7391;box-shadow:none;}
+[data-theme=light] .btn-danger{background:linear-gradient(135deg,#b3163f,#7a0f2b);color:#fff;border-color:transparent;}
+[data-theme=light] .topbar h2,[data-theme=light] .panel h2{color:#17324A;}
+[data-theme=light] .level-btn{background:linear-gradient(180deg,#ffffff,#E4EDF6);border-color:rgba(30,80,130,.16);color:#1F4565;}
+[data-theme=light] .level-btn .ls{color:#D49A00;}
+[data-theme=light] .level-btn.done{border-color:rgba(14,160,110,.5);box-shadow:0 0 16px rgba(14,160,110,.12) inset;}
+[data-theme=light] .level-btn.done .ln{color:#0E9F6E;}
+[data-theme=light] .level-btn.current{border-color:rgba(224,31,120,.6);box-shadow:0 0 18px rgba(224,31,120,.22);}
+[data-theme=light] .level-btn.current .ln{color:#D6246E;}
+[data-theme=light] .level-btn.locked{opacity:.5;}
+[data-theme=light] .level-btn.locked .ln{color:#8CA5B9;}
+[data-theme=light] .setting-row{background:rgba(255,255,255,.78);border-color:rgba(30,80,130,.14);}
+[data-theme=light] .setting-row label{color:#3D6483;}
+[data-theme=light] input[type=range]{background:rgba(30,80,130,.2);}
+[data-theme=light] .toggle{color:#0E8F62;border-color:rgba(14,160,110,.4);background:rgba(14,160,110,.1);}
+[data-theme=light] .toggle.off{color:#4F7391;border-color:rgba(30,80,130,.2);background:rgba(30,80,130,.06);}
+[data-theme=light] .mini-btn{color:#C8284F;border-color:rgba(200,40,79,.4);background:rgba(200,40,79,.08);}
+[data-theme=light] #screenPause,[data-theme=light] #screenVictory{background:rgba(234,241,248,.82);}
+[data-theme=light] #screenSettings,[data-theme=light] #screenLevels{background:rgba(234,241,248,.92);}
+[data-theme=light] .vic-stat .lbl{color:#5F7F99;}
+[data-theme=light] .vic-stat b{color:#0E2A43;}
+[data-theme=light] .vic-score{color:#4F7391;}
+[data-theme=light] .vic-best{color:#6F8DA6;}
+[data-theme=light] .stars span{color:rgba(30,80,130,.18);}
+[data-theme=light] .stars span.on{color:#F2A900;text-shadow:0 0 14px rgba(242,169,0,.55);}
 </style>
 </head>
 <body>
@@ -205,6 +263,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:none;border-ra
         <div class="bar"><i id="hudBar"></i></div>
       </div>
       <div class="hud-chip" id="hudArrows">0/0</div>
+      <button class="icon-btn theme-btn" id="btnThemeHud" aria-label="Toggle theme"><svg class="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg><svg class="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
       <button class="icon-btn fs-btn" id="btnFsHud" aria-label="Fullscreen"><svg class="i-enter" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg><svg class="i-exit" viewBox="0 0 24 24"><path d="M8 3v3a2 2 0 0 1-2 2H3M21 8h-3a2 2 0 0 1-2-2V3M3 16h3a2 2 0 0 1 2 2v3M16 21v-3a2 2 0 0 1 2-2h3"/></svg></button>
     </div>
     <div class="hud-bottom">
@@ -225,6 +284,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:none;border-ra
 
   <!-- Main Menu -->
   <div id="screenMenu" class="screen">
+    <button class="icon-btn theme-btn menu-theme" id="btnThemeMenu" aria-label="Toggle theme"><svg class="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg><svg class="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
     <button class="icon-btn fs-btn menu-fs" id="btnFsMenu" aria-label="Fullscreen"><svg class="i-enter" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg><svg class="i-exit" viewBox="0 0 24 24"><path d="M8 3v3a2 2 0 0 1-2 2H3M21 8h-3a2 2 0 0 1-2-2V3M3 16h3a2 2 0 0 1 2 2v3M16 21v-3a2 2 0 0 1 2-2h3"/></svg></button>
     <div class="menu-wrap">
       <div class="logo">
@@ -275,6 +335,10 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:none;border-ra
       <div class="setting-row">
         <label>HAPTICS</label>
         <button class="toggle" id="setHaptics">ON</button>
+      </div>
+      <div class="setting-row">
+        <label>THEME</label>
+        <button class="toggle" id="setTheme">DARK</button>
       </div>
       <div class="setting-row fs-row">
         <label>FULLSCREEN</label>
@@ -389,12 +453,35 @@ const Save = {
     try { localStorage.setItem(SAVE_KEY, JSON.stringify(this.data)); } catch (e) { /* ignore */ }
   },
   reset() {
+    const keepTheme = this.data.settings.theme;
     this.data = {
       unlocked: 1, stars: {}, best: {},
-      settings: { sfx: 0.7, music: 0.35, haptics: true },
+      settings: { sfx: 0.7, music: 0.35, haptics: true, theme: keepTheme },
       daily: { date: '', stars: 0, best: 0 }
     };
     this.save();
+  }
+};
+
+/* ------------------ Theme (dark / light) ------------------ */
+const Theme = {
+  light: false,
+  comp: 'lighter',                 // glow blend mode (additive only works on dark)
+  apply(name, persist) {
+    this.light = name === 'light';
+    this.comp = this.light ? 'source-over' : 'lighter';
+    document.documentElement.setAttribute('data-theme', this.light ? 'light' : 'dark');
+    const m = document.querySelector('meta[name=theme-color]');
+    if (m) m.setAttribute('content', this.light ? '#EAF1F8' : '#07111B');
+    const t = document.getElementById('setTheme');
+    if (t) t.textContent = this.light ? 'LIGHT' : 'DARK';
+    if (persist) { Save.data.settings.theme = name; Save.save(); }
+  },
+  toggle() { this.apply(this.light ? 'dark' : 'light', true); },
+  // neon colours that vanish on white get a slightly deeper tone in light mode
+  tone(c) {
+    if (!this.light) return c;
+    return c === '#FFD93D' ? '#F0AE00' : c === '#22E6A0' ? '#12C48A' : c;
   }
 };
 
@@ -456,15 +543,27 @@ const Sound = {
         break;
       }
       case 'fail': {
+        // soft wooden "bonk": low sine thud + tiny filtered noise tap
         const o = c.createOscillator(), g = c.createGain();
-        o.type = 'sawtooth';
-        o.frequency.setValueAtTime(220, t);
-        o.frequency.exponentialRampToValueAtTime(90, t + 0.16);
+        o.type = 'sine';
+        o.frequency.setValueAtTime(190, t);
+        o.frequency.exponentialRampToValueAtTime(62, t + 0.16);
         g.gain.setValueAtTime(0.0001, t);
-        g.gain.linearRampToValueAtTime(0.14, t + 0.01);
-        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.20);
+        g.gain.linearRampToValueAtTime(0.28, t + 0.006);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
         o.connect(g); g.connect(this.sfxBus);
-        o.start(t); o.stop(t + 0.22);
+        o.start(t); o.stop(t + 0.25);
+
+        const len = Math.floor(c.sampleRate * 0.035);
+        const buf = c.createBuffer(1, len, c.sampleRate);
+        const d = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+        const n = c.createBufferSource(), nf = c.createBiquadFilter(), ng = c.createGain();
+        n.buffer = buf;
+        nf.type = 'lowpass'; nf.frequency.value = 900;
+        ng.gain.value = 0.16;
+        n.connect(nf); nf.connect(ng); ng.connect(this.sfxBus);
+        n.start(t);
         break;
       }
       case 'undo':
@@ -853,16 +952,16 @@ const BG = {
     ctx.clearRect(0, 0, this.w, this.h);
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
-    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalCompositeOperation = Theme.comp;
     for (const a of this.arrows) {
       if (a.hidden > 0) continue;
       ctx.save();
       ctx.translate(a.x, a.y);
       ctx.rotate(a.rot);
       ctx.scale(a.size, a.size);
-      ctx.strokeStyle = a.color;
-      ctx.fillStyle = a.color;
-      ctx.globalAlpha = a.alpha * 0.45;
+      ctx.strokeStyle = Theme.tone(a.color);
+      ctx.fillStyle = Theme.tone(a.color);
+      ctx.globalAlpha = a.alpha * (Theme.light ? 0.9 : 0.45);
       ctx.lineWidth = 26;
       ctx.beginPath();
       ctx.moveTo(a.pts[0].x, a.pts[0].y);
@@ -909,13 +1008,13 @@ function drawBoardBg(ctx, boardPx) {
   const pad = CELL * 0.4;
   ctx.save();
   roundRect(ctx, -pad, -pad, boardPx + pad * 2, boardPx + pad * 2, CELL * 0.55);
-  ctx.fillStyle = 'rgba(8,20,33,0.92)';
+  ctx.fillStyle = Theme.light ? 'rgba(255,255,255,0.86)' : 'rgba(8,20,33,0.92)';
   ctx.fill();
-  ctx.strokeStyle = 'rgba(90,190,255,0.09)';
+  ctx.strokeStyle = Theme.light ? 'rgba(30,80,130,0.20)' : 'rgba(90,190,255,0.09)';
   ctx.lineWidth = 2;
   ctx.stroke();
 
-  ctx.fillStyle = 'rgba(120,200,255,0.075)';
+  ctx.fillStyle = Theme.light ? 'rgba(30,80,130,0.17)' : 'rgba(120,200,255,0.075)';
   for (let y = 0; y < G.size; y++) {
     for (let x = 0; x < G.size; x++) {
       ctx.beginPath();
@@ -950,7 +1049,7 @@ function drawArrow(ctx, a, time) {
   };
 
   const w = CELL * 0.27;
-  const color = a.color;
+  const color = Theme.tone(a.color);
 
   const tip = { x: headPt.x + a.dir.x * CELL * 0.48, y: headPt.y + a.dir.y * CELL * 0.48 };
   const base = { x: headPt.x - a.dir.x * CELL * 0.06, y: headPt.y - a.dir.y * CELL * 0.06 };
@@ -970,7 +1069,7 @@ function drawArrow(ctx, a, time) {
   ctx.lineJoin = 'round';
 
   // Glow passes
-  ctx.globalCompositeOperation = 'lighter';
+  ctx.globalCompositeOperation = Theme.comp;
   const glowTri = scaleTri(tri, 1.65);
 
   ctx.globalAlpha = 0.09 * alphaMul;
@@ -1010,9 +1109,9 @@ function drawArrow(ctx, a, time) {
   // Hint pulse
   if (G.hintArrow === a && now() < G.hintUntil) {
     const pulse = 0.5 + 0.5 * Math.sin(time * 0.009);
-    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalCompositeOperation = Theme.comp;
     ctx.globalAlpha = 0.30 + pulse * 0.5;
-    ctx.strokeStyle = '#7DF9FF';
+    ctx.strokeStyle = Theme.light ? '#00A6C8' : '#7DF9FF';
     ctx.lineWidth = w * 1.5;
     strokePoly(ctx, pts);
     ctx.globalAlpha = 0.22 + pulse * 0.3;
@@ -1030,7 +1129,7 @@ function drawArrow(ctx, a, time) {
 function drawParticles(ctx) {
   if (!G.particles.length) return;
   ctx.save();
-  ctx.globalCompositeOperation = 'lighter';
+  ctx.globalCompositeOperation = Theme.comp;
   for (const p of G.particles) {
     const t = p.life / p.maxLife;
     ctx.globalAlpha = Math.max(0, t) * 0.9;
@@ -1441,6 +1540,7 @@ function renderLevels() {
 
 /* ------------------ Settings UI ------------------ */
 function syncSettingsUI() {
+  Theme.apply(Theme.light ? 'light' : 'dark', false);
   $('#setSfx').value = Math.round(Save.data.settings.sfx * 100);
   $('#setMusic').value = Math.round(Save.data.settings.music * 100);
   const hb = $('#setHaptics');
@@ -1663,6 +1763,11 @@ function wireUI() {
   });
 
   // HUD
+  const flipTheme = () => { Sound.resume(); Sound.sfx('click'); Theme.toggle(); };
+  $('#btnThemeMenu').addEventListener('click', flipTheme);
+  $('#btnThemeHud').addEventListener('click', flipTheme);
+  $('#setTheme').addEventListener('click', flipTheme);
+
   $('#btnPause').addEventListener('click', pauseGame);
   $('#btnUndo').addEventListener('click', undoMove);
   $('#btnHint').addEventListener('click', useHint);
@@ -1716,6 +1821,7 @@ function wireUI() {
 /* ------------------ Boot ------------------ */
 function boot() {
   Save.load();
+  Theme.apply(Save.data.settings.theme === 'light' ? 'light' : 'dark', false);
   BG.init();
 
   R.canvas = $('#game');
