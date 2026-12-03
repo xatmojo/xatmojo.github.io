@@ -43,6 +43,15 @@ canvas{position:absolute;inset:0;display:block;}
 .hud-stat .lbl{font-size:9px;letter-spacing:2px;color:#5d87a8;font-weight:800;}
 .hud-stat b{font-size:17px;font-weight:800;color:#dceefb;letter-spacing:.5px;}
 .hud-actions{display:flex;gap:10px;}
+.hud-top .icon-btn{width:40px;height:40px;border-radius:12px;flex:none;}
+.hud-top #btnPause{width:46px;height:46px;border-radius:14px;}
+.fs-btn .i-exit{display:none;}
+.is-fs .fs-btn .i-enter{display:none;}
+.is-fs .fs-btn .i-exit{display:block;}
+.fs-btn.unsupported{display:none;}
+.menu-fs{position:absolute;z-index:11;
+  top:calc(env(safe-area-inset-top,0px) + 14px);right:calc(env(safe-area-inset-right,0px) + 16px);}
+.btn small{display:block;font-size:10px;letter-spacing:2px;opacity:.78;font-weight:800;margin-top:3px;}
 
 .icon-btn{
   pointer-events:auto;width:46px;height:46px;border-radius:14px;
@@ -194,6 +203,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:none;border-ra
         <div class="bar"><i id="hudBar"></i></div>
       </div>
       <div class="hud-chip" id="hudArrows">0/0</div>
+      <button class="icon-btn fs-btn" id="btnFsHud" aria-label="Fullscreen"><svg class="i-enter" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg><svg class="i-exit" viewBox="0 0 24 24"><path d="M8 3v3a2 2 0 0 1-2 2H3M21 8h-3a2 2 0 0 1-2-2V3M3 16h3a2 2 0 0 1 2 2v3M16 21v-3a2 2 0 0 1 2-2h3"/></svg></button>
     </div>
     <div class="hud-bottom">
       <div class="hud-stats">
@@ -213,6 +223,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:none;border-ra
 
   <!-- Main Menu -->
   <div id="screenMenu" class="screen">
+    <button class="icon-btn fs-btn menu-fs" id="btnFsMenu" aria-label="Fullscreen"><svg class="i-enter" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg><svg class="i-exit" viewBox="0 0 24 24"><path d="M8 3v3a2 2 0 0 1-2 2H3M21 8h-3a2 2 0 0 1-2-2V3M3 16h3a2 2 0 0 1 2 2v3M16 21v-3a2 2 0 0 1 2-2h3"/></svg></button>
     <div class="menu-wrap">
       <div class="logo">
         <div class="logo-mark">➤</div>
@@ -262,6 +273,10 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:none;border-ra
       <div class="setting-row">
         <label>HAPTICS</label>
         <button class="toggle" id="setHaptics">ON</button>
+      </div>
+      <div class="setting-row fs-row">
+        <label>FULLSCREEN</label>
+        <button class="toggle off" id="setFullscreen">OFF</button>
       </div>
       <div class="setting-row">
         <label>RESET PROGRESS</label>
@@ -360,7 +375,7 @@ const Save = {
       const raw = localStorage.getItem(SAVE_KEY);
       if (raw) {
         const p = JSON.parse(raw);
-        this.data.unlocked = p.unlocked || 1;
+        this.data.unlocked = Math.max(1, parseInt(p.unlocked, 10) || 1);
         this.data.stars = p.stars || {};
         this.data.best = p.best || {};
         this.data.daily = p.daily || { date: '', stars: 0, best: 0 };
@@ -505,13 +520,34 @@ function haptic(pattern) {
   if (navigator.vibrate) { try { navigator.vibrate(pattern); } catch (e) { /* ignore */ } }
 }
 
-/* ------------------ Level configuration ------------------ */
+/* ------------------ Level configuration (unlimited) ------------------
+   Difficulty is a pure function of the level number:
+     size / arrow count / minimum dependency depth / "blocking bias".
+   Only the arrow *positions* are random, so every player gets a different
+   layout for the same level, but always the same difficulty.            */
+const MAX_SIZE = 24;
+const capOf = s => s * s * (0.245 - 0.0058 * (s - 9));   // ~max arrows a board can hold
+
 function levelConfig(n) {
-  if (n <= 5)  return { size: 5, target: Math.min(7, 3 + n), maxLen: 3 };
-  if (n <= 15) return { size: 6, target: 6 + Math.round((n - 5) * 0.45), maxLen: 4 };
-  if (n <= 30) return { size: 7, target: 10 + Math.round((n - 15) * 0.36), maxLen: 5 };
-  if (n <= 50) return { size: 8, target: 15 + Math.round((n - 30) * 0.36), maxLen: 5 };
-  return { size: 9, target: Math.min(26, 22 + Math.round((n - 50) * 0.3)), maxLen: 6 };
+  n = Math.max(1, Math.floor(n) || 1);
+  let size, target, maxLen;
+  if (n <= 5)       { size = 5; target = Math.min(7, 3 + n); maxLen = 3; }
+  else if (n <= 15) { size = 6; target = 7 + Math.round((n - 6) * 0.44); maxLen = 4; }
+  else if (n <= 30) { size = 7; target = 11 + Math.round((n - 16) * 0.28); maxLen = 5; }
+  else if (n <= 50) { size = 8; target = 15 + Math.round((n - 30) * 0.15); maxLen = 5; }
+  else {
+    maxLen = 5;
+    const wanted = 18 + (n - 50) * 0.18;
+    size = 9;
+    while (size < MAX_SIZE && capOf(size) * 0.93 < wanted) size++;
+    target = Math.round(Math.min(wanted, capOf(size) * 0.93));
+  }
+  // minimum number of "layers" needed to clear the board (longer chains = harder)
+  const minDepth = n < 84 ? clamp(2 + Math.floor(n / 12), 2, 8)
+                          : Math.min(12, 8 + Math.floor((n - 84) / 80));
+  // how strongly new arrows are steered to sit in front of older ones
+  const pickK = Math.min(1 + Math.floor(n / 8), 10) + Math.min(6, Math.floor(Math.max(0, n - 400) / 100));
+  return { size, target, maxLen, minDepth, pickK };
 }
 
 /* ------------------ Arrow candidate generation ------------------ */
@@ -558,23 +594,77 @@ function makeCandidate(size, maxLen, occ) {
   return { cells, dir, head: { x: hx, y: hy } };
 }
 
-/* ------------------ Puzzle generator (reverse construction) ------------------ */
-function generatePuzzle(levelNum) {
-  const cfg = levelConfig(levelNum);
+/* One reverse-construction pass: arrows added later may block earlier ones,
+   so the creation order reversed is always a valid solution. */
+function buildOnce(cfg) {
   const size = cfg.size;
   const occ = new Uint8Array(size * size);
+  const rays = new Uint16Array(size * size);   // how many earlier exit-rays cross each cell
   const arrows = [];
-  const maxAttempts = cfg.target * 420 + 900;
-  let attempts = 0;
+  let fails = 0;
 
-  while (arrows.length < cfg.target && attempts < maxAttempts) {
-    attempts++;
-    const cand = makeCandidate(size, cfg.maxLen, occ);
-    if (!cand) continue;
-    for (const c of cand.cells) occ[c.y * size + c.x] = 1;
-    cand.id = arrows.length;
-    arrows.push(cand);
+  while (arrows.length < cfg.target && fails < 18 + size) {
+    let best = null, bestScore = -1, found = 0;
+    for (let t = 0; t < 160 && found < cfg.pickK; t++) {
+      const c = makeCandidate(size, cfg.maxLen, occ);
+      if (!c) continue;
+      found++;
+      let sc = 0;
+      for (const q of c.cells) sc += rays[q.y * size + q.x];
+      sc += rnd() * 0.5;
+      if (sc > bestScore) { bestScore = sc; best = c; }
+    }
+    if (!best) { fails++; continue; }
+    for (const q of best.cells) occ[q.y * size + q.x] = 1;
+    let rx = best.head.x + best.dir.x, ry = best.head.y + best.dir.y;
+    while (rx >= 0 && rx < size && ry >= 0 && ry < size) {
+      rays[ry * size + rx]++;
+      rx += best.dir.x; ry += best.dir.y;
+    }
+    best.id = arrows.length;
+    arrows.push(best);
   }
+  return arrows;
+}
+
+/* Number of "layers" needed to clear everything (-1 = unsolvable) */
+function peelDepth(size, arrows) {
+  const grid = new Int32Array(size * size).fill(-1);
+  for (const a of arrows) for (const c of a.cells) grid[c.y * size + c.x] = a.id;
+  let left = arrows.slice(), d = 0;
+  while (left.length) {
+    const clear = left.filter(a => {
+      let x = a.head.x + a.dir.x, y = a.head.y + a.dir.y;
+      while (x >= 0 && x < size && y >= 0 && y < size) {
+        const id = grid[y * size + x];
+        if (id >= 0 && id !== a.id) return false;
+        x += a.dir.x; y += a.dir.y;
+      }
+      return true;
+    });
+    if (!clear.length) return -1;
+    for (const a of clear) for (const c of a.cells) grid[c.y * size + c.x] = -1;
+    left = left.filter(a => !clear.includes(a));
+    d++;
+  }
+  return d;
+}
+
+/* ------------------ Puzzle generator ------------------ */
+function generatePuzzle(levelNum) {
+  const cfg = levelConfig(levelNum);
+  const maxTries = cfg.size >= 13 ? 30 : 60;
+  let best = null, bestScore = -Infinity;
+
+  for (let t = 0; t < maxTries; t++) {
+    const arrows = buildOnce(cfg);
+    const depth = peelDepth(cfg.size, arrows);
+    if (depth < 0) continue;
+    const score = Math.min(arrows.length, cfg.target) * 100 + Math.min(depth, cfg.minDepth) * 10;
+    if (score > bestScore) { bestScore = score; best = arrows; }
+    if (arrows.length >= cfg.target && depth >= cfg.minDepth) break;
+  }
+  const arrows = best || [];
 
   // Assign shuffled colours
   const palette = [];
@@ -588,7 +678,7 @@ function generatePuzzle(levelNum) {
   }
   arrows.forEach((a, i) => { a.color = palette[i]; });
 
-  return { size, arrows };
+  return { size: cfg.size, arrows };
 }
 
 /* ------------------ Puzzle validation ------------------ */
@@ -1288,8 +1378,13 @@ function showScreen(name) {
   }
 }
 
+function updatePlayLabel() {
+  $('#btnPlay').innerHTML = 'PLAY<small>LEVEL ' + Save.data.unlocked + '</small>';
+}
+
 function goMenu() {
   G.state = 'menu';
+  updatePlayLabel();
   Sound.stopMusic();
   $('#hud').classList.add('hidden');
   showScreen('Menu');
@@ -1314,7 +1409,7 @@ function resumeGame() {
 /* ------------------ Level select UI ------------------ */
 function renderLevels() {
   const grid = $('#levelsGrid');
-  const maxLevel = Math.max(30, Save.data.unlocked + 6);
+  const maxLevel = Math.max(30, Save.data.unlocked + 12);   // always a few levels ahead: endless
   let html = '';
   for (let i = 1; i <= maxLevel; i++) {
     const st = Save.data.stars[String(i)] || 0;
@@ -1337,6 +1432,9 @@ function renderLevels() {
       startLevel(lv, false);
     });
   });
+
+  const cur = $('.level-btn.current', grid);
+  if (cur) requestAnimationFrame(() => cur.scrollIntoView({ block: 'center' }));
 }
 
 /* ------------------ Settings UI ------------------ */
@@ -1438,6 +1536,49 @@ function handleTap(sx, sy) {
   if (!a || a.state !== 'idle') return;
   tryEscape(a);
 }
+
+/* ------------------ Fullscreen ------------------ */
+const FS = {
+  el: document.documentElement,
+  supported() { return !!(this.el.requestFullscreen || this.el.webkitRequestFullscreen); },
+  active() { return !!(document.fullscreenElement || document.webkitFullscreenElement); },
+  toggle() {
+    try {
+      if (this.active()) {
+        const x = document.exitFullscreen || document.webkitExitFullscreen;
+        const p = x.call(document); if (p && p.catch) p.catch(() => {});
+      } else {
+        const r = this.el.requestFullscreen || this.el.webkitRequestFullscreen;
+        const p = r.call(this.el, { navigationUI: 'hide' }); if (p && p.catch) p.catch(() => {});
+      }
+    } catch (e) { /* ignore */ }
+  },
+  sync() {
+    const on = this.active();
+    $('#app').classList.toggle('is-fs', on);
+    const t = $('#setFullscreen');
+    t.textContent = on ? 'ON' : 'OFF';
+    t.classList.toggle('off', !on);
+    setTimeout(() => { resize(); clampCamera(); }, 60);
+  },
+  init() {
+    if (!this.supported()) {
+      $$('.fs-btn').forEach(b => b.classList.add('unsupported'));
+      $('.fs-row').style.display = 'none';
+      return;
+    }
+    const go = () => { Sound.resume(); Sound.sfx('click'); this.toggle(); };
+    $('#btnFsMenu').addEventListener('click', go);
+    $('#btnFsHud').addEventListener('click', go);
+    $('#setFullscreen').addEventListener('click', go);
+    document.addEventListener('fullscreenchange', () => this.sync());
+    document.addEventListener('webkitfullscreenchange', () => this.sync());
+    document.addEventListener('keydown', e => {
+      if ((e.key === 'f' || e.key === 'F') && !e.ctrlKey && !e.metaKey && !e.altKey) this.toggle();
+    });
+    this.sync();
+  }
+};
 
 /* ------------------ UI wiring ------------------ */
 function wireUI() {
@@ -1581,6 +1722,7 @@ function boot() {
 
   setupInput();
   wireUI();
+  FS.init();
   syncSettingsUI();
 
   Sound.setSfx(Save.data.settings.sfx);
