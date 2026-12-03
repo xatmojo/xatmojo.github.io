@@ -6,7 +6,71 @@
 <meta name="theme-color" content="#07111B">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <script>try{var __s=JSON.parse(localStorage.getItem("arrowEscape.save.v1"));if(__s&&__s.settings&&__s.settings.theme==="light")document.documentElement.setAttribute("data-theme","light");}catch(e){}</script>
-<title>Arrow Escape — Neon Direction Puzzle</title>
+<title>Arrow Escape — Free Neon Arrow Puzzle Game</title>
+<meta name="description" content="Play Arrow Escape free online: tap each arrow to slide it off the board without bumping the others. Unlimited levels, daily challenge, dark and light mode.">
+<meta name="keywords" content="arrow escape, arrow puzzle, neon puzzle game, direction puzzle, free browser game, html5 puzzle game, unlimited levels">
+<meta name="author" content="xatmojo">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<link rel="canonical" href="https://xatmojo.github.io/games/arrow">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23FF2E88'/%3E%3Cstop offset='1' stop-color='%23A855F7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='%2307111B'/%3E%3Cpath d='M14 32h26M30 18l16 14-16 14' fill='none' stroke='url(%23g)' stroke-width='8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+
+<!-- Open Graph -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Arrow Escape">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Arrow Escape — Free Neon Arrow Puzzle Game">
+<meta property="og:description" content="Tap the arrows. Clear the board. Unlimited levels, daily challenge, dark and light mode.">
+<meta property="og:url" content="https://xatmojo.github.io/games/arrow">
+<meta property="og:image" content="https://raw.githubusercontent.com/xatmojo/xatmojo.github.io/refs/heads/main/img/games/arrow.png">
+<meta property="og:image:secure_url" content="https://raw.githubusercontent.com/xatmojo/xatmojo.github.io/refs/heads/main/img/games/arrow.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Arrow Escape: neon arrows on a puzzle board, one arrow sliding off the edge">
+
+<!-- Twitter / X -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Arrow Escape — Free Neon Arrow Puzzle Game">
+<meta name="twitter:description" content="Tap the arrows. Clear the board. Unlimited levels, daily challenge, dark and light mode.">
+<meta name="twitter:image" content="https://raw.githubusercontent.com/xatmojo/xatmojo.github.io/refs/heads/main/img/games/arrow.png">
+<meta name="twitter:image:alt" content="Arrow Escape: neon arrows on a puzzle board, one arrow sliding off the edge">
+
+<!-- Structured data -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "VideoGame",
+  "name": "Arrow Escape",
+  "alternateName": "Arrow Escape — Neon Direction Puzzle",
+  "description": "Play Arrow Escape free online: tap each arrow to slide it off the board without bumping the others. Unlimited levels, daily challenge, dark and light mode.",
+  "url": "https://xatmojo.github.io/games/arrow",
+  "image": "https://raw.githubusercontent.com/xatmojo/xatmojo.github.io/refs/heads/main/img/games/arrow.png",
+  "genre": [
+    "Puzzle",
+    "Casual"
+  ],
+  "gamePlatform": [
+    "Web browser",
+    "Mobile web"
+  ],
+  "applicationCategory": "Game",
+  "operatingSystem": "Any",
+  "playMode": "SinglePlayer",
+  "inLanguage": "en",
+  "isAccessibleForFree": true,
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD",
+    "availability": "https://schema.org/InStock"
+  },
+  "author": {
+    "@type": "Person",
+    "name": "xatmojo",
+    "url": "https://xatmojo.github.io/"
+  }
+}
+</script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
 html,body{width:100%;height:100%;overflow:hidden;background:#07111B;}
@@ -17,6 +81,7 @@ body{
 }
 #app{position:fixed;inset:0;overflow:hidden;
   background:radial-gradient(ellipse at 50% 0%,#0d2035 0%,#07111B 55%,#04090f 100%);}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}
 canvas{position:absolute;inset:0;display:block;}
 #bg{z-index:0;}
 #game{z-index:1;}
@@ -248,6 +313,15 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:none;border-ra
 </style>
 </head>
 <body>
+<noscript><p style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;color:#E8F1F8;font-family:sans-serif">Arrow Escape is a free neon arrow puzzle game. Please enable JavaScript to play.</p></noscript>
+<main class="sr-only" aria-label="About Arrow Escape">
+  <h2>Arrow Escape — free neon arrow puzzle game</h2>
+  <p>Arrow Escape is a free browser puzzle game. Every arrow points in one direction and can only slide off the board when nothing is in its way. Tap an arrow to send it out; tap a blocked arrow and you make a mistake.</p>
+  <h3>How to play</h3>
+  <p>Tap an arrow to slide it off the board. Work out the order so that each arrow has a clear path. Pinch to zoom and drag to move around larger boards. Use Undo to take back a move and Hint to highlight an arrow you can free.</p>
+  <h3>Features</h3>
+  <p>Unlimited levels with difficulty that grows by level, a daily challenge, star ratings, saved progress, fullscreen mode, sound settings and a dark or light theme. Works on phones, tablets and desktop browsers.</p>
+</main>
 <div id="app">
   <canvas id="bg"></canvas>
   <canvas id="game"></canvas>
