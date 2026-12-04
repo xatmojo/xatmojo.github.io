@@ -716,7 +716,7 @@ function levelConfig(n) {
                           : Math.min(12, 8 + Math.floor((n - 84) / 80));
   // how strongly new arrows are steered to sit in front of older ones
   const pickK = Math.min(1 + Math.floor(n / 8), 10) + Math.min(6, Math.floor(Math.max(0, n - 400) / 100));
-  return { size, target, maxLen, minDepth, pickK };
+  return { size, target, maxLen, minDepth, pickK, lenCap: maxLen + 5 };
 }
 
 /* ------------------ Arrow candidate generation ------------------ */
@@ -768,7 +768,8 @@ function makeCandidate(size, maxLen, occ) {
 function buildOnce(cfg) {
   const size = cfg.size;
   const occ = new Uint8Array(size * size);
-  const rays = new Uint16Array(size * size);   // how many earlier exit-rays cross each cell
+  const rays = new Uint16Array(size * size);                 // how many earlier exit-rays cross each cell
+  const rayMax = new Int16Array(size * size).fill(-1);       // newest arrow whose exit-ray crosses each cell
   const arrows = [];
   let fails = 0;
 
@@ -785,15 +786,56 @@ function buildOnce(cfg) {
     }
     if (!best) { fails++; continue; }
     for (const q of best.cells) occ[q.y * size + q.x] = 1;
+    const id = arrows.length;
     let rx = best.head.x + best.dir.x, ry = best.head.y + best.dir.y;
     while (rx >= 0 && rx < size && ry >= 0 && ry < size) {
       rays[ry * size + rx]++;
+      rayMax[ry * size + rx] = id;
       rx += best.dir.x; ry += best.dir.y;
     }
-    best.id = arrows.length;
+    best.id = id;
     arrows.push(best);
   }
+  growTails(cfg, arrows, occ, rayMax);
   return arrows;
+}
+
+/* Stretch arrow tails into leftover empty cells so the board has few gaps.
+   Arrow count (the difficulty) is unchanged. A cell may only be taken by
+   arrow i if no LATER arrow's exit-ray crosses it, so the puzzle stays solvable. */
+function growTails(cfg, arrows, occ, rayMax) {
+  const size = cfg.size, cap = cfg.lenCap;
+  const order = arrows.map((_, i) => i);
+  for (let i = order.length - 1; i > 0; i--) {
+    const j = Math.floor(rnd() * (i + 1));
+    const t = order[i]; order[i] = order[j]; order[j] = t;
+  }
+  let progress = true, rounds = 0;
+  while (progress && rounds++ < 40) {
+    progress = false;
+    for (const i of order) {
+      const a = arrows[i];
+      if (a.cells.length >= cap) continue;
+      const t = a.cells[0], n = a.cells[1];
+      const sdx = t.x - n.x, sdy = t.y - n.y;               // straight-on direction at the tail
+      const opts = [];
+      for (const d of DIRS) {
+        const x = t.x + d.x, y = t.y + d.y;
+        if (x < 0 || x >= size || y < 0 || y >= size) continue;
+        const k = y * size + x;
+        if (occ[k] || rayMax[k] >= i) continue;
+        opts.push({ x, y, k, w: (d.x === sdx && d.y === sdy) ? 2.2 : 1 });
+      }
+      if (!opts.length) continue;
+      let tot = 0;
+      for (const o of opts) tot += o.w;
+      let r = rnd() * tot, ch = opts[0];
+      for (const o of opts) { r -= o.w; if (r <= 0) { ch = o; break; } }
+      occ[ch.k] = 1;
+      a.cells.unshift({ x: ch.x, y: ch.y });
+      progress = true;
+    }
+  }
 }
 
 /* Number of "layers" needed to clear everything (-1 = unsolvable) */
