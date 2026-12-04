@@ -2149,7 +2149,7 @@ const GEN_PROFILES = {
     hard:[['Rekrutmen & Seleksi',80],['Administrasi Kepegawaian',85],['Payroll',75],['Hukum Ketenagakerjaan Dasar',65]],
     comp:[['Microsoft Excel',85],['Microsoft Word',85],['Aplikasi HRIS',70]], tech:[],
     soft:['Komunikasi','Objektif','Menjaga Kerahasiaan','Empati','Organisasi'] },
-  dev: { label:'Software Developer', kw:/develop|programmer|software|web|frontend|backend|fullstack|full stack|engineer|it support|\bit\b/i,
+  dev: { label:'Software Developer', kw:/develop|programmer|software|frontend|front-end|backend|back-end|fullstack|full stack|web dev|coder|\bit\b/i,
     focus:'pengembangan perangkat lunak', style:'terstruktur, kolaboratif, dan menjaga kualitas kode',
     strengths:['pengembangan aplikasi web','pemrograman berorientasi objek','integrasi API','pengelolaan basis data'],
     bullets:['Mengembangkan dan memelihara fitur aplikasi sesuai kebutuhan pengguna','Menulis kode yang bersih, terdokumentasi, dan mudah dipelihara','Mengintegrasikan layanan melalui REST API','Melakukan debugging dan perbaikan bug secara sistematis','Berkolaborasi dengan tim menggunakan Git dan code review'],
@@ -2157,7 +2157,7 @@ const GEN_PROFILES = {
     comp:[['Git & GitHub',80],['Visual Studio Code',90],['Linux',65]],
     tech:[['JavaScript',80],['HTML & CSS',85],['Python',70],['Node.js',70]],
     soft:['Problem Solving','Berpikir Analitis','Kolaborasi','Belajar Mandiri','Komunikasi'] },
-  design: { label:'Desainer Grafis', kw:/desain|design|graphic|grafis|ui|ux|kreatif|creative|editor|videograf|fotograf/i,
+  design: { label:'Desainer Grafis', kw:/desain|design|graphic|grafis|\bui\b|\bux\b|kreatif|creative|ilustrat|illustrat|brand/i,
     focus:'desain grafis dan komunikasi visual', style:'kreatif, detail, dan terbuka terhadap masukan',
     strengths:['desain materi promosi','identitas visual','tata letak (layout)','penyuntingan visual'],
     bullets:['Membuat desain materi promosi untuk media cetak dan digital','Mengembangkan konsep visual yang konsisten dengan identitas merek','Menyiapkan file final sesuai spesifikasi cetak dan platform digital','Merevisi desain berdasarkan masukan klien atau tim','Mengelola beberapa proyek desain dalam waktu bersamaan'],
@@ -2224,7 +2224,7 @@ Object.assign(GEN_PROFILES, {
     hard:[['Asuhan Keperawatan',85],['Pemantauan Tanda Vital',85],['Pencegahan Infeksi',80],['Pertolongan Pertama',80]],
     comp:[['Rekam Medis Elektronik',70],['Microsoft Office',70]], tech:[],
     soft:['Empati','Teliti','Tanggap','Komunikasi','Kerja Sama Tim'] },
-  engineer: { label:'Teknisi / Engineer Teknik', kw:/engineer|teknik|teknisi|mekanik|listrik|sipil|mesin|maintenance|elektro|k3|surveyor|arsitek/i,
+  engineer: { label:'Teknisi / Engineer Teknik', kw:/engineer|teknik|teknisi|listrik|mesin|maintenance|elektro|\bk3\b/i,
     focus:'rekayasa teknik dan pemeliharaan peralatan', style:'sistematis, disiplin, dan mengutamakan keselamatan kerja',
     strengths:['pembacaan gambar teknik','perawatan preventif','analisis kerusakan','penerapan K3'],
     bullets:['Membaca gambar teknik dan spesifikasi sebagai acuan pekerjaan','Melakukan perawatan preventif dan perbaikan peralatan secara terjadwal','Menganalisis penyebab gangguan dan menentukan solusi perbaikan','Menerapkan standar keselamatan dan kesehatan kerja di lokasi','Menyusun laporan pekerjaan dan catatan pemeliharaan'],
@@ -2282,13 +2282,114 @@ Object.assign(GEN_PROFILES, {
     comp:[['Microsoft Word',80],['Microsoft Excel',70],['Microsoft PowerPoint',75],['Google Workspace',80]], tech:[],
     soft:['Cepat Belajar','Komunikasi','Kerja Sama Tim','Disiplin','Adaptif'] }
 });
-const GEN_ORDER = ['bank','finance','sales','social','cs','hr','itsupport','dev','data','design','teacher','health','engineer','production','logistic','retail','fnb','legal','writer','pm','admin','fresh'];
+Object.assign(GEN_PROFILES, {
+  purchasing: { label:'Purchasing / Procurement', kw:/purchasing|procurement|pengadaan|buyer|pembelian/i,
+    focus:'pengadaan barang dan jasa', style:'teliti, negosiatif, dan efisien biaya',
+    strengths:['negosiasi dengan pemasok','pembandingan penawaran harga','pengelolaan purchase order','pemantauan pengiriman barang'],
+    bullets:['Mencari dan menyeleksi pemasok sesuai kebutuhan dan standar perusahaan','Membandingkan penawaran harga serta bernegosiasi untuk mendapat syarat terbaik','Menerbitkan dan memantau purchase order hingga barang diterima','Berkoordinasi dengan gudang dan keuangan agar proses pembayaran lancar','Menyusun laporan pembelian dan evaluasi kinerja pemasok'],
+    hard:[['Negosiasi Pemasok',85],['Pengelolaan Purchase Order',85],['Analisis Harga',75],['Evaluasi Vendor',75]],
+    comp:[['Microsoft Excel',85],['Aplikasi ERP / SAP',65],['Google Sheets',80]], tech:[],
+    soft:['Negosiasi','Teliti','Komunikasi','Analitis','Integritas'] },
+  property: { label:'Agen Properti / Real Estate', kw:/properti|property|real estate|agen rumah|perumahan|marketing properti/i,
+    focus:'pemasaran dan penjualan properti', style:'komunikatif, jujur, dan berorientasi kepuasan klien',
+    strengths:['presentasi unit properti','negosiasi harga','pendampingan proses legalitas','pengembangan jaringan klien'],
+    bullets:['Memasarkan unit properti melalui media daring maupun luring','Mendampingi calon pembeli saat survei lokasi dan memberi informasi akurat','Bernegosiasi antara penjual dan pembeli hingga tercapai kesepakatan','Membantu kelengkapan dokumen dan proses administrasi transaksi','Menjaga hubungan baik dengan klien untuk peluang rekomendasi'],
+    hard:[['Pemasaran Properti',85],['Negosiasi',85],['Pengetahuan Legalitas Properti',65],['Presentasi Produk',80]],
+    comp:[['Canva',80],['Media Sosial untuk Bisnis',80],['Microsoft Office',70]], tech:[],
+    soft:['Komunikasi','Persuasif','Jujur','Pantang Menyerah','Membangun Relasi'] },
+  ecommerce: { label:'E-commerce / Online Seller', kw:/e-?commerce|marketplace|online shop|toko online|shopee|tokopedia|lazada|tiktok shop|seo\b|google ads|meta ads|seller/i,
+    focus:'penjualan online dan pengelolaan toko digital', style:'cekatan, kreatif, dan berbasis data',
+    strengths:['pengelolaan toko marketplace','optimasi listing produk','pengelolaan iklan digital','pelayanan pesanan pelanggan'],
+    bullets:['Mengelola toko pada marketplace mulai dari unggah produk hingga pengiriman','Mengoptimalkan judul, deskripsi, dan foto produk agar mudah ditemukan','Mengelola iklan dan promo untuk meningkatkan kunjungan toko','Memproses pesanan dan menjawab pertanyaan pembeli dengan cepat','Memantau performa penjualan dan stok secara berkala'],
+    hard:[['Marketplace Management',85],['Optimasi Listing Produk',80],['Digital Ads',70],['Customer Handling',80]],
+    comp:[['Seller Center Marketplace',85],['Canva',85],['Microsoft Excel',75],['Google Analytics',60]], tech:[],
+    soft:['Cekatan','Kreativitas','Komunikasi','Adaptif','Teliti'] },
+  qa: { label:'QA / Software Tester', kw:/\bqa\b|tester|quality assurance|software test/i,
+    focus:'penjaminan kualitas perangkat lunak', style:'teliti, kritis, dan sistematis',
+    strengths:['penyusunan test case','pengujian fungsional','pelaporan bug','pengujian regresi'],
+    bullets:['Menyusun test case berdasarkan kebutuhan fitur','Melakukan pengujian manual dan memastikan alur aplikasi berjalan sesuai spesifikasi','Mencatat bug secara jelas beserta langkah reproduksinya','Melakukan pengujian regresi setiap ada pembaruan aplikasi','Berkomunikasi dengan developer dan product owner untuk menyelesaikan temuan'],
+    hard:[['Test Case Design',85],['Pengujian Fungsional',85],['Bug Reporting',85],['Pengujian API (Postman)',70]],
+    comp:[['Jira',75],['Postman',75],['Microsoft Excel',75]],
+    tech:[['SQL Dasar',65],['Automation Testing Dasar',55]],
+    soft:['Teliti','Kritis','Komunikasi','Sabar','Kolaborasi'] },
+  uiux: { label:'UI/UX Designer', kw:/ui\/?ux|\bux\b|\bui\b|product design|web design|interface/i,
+    focus:'desain antarmuka dan pengalaman pengguna', style:'berpusat pada pengguna, detail, dan iteratif',
+    strengths:['riset pengguna','pembuatan wireframe dan prototipe','desain antarmuka','pengujian kegunaan'],
+    bullets:['Melakukan riset pengguna untuk memahami kebutuhan dan kendala','Membuat wireframe dan prototipe interaktif untuk divalidasi tim','Merancang antarmuka yang konsisten dengan design system','Melakukan usability testing dan memperbaiki desain berdasarkan temuan','Berkolaborasi dengan developer agar desain terimplementasi dengan tepat'],
+    hard:[['UI Design',85],['UX Research',75],['Wireframing & Prototyping',85],['Design System',75]],
+    comp:[['Figma',90],['Adobe XD',65],['Miro / FigJam',75]], tech:[['HTML & CSS Dasar',60]],
+    soft:['Empati Pengguna','Kreativitas','Detail','Kolaborasi','Terbuka pada Masukan'] },
+  video: { label:'Videografer / Fotografer / Editor', kw:/video|videograf|fotograf|photograph|motion|animat|cameraman|content creator/i,
+    focus:'produksi video dan fotografi', style:'kreatif, sabar, dan memperhatikan detail visual',
+    strengths:['pengambilan gambar','penyuntingan video','pencahayaan dan komposisi','penyusunan alur cerita'],
+    bullets:['Merencanakan konsep dan alur cerita sebelum pengambilan gambar','Mengambil foto atau video dengan pencahayaan dan komposisi yang tepat','Menyunting video, warna, dan audio hingga siap tayang','Menyiapkan hasil akhir sesuai format platform tujuan','Menyelesaikan revisi dari klien sesuai tenggat'],
+    hard:[['Videografi',85],['Fotografi',80],['Video Editing',85],['Color Grading',70]],
+    comp:[['Adobe Premiere Pro',80],['CapCut',85],['Adobe Lightroom',75],['DaVinci Resolve',60]], tech:[],
+    soft:['Kreativitas','Sabar','Detail','Manajemen Waktu','Komunikasi'] },
+  pharmacy: { label:'Apoteker / Asisten Apoteker', kw:/apoteker|farmasi|pharmac|asisten apoteker/i,
+    focus:'pelayanan kefarmasian', style:'teliti, patuh prosedur, dan mengutamakan keselamatan pasien',
+    strengths:['pelayanan resep','pengelolaan stok obat','pemberian informasi obat','pengecekan kesesuaian resep'],
+    bullets:['Memeriksa kelengkapan dan kesesuaian resep sebelum obat disiapkan','Menyiapkan serta menyerahkan obat disertai informasi penggunaan yang jelas','Mengelola stok obat termasuk pengecekan tanggal kedaluwarsa','Menyimpan obat sesuai ketentuan penyimpanan','Mencatat transaksi dan menyusun laporan kefarmasian'],
+    hard:[['Pelayanan Resep',85],['Pengelolaan Stok Obat',80],['Pemberian Informasi Obat',80],['Pengetahuan Farmakologi Dasar',75]],
+    comp:[['Sistem Informasi Apotek',75],['Microsoft Excel',65]], tech:[],
+    soft:['Teliti','Komunikasi','Tanggung Jawab','Empati','Integritas'] },
+  research: { label:'Peneliti / Asisten Riset / Laboran', kw:/peneliti|research|laboran|laboratorium|asisten penelitian/i,
+    focus:'penelitian dan analisis ilmiah', style:'metodis, objektif, dan berbasis data',
+    strengths:['perancangan penelitian','pengumpulan dan analisis data','penulisan laporan ilmiah','penelusuran literatur'],
+    bullets:['Menelusuri dan merangkum literatur yang relevan dengan topik penelitian','Membantu merancang metode serta instrumen penelitian','Mengumpulkan data dan mengolahnya dengan prosedur yang tepat','Menyusun laporan dan naskah ilmiah dengan sitasi yang benar','Merawat peralatan dan menerapkan prosedur keselamatan laboratorium'],
+    hard:[['Metodologi Penelitian',80],['Analisis Data',80],['Penulisan Ilmiah',80],['Penelusuran Literatur',85]],
+    comp:[['SPSS / R',65],['Microsoft Excel',80],['Mendeley / Zotero',80]], tech:[],
+    soft:['Objektif','Teliti','Rasa Ingin Tahu','Kritis','Sabar'] },
+  civil: { label:'Teknik Sipil / Arsitektur / Drafter', kw:/sipil|civil|arsitek|architect|drafter|quantity surveyor|surveyor|struktur|konstruksi|construction/i,
+    focus:'teknik sipil, perencanaan, dan pelaksanaan konstruksi', style:'cermat, disiplin, dan mengutamakan keselamatan kerja',
+    strengths:['pembacaan dan pembuatan gambar kerja','perhitungan volume pekerjaan','pengawasan pelaksanaan di lapangan','penerapan K3 konstruksi'],
+    bullets:['Membuat dan merevisi gambar kerja sesuai kebutuhan proyek','Menghitung volume pekerjaan serta menyusun rencana anggaran biaya','Mengawasi pelaksanaan pekerjaan di lapangan agar sesuai spesifikasi','Menyusun laporan progres harian dan mingguan proyek','Menerapkan standar keselamatan dan kesehatan kerja di lokasi proyek'],
+    hard:[['Gambar Kerja',85],['Rencana Anggaran Biaya (RAB)',75],['Pengawasan Lapangan',75],['K3 Konstruksi',75]],
+    comp:[['AutoCAD',85],['SketchUp',70],['Microsoft Excel',80],['Revit',55]], tech:[['Survey & Pengukuran',70]],
+    soft:['Cermat','Disiplin','Tanggung Jawab','Kerja Sama Tim','Problem Solving'] },
+  automotive: { label:'Mekanik / Teknisi Otomotif', kw:/otomotif|montir|bengkel|automotive|servis motor|servis mobil|mekanik/i,
+    focus:'perawatan dan perbaikan kendaraan', style:'teliti, jujur, dan mengutamakan keselamatan pengguna',
+    strengths:['diagnosis kerusakan kendaraan','servis berkala','perbaikan mesin dan kelistrikan','pemeriksaan sistem pengereman'],
+    bullets:['Mendiagnosis keluhan kendaraan dan menentukan perbaikan yang diperlukan','Melakukan servis berkala sesuai jadwal dan standar pabrikan','Memperbaiki sistem mesin, kelistrikan, dan pengereman','Menjelaskan kondisi kendaraan serta estimasi biaya kepada pelanggan','Merawat peralatan bengkel dan menjaga kebersihan area kerja'],
+    hard:[['Diagnosis Kendaraan',80],['Servis Berkala',85],['Kelistrikan Otomotif',75],['Sistem Pengereman',80]],
+    comp:[['Alat Diagnostik (Scanner)',65],['Microsoft Office',50]], tech:[['Perbaikan Mesin',80]],
+    soft:['Teliti','Jujur','Tanggung Jawab','Komunikasi','Belajar Mandiri'] },
+  driver: { label:'Driver / Kurir / Ekspedisi', kw:/driver|supir|sopir|kurir|courier|ekspedisi|delivery|pengantar/i,
+    focus:'transportasi dan pengiriman barang', style:'tepat waktu, jujur, dan mengutamakan keselamatan berkendara',
+    strengths:['pengiriman tepat waktu','pengenalan rute','penanganan barang dengan hati-hati','pelayanan penerima barang'],
+    bullets:['Mengantar barang atau penumpang ke tujuan secara tepat waktu dan aman','Merencanakan rute yang efisien dengan memperhatikan kondisi lalu lintas','Memeriksa kondisi kendaraan sebelum dan sesudah bertugas','Memastikan barang diterima dalam kondisi baik dan dokumen pengiriman lengkap','Berkomunikasi dengan pelanggan dan pihak dispatch secara sopan'],
+    hard:[['Berkendara Aman',90],['Pengenalan Rute & Navigasi',85],['Penanganan Barang',80],['Perawatan Dasar Kendaraan',70]],
+    comp:[['Aplikasi Navigasi (GPS)',85],['Aplikasi Pengiriman',80]], tech:[],
+    soft:['Disiplin','Jujur','Tepat Waktu','Sopan','Tahan Tekanan'] },
+  security: { label:'Keamanan / Satpam', kw:/security|satpam|keamanan|sekuriti|pengamanan/i,
+    focus:'keamanan dan ketertiban lingkungan kerja', style:'waspada, disiplin, dan tegas namun santun',
+    strengths:['patroli dan pengawasan area','pengendalian akses masuk','penanganan situasi darurat','pencatatan kejadian'],
+    bullets:['Melakukan patroli rutin dan memantau kondisi keamanan area','Mengatur akses keluar masuk orang, kendaraan, dan barang','Mencatat kejadian penting pada buku laporan secara rinci','Menangani situasi darurat sesuai prosedur dan melapor kepada atasan','Melayani tamu dengan sopan dan memberikan informasi yang dibutuhkan'],
+    hard:[['Patroli & Pengawasan',85],['Pengendalian Akses',85],['Penanganan Darurat',75],['Pelaporan Kejadian',75]],
+    comp:[['CCTV Monitoring',70],['Radio Komunikasi (HT)',80]], tech:[],
+    soft:['Waspada','Disiplin','Tegas & Santun','Tanggung Jawab','Tahan Tekanan'] },
+  travel: { label:'Travel / Tour Guide / Reservasi', kw:/travel|tour guide|pemandu|ticketing|tiket|pariwisata|tourism|reservasi|reservation|umroh|haji/i,
+    focus:'pariwisata dan layanan perjalanan', style:'ramah, informatif, dan terorganisir',
+    strengths:['penyusunan paket perjalanan','reservasi tiket dan akomodasi','pemanduan wisatawan','pelayanan pelanggan'],
+    bullets:['Menyusun paket dan itinerary perjalanan sesuai kebutuhan pelanggan','Memproses reservasi tiket, hotel, dan transportasi','Memandu wisatawan dan menyampaikan informasi destinasi dengan menarik','Menangani perubahan jadwal dan keluhan peserta perjalanan dengan sigap','Menjaga hubungan baik dengan mitra penyedia layanan'],
+    hard:[['Penyusunan Itinerary',85],['Reservasi Tiket & Hotel',85],['Pemanduan Wisata',80],['Pengetahuan Destinasi',75]],
+    comp:[['Sistem Reservasi (GDS / Online)',70],['Microsoft Office',75],['Canva',70]], tech:[],
+    soft:['Ramah','Komunikasi','Organisasi','Adaptif','Percaya Diri'] },
+  beauty: { label:'Kecantikan / Salon / Terapis', kw:/salon|kecantikan|beauty|makeup|\bmua\b|barber|terapis|therapist|\bspa\b|kapster|nail/i,
+    focus:'perawatan kecantikan dan layanan salon', style:'rapi, higienis, dan memperhatikan kenyamanan pelanggan',
+    strengths:['konsultasi kebutuhan pelanggan','teknik perawatan','tata rias atau tata rambut','penerapan standar kebersihan'],
+    bullets:['Melakukan konsultasi untuk memahami kebutuhan dan preferensi pelanggan','Melaksanakan perawatan sesuai prosedur dan standar kebersihan','Menjaga kebersihan alat serta area kerja setelah setiap layanan','Menjelaskan perawatan lanjutan dan produk yang sesuai','Mengelola jadwal janji temu pelanggan dengan baik'],
+    hard:[['Konsultasi Pelanggan',85],['Teknik Perawatan',80],['Sanitasi Alat',85],['Pengetahuan Produk',75]],
+    comp:[['Aplikasi Booking',65],['Media Sosial untuk Promosi',70]], tech:[],
+    soft:['Ramah','Telaten','Rapi','Komunikasi','Kreativitas'] }
+});
+const GEN_ORDER = ['bank','finance','purchasing','ecommerce','sales','property','social','cs','hr','qa','itsupport','dev','data','uiux','video','design','teacher','pharmacy','health','automotive','civil','engineer','production','driver','logistic','security','retail','travel','fnb','beauty','research','legal','writer','pm','admin','fresh'];
 const GEN_GROUPS = [
-  ['Perkantoran & Bisnis', ['admin','finance','bank','sales','hr','legal','pm']],
-  ['Layanan, Ritel & Perhotelan', ['cs','retail','fnb']],
-  ['Teknologi, Data & Kreatif', ['dev','itsupport','data','design','social','writer']],
-  ['Pendidikan & Kesehatan', ['teacher','health']],
-  ['Teknik & Operasional', ['engineer','production','logistic']],
+  ['Perkantoran & Bisnis', ['admin','finance','bank','sales','purchasing','property','hr','legal','pm']],
+  ['Layanan, Ritel & Perhotelan', ['cs','retail','ecommerce','fnb','travel','beauty']],
+  ['Teknologi, Data & Kreatif', ['dev','qa','itsupport','data','uiux','design','video','social','writer']],
+  ['Pendidikan, Kesehatan & Riset', ['teacher','health','pharmacy','research']],
+  ['Teknik & Operasional', ['engineer','civil','automotive','production','logistic','driver','security']],
   ['Umum', ['fresh']]
 ];
 
@@ -2303,31 +2404,86 @@ function genDetect(text, fallback) {
 function genSummary(pid, title, years, tone) {
   const p = GEN_PROFILES[pid] || GEN_PROFILES.admin;
   const t = String(title || '').trim() || p.label;
-  const st = genShuffle(p.strengths).slice(0, 3);
-  const list = `${st[0]}, ${st[1]}, dan ${st[2]}`;
-  const open = years <= 0
-    ? genPick([
-        `${t} lulusan baru yang antusias di bidang ${p.focus}, dengan dasar yang kuat pada ${st[0]} dan ${st[1]}.`,
-        `${t} yang bersemangat belajar dan memiliki bekal dasar di bidang ${p.focus}.`
-      ])
-    : genPick([
-        `${t} dengan pengalaman ${years} tahun di bidang ${p.focus}.`,
-        `${t} berpengalaman ${years} tahun yang berfokus pada ${p.focus}.`
-      ]);
-  const mid = genPick([
-    `Terampil dalam ${list}, serta terbiasa bekerja secara ${p.style}.`,
-    `Memiliki keahlian di ${list}, serta mampu bekerja secara ${p.style}.`
-  ]);
-  const end = tone === 'hasil'
-    ? genPick([
-        'Berorientasi pada hasil dan siap berkontribusi nyata dalam mencapai target organisasi.',
-        'Mengutamakan kualitas kerja yang terukur dan siap memberi dampak positif bagi perusahaan.'
-      ])
-    : genPick([
-        'Berkomitmen memberikan kontribusi terbaik serta terus mengembangkan kompetensi untuk mendukung tujuan perusahaan.',
-        'Memiliki etos kerja yang baik dan siap berkembang bersama perusahaan.'
-      ]);
-  return `${open} ${mid} ${end}`;
+  const st = genShuffle(p.strengths);
+  const a = st[0], b = st[1], c = st[2];
+  const list = `${a}, ${b}, dan ${c}`;
+  const y = years, f = p.focus, sty = p.style;
+
+  const openFresh = [
+    `${t} lulusan baru yang antusias di bidang ${f}, dengan dasar yang kuat pada ${a} dan ${b}.`,
+    `${t} yang bersemangat belajar dan memiliki bekal dasar di bidang ${f}.`,
+    `Lulusan baru dengan minat besar pada ${f} yang siap berkontribusi sebagai ${t}.`,
+    `Calon ${t} yang memiliki fondasi kuat pada ${a} serta semangat untuk terus berkembang.`,
+    `${t} pemula dengan ketertarikan mendalam pada ${f} dan kemauan belajar yang tinggi.`,
+    `Pencari kerja di bidang ${f} yang mempersiapkan diri sebagai ${t} dengan bekal ${a}.`,
+    `Siap memulai karier sebagai ${t}, dengan pemahaman dasar ${a} dan ${b}.`,
+    `${t} fresh graduate yang cepat beradaptasi dan memiliki dasar di bidang ${f}.`
+  ];
+  const openExp = [
+    `${t} dengan pengalaman ${y} tahun di bidang ${f}.`,
+    `${t} berpengalaman ${y} tahun yang berfokus pada ${f}.`,
+    `Profesional di bidang ${f} dengan pengalaman ${y} tahun sebagai ${t}.`,
+    `${t} dengan rekam jejak ${y} tahun dalam ${f}.`,
+    `Berpengalaman ${y} tahun sebagai ${t}, dengan keahlian yang kuat pada ${a}.`,
+    `${y} tahun berkarya di bidang ${f} sebagai ${t}.`,
+    `${t} yang telah menekuni ${f} selama ${y} tahun.`,
+    `${t} berpengalaman (${y} tahun) dengan kompetensi di ${a} dan ${b}.`
+  ];
+  const mid = [
+    `Terampil dalam ${list}, serta terbiasa bekerja secara ${sty}.`,
+    `Memiliki keahlian di ${list}, serta mampu bekerja secara ${sty}.`,
+    `Menguasai ${list} dengan pendekatan kerja yang ${sty}.`,
+    `Keahlian utama meliputi ${list}.`,
+    `Mampu menangani ${a}, ${b}, hingga ${c} secara ${sty}.`,
+    `Terbiasa menangani ${list}, dengan sikap kerja yang ${sty}.`,
+    `Dikenal ${sty}, dengan kemampuan di ${list}.`,
+    `Kompeten dalam ${list} serta konsisten menjaga kualitas kerja.`
+  ];
+  const extra = [
+    'Terbiasa bekerja dalam tim maupun mandiri untuk mencapai target yang ditetapkan.',
+    'Memiliki kemampuan komunikasi yang baik dan mudah beradaptasi dengan lingkungan kerja baru.',
+    'Selalu berupaya meningkatkan kompetensi melalui pembelajaran berkelanjutan.',
+    'Mampu mengelola prioritas dan menyelesaikan pekerjaan sesuai tenggat waktu.',
+    'Terbuka terhadap masukan dan terus memperbaiki kualitas kerja.',
+    'Menjunjung tinggi integritas, tanggung jawab, dan kerahasiaan dalam bekerja.'
+  ];
+  const ends = {
+    formal: [
+      'Berkomitmen memberikan kontribusi terbaik serta terus mengembangkan kompetensi untuk mendukung tujuan perusahaan.',
+      'Memiliki etos kerja yang baik dan siap berkembang bersama perusahaan.',
+      'Siap berkontribusi secara profesional dan menjunjung tinggi etika kerja.',
+      'Bertekad memberikan nilai tambah bagi organisasi melalui kinerja yang konsisten.',
+      'Mengedepankan profesionalisme, tanggung jawab, dan semangat untuk terus belajar.',
+      'Siap mendukung visi dan misi perusahaan dengan dedikasi penuh.',
+      'Berharap dapat berkontribusi nyata serta bertumbuh dalam lingkungan kerja yang profesional.',
+      'Menjadikan kualitas dan ketepatan sebagai standar dalam setiap pekerjaan.'
+    ],
+    hasil: [
+      'Berorientasi pada hasil dan siap berkontribusi nyata dalam mencapai target organisasi.',
+      'Mengutamakan kualitas kerja yang terukur dan siap memberi dampak positif bagi perusahaan.',
+      'Fokus mencapai target dengan cara kerja yang efisien dan dapat dipertanggungjawabkan.',
+      'Terbiasa mengejar target dan menjaga konsistensi hasil kerja.',
+      'Siap memberi dampak terukur melalui kinerja yang disiplin dan terarah.',
+      'Mengutamakan solusi praktis yang menghasilkan peningkatan nyata bagi tim.',
+      'Selalu mengevaluasi hasil kerja demi perbaikan dan pencapaian yang lebih baik.',
+      'Termotivasi melampaui ekspektasi melalui kerja yang terencana dan efektif.'
+    ],
+    ramah: [
+      'Senang bekerja sama dalam tim yang suportif dan terbuka untuk saling belajar.',
+      'Mengedepankan komunikasi yang hangat dan kolaborasi untuk hasil terbaik bersama.',
+      'Suka membangun hubungan kerja yang baik dan menciptakan suasana kerja yang positif.',
+      'Terbuka berbagi ilmu dan siap tumbuh bersama tim.',
+      'Menikmati proses belajar dan bekerja sama demi tujuan bersama.',
+      'Selalu berusaha menjadi rekan kerja yang dapat diandalkan dan menyenangkan.'
+    ]
+  };
+  const o = genPick(years <= 0 ? openFresh : openExp);
+  const m = genPick(mid);
+  const x = genPick(extra);
+  const e = genPick(ends[tone] || ends.formal);
+  if (tone === 'singkat') return `${o} ${m}`;
+  const layouts = [[o, m, e], [o, m, x, e], [o, x, e], [o, m, x]];
+  return genPick(layouts).join(' ');
 }
 function genBullets(pid, n) {
   const p = GEN_PROFILES[pid] || GEN_PROFILES.admin;
@@ -2374,6 +2530,8 @@ function openGenerator() {
           <select id="genTone">
             <option value="formal">Formal &amp; profesional</option>
             <option value="hasil">Berorientasi hasil</option>
+            <option value="ramah">Hangat &amp; kolaboratif</option>
+            <option value="singkat">Singkat (2 kalimat)</option>
           </select>
         </div>
         <div class="field full">
@@ -2407,7 +2565,13 @@ function openGenerator() {
   const $ = id => box.querySelector('#' + id);
   const regen = () => {
     const y = Math.max(0, Math.min(45, parseInt($('genYears').value, 10) || 0));
-    $('genSummaryOut').value = genSummary($('genProfile').value, $('genTitle').value, y, $('genTone').value);
+    const prev = $('genSummaryOut').value;
+    let txt = '';
+    for (let i = 0; i < 8; i++) {
+      txt = genSummary($('genProfile').value, $('genTitle').value, y, $('genTone').value);
+      if (txt !== prev) break;
+    }
+    $('genSummaryOut').value = txt;
   };
   ['genProfile', 'genTitle', 'genYears', 'genTone'].forEach(id => $(id).addEventListener('input', regen));
   $('genReroll').addEventListener('click', regen);
