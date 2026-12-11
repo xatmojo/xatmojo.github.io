@@ -1,0 +1,1197 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+<meta name="theme-color" content="#6366f1">
+<title>Singapore Math – Visual Learning Academy</title>
+<style>
+:root{
+  --primary:#6366f1; --primary-light:#818cf8; --primary-dark:#4f46e5;
+  --secondary:#a78bfa; --accent:#f472b6; --success:#10b981; --warning:#f59e0b; --danger:#ef4444;
+  --bg:#f8fafc; --surface:#ffffff; --surface-2:#f1f5f9;
+  --text:#0f172a; --text-secondary:#64748b; --border:#e2e8f0;
+  --shadow:0 2px 8px rgba(0,0,0,0.06); --shadow-lg:0 10px 30px rgba(0,0,0,0.1);
+  --radius:16px; --radius-sm:12px;
+}
+[data-theme="dark"]{
+  --bg:#0f172a; --surface:#1e293b; --surface-2:#334155;
+  --text:#f1f5f9; --text-secondary:#94a3b8; --border:#334155;
+  --shadow:0 2px 8px rgba(0,0,0,0.3); --shadow-lg:0 10px 30px rgba(0,0,0,0.4);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Inter',system-ui,sans-serif;
+  background:var(--bg);color:var(--text);overflow-x:hidden;min-height:100vh;
+  transition:background .3s,color .3s}
+#app{display:flex;flex-direction:column;min-height:100vh;max-width:100vw}
+header{position:sticky;top:0;z-index:100;background:var(--surface);border-bottom:1px solid var(--border);
+  padding:12px 16px;display:flex;align-items:center;justify-content:space-between;
+  padding-top:max(12px,env(safe-area-inset-top))}
+.logo{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px}
+.logo-icon{width:32px;height:32px;background:linear-gradient(135deg,var(--primary),var(--secondary));
+  border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px;
+  box-shadow:0 4px 12px rgba(99,102,241,.3)}
+.header-stats{display:flex;gap:8px;align-items:center}
+.stat-pill{display:flex;align-items:center;gap:4px;background:var(--surface-2);
+  padding:6px 10px;border-radius:100px;font-size:12px;font-weight:600}
+main{flex:1;padding:16px;padding-bottom:100px;max-width:768px;margin:0 auto;width:100%}
+.view{display:none}.view.active{display:block;animation:fadeIn .3s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:var(--surface);
+  border-top:1px solid var(--border);display:flex;justify-content:space-around;padding:8px 0;
+  padding-bottom:max(8px,env(safe-area-inset-bottom));z-index:100;box-shadow:0 -2px 20px rgba(0,0,0,.05)}
+.nav-item{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 12px;
+  border:none;background:transparent;color:var(--text-secondary);cursor:pointer;font-size:11px;
+  font-weight:600;border-radius:10px;transition:all .2s;min-width:56px;min-height:52px;justify-content:center;font-family:inherit}
+.nav-item.active{color:var(--primary);background:rgba(99,102,241,.08)}
+.nav-item:active{transform:scale(.94)}
+.nav-icon{font-size:20px;line-height:1}
+.card{background:var(--surface);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);
+  border:1px solid var(--border)}
+.hero-card{background:linear-gradient(135deg,var(--primary) 0%,var(--secondary) 100%);color:#fff;
+  padding:20px;border-radius:var(--radius);margin-bottom:16px;position:relative;overflow:hidden;
+  box-shadow:0 10px 30px rgba(99,102,241,.3)}
+.hero-card::before{content:'';position:absolute;top:-50px;right:-50px;width:150px;height:150px;
+  background:rgba(255,255,255,.1);border-radius:50%}
+.hero-card h2{font-size:20px;margin-bottom:4px}.hero-card p{opacity:.9;font-size:13px}
+.greeting-avatar{width:56px;height:56px;background:rgba(255,255,255,.2);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-size:32px;backdrop-filter:blur(10px)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 20px;
+  border:none;border-radius:12px;font-size:15px;font-weight:600;cursor:pointer;transition:all .2s;
+  min-height:48px;font-family:inherit}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:#fff;
+  box-shadow:0 4px 12px rgba(99,102,241,.3)}
+.btn-secondary{background:var(--surface-2);color:var(--text)}
+.btn-block{width:100%}
+.section-title{font-size:16px;font-weight:700;margin:20px 0 12px;display:flex;align-items:center;justify-content:space-between}
+.section-title .see-all{font-size:12px;color:var(--primary);font-weight:600;cursor:pointer;background:none;border:none;font-family:inherit}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.module-card{background:var(--surface);border-radius:var(--radius-sm);padding:16px;
+  border:1px solid var(--border);cursor:pointer;transition:all .2s;position:relative;overflow:hidden}
+.module-card:active{transform:scale(.97)}
+.module-emoji{font-size:28px;margin-bottom:8px;display:block}
+.module-title{font-size:13px;font-weight:700;line-height:1.3}
+.module-sub{font-size:11px;color:var(--text-secondary);margin-top:2px}
+.level-pill{position:absolute;top:8px;right:8px;font-size:10px;background:var(--primary);color:#fff;
+  padding:2px 8px;border-radius:100px;font-weight:700}
+.progress-bar{height:8px;background:var(--surface-2);border-radius:100px;overflow:hidden;margin-top:8px}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--primary),var(--secondary));
+  border-radius:100px;transition:width .5s ease}
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(100px);
+  background:var(--text);color:var(--surface);padding:12px 20px;border-radius:100px;font-size:14px;
+  font-weight:600;z-index:1000;opacity:0;transition:all .3s;box-shadow:var(--shadow-lg);
+  white-space:nowrap;max-width:90vw;text-align:center}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+.lesson-header{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+.back-btn{width:44px;height:44px;border-radius:12px;background:var(--surface);border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer;flex-shrink:0;color:var(--text);font-family:inherit}
+.lesson-title{font-size:18px;font-weight:700}
+.lesson-subtitle{font-size:12px;color:var(--text-secondary)}
+.concrete-area{background:var(--surface);border:2px dashed var(--border);border-radius:var(--radius);
+  padding:20px;min-height:200px;margin:16px 0}
+.count-object{font-size:40px;cursor:pointer;transition:transform .2s;display:inline-block;
+  user-select:none;padding:4px}
+.count-object:active{transform:scale(1.2)}
+.count-object.counted{opacity:.5;filter:grayscale(1)}
+.ten-frame{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;max-width:300px;margin:12px auto;
+  background:var(--surface-2);padding:8px;border-radius:12px}
+.tf-cell{aspect-ratio:1;background:var(--surface);border-radius:8px;border:2px solid var(--border);
+  display:flex;align-items:center;justify-content:center;font-size:24px;cursor:pointer;transition:all .15s;color:var(--text)}
+.tf-cell.filled{background:var(--primary);border-color:var(--primary);color:#fff}
+.number-line{position:relative;height:80px;margin:20px 0;background:var(--surface);border-radius:12px;
+  padding:40px 20px 20px;overflow-x:auto}
+.nl-track{position:relative;height:2px;background:var(--border)}
+.nl-tick{position:absolute;width:2px;height:12px;background:var(--text-secondary);top:-5px;transform:translateX(-50%)}
+.nl-label{position:absolute;top:-25px;transform:translateX(-50%);font-size:12px;font-weight:600;
+  color:var(--text-secondary);cursor:pointer;padding:4px}
+.bar-model{margin:16px 0}
+.bar-row{display:flex;gap:2px;margin-bottom:8px;border-radius:8px;overflow:hidden;min-height:44px}
+.bar-segment{flex:1;display:flex;align-items:center;justify-content:center;color:#fff;
+  font-weight:700;font-size:14px;min-width:40px;position:relative;cursor:pointer;transition:all .15s}
+.bar-total{text-align:center;font-size:12px;color:var(--text-secondary);margin-top:4px;font-weight:600}
+.question-box{background:var(--surface);border-radius:var(--radius);padding:24px;text-align:center;
+  margin-bottom:16px;box-shadow:var(--shadow);border:1px solid var(--border)}
+.question-text{font-size:22px;font-weight:700;margin-bottom:16px;line-height:1.4}
+.answer-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.answer-btn{padding:20px;border:2px solid var(--border);background:var(--surface);border-radius:14px;
+  font-size:20px;font-weight:700;cursor:pointer;transition:all .15s;color:var(--text);font-family:inherit}
+.answer-btn:active{transform:scale(.96)}
+.answer-btn.correct{background:var(--success);border-color:var(--success);color:#fff}
+.answer-btn.wrong{background:var(--danger);border-color:var(--danger);color:#fff}
+.answer-btn:disabled{cursor:default}
+.game-card{background:linear-gradient(135deg,var(--primary),var(--secondary));color:#fff;
+  padding:20px;border-radius:var(--radius);margin-bottom:12px;cursor:pointer;display:flex;
+  align-items:center;gap:16px;box-shadow:0 6px 20px rgba(99,102,241,.25);transition:transform .2s}
+.game-card:active{transform:scale(.98)}
+.game-card:nth-child(2){background:linear-gradient(135deg,#f59e0b,#f97316)}
+.game-card:nth-child(3){background:linear-gradient(135deg,#10b981,#059669)}
+.game-card:nth-child(4){background:linear-gradient(135deg,#ec4899,#db2777)}
+.game-card:nth-child(5){background:linear-gradient(135deg,#8b5cf6,#7c3aed)}
+.game-emoji{font-size:40px}.game-info h3{font-size:16px;margin-bottom:2px}.game-info p{font-size:12px;opacity:.9}
+.setting-item{display:flex;align-items:center;justify-content:space-between;padding:16px;
+  background:var(--surface);border-radius:12px;margin-bottom:8px;border:1px solid var(--border)}
+.setting-item .label{font-size:14px;font-weight:600}
+.setting-item .desc{font-size:11px;color:var(--text-secondary);margin-top:2px}
+.toggle{width:48px;height:28px;background:var(--border);border-radius:100px;position:relative;
+  cursor:pointer;transition:background .2s;flex-shrink:0}
+.toggle.on{background:var(--primary)}
+.toggle::after{content:'';position:absolute;width:22px;height:22px;background:#fff;border-radius:50%;
+  top:3px;left:3px;transition:transform .2s;box-shadow:0 2px 4px rgba(0,0,0,.2)}
+.toggle.on::after{transform:translateX(20px)}
+.badge-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+.badge{aspect-ratio:1;background:var(--surface-2);border-radius:12px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;font-size:24px;opacity:.4;gap:2px;position:relative}
+.badge.earned{opacity:1;background:linear-gradient(135deg,rgba(99,102,241,.15),rgba(167,139,250,.15));
+  border:2px solid var(--primary)}
+.badge-name{font-size:9px;font-weight:700;color:var(--text-secondary);text-align:center;padding:0 2px}
+.numpad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:300px;margin:16px auto}
+.numpad-btn{padding:16px;font-size:22px;font-weight:700;background:var(--surface);
+  border:2px solid var(--border);border-radius:12px;cursor:pointer;transition:all .1s;
+  color:var(--text);font-family:inherit;min-height:56px}
+.numpad-btn:active{background:var(--primary);color:#fff;transform:scale(.95)}
+.answer-display{background:var(--surface-2);border-radius:12px;padding:20px;text-align:center;
+  font-size:32px;font-weight:800;min-height:70px;margin-bottom:12px;color:var(--primary);letter-spacing:2px}
+.flex{display:flex}.flex-between{display:flex;align-items:center;justify-content:space-between}
+.flex-center{display:flex;align-items:center;justify-content:center}
+.gap-2{gap:8px}.gap-3{gap:12px}.mt-2{margin-top:8px}.mt-3{margin-top:12px}.mt-4{margin-top:16px}
+.mb-2{margin-bottom:8px}.text-center{text-align:center}.text-sm{font-size:13px}.text-xs{font-size:11px}
+.text-secondary{color:var(--text-secondary)}.fw-700{font-weight:700}
+.hidden{display:none!important}
+@media(min-width:640px){main{padding:24px}.hero-card h2{font-size:24px}}
+.confetti{position:fixed;width:10px;height:10px;z-index:9999;pointer-events:none;border-radius:2px}
+@keyframes fall{to{transform:translateY(100vh) rotate(720deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="logo">
+      <div class="logo-icon">🧮</div>
+      <span>Singapore Math</span>
+    </div>
+    <div class="header-stats">
+      <div class="stat-pill">🔥 <span id="streak-val">0</span></div>
+      <div class="stat-pill">⭐ <span id="star-val">0</span></div>
+      <button class="nav-item" id="fullscreen-btn" style="min-width:36px;min-height:36px;padding:4px 8px;">
+        <span class="nav-icon" style="font-size:16px;">⛶</span>
+      </button>
+    </div>
+  </header>
+  <main id="main"></main>
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-tab="home"><span class="nav-icon">🏠</span><span data-i18n="home">Home</span></button>
+    <button class="nav-item" data-tab="learn"><span class="nav-icon">📚</span><span data-i18n="learn">Learn</span></button>
+    <button class="nav-item" data-tab="play"><span class="nav-icon">🎮</span><span data-i18n="play">Play</span></button>
+    <button class="nav-item" data-tab="practice"><span class="nav-icon">✏️</span><span data-i18n="practice">Practice</span></button>
+    <button class="nav-item" data-tab="profile"><span class="nav-icon">👤</span><span data-i18n="profile">Profile</span></button>
+  </nav>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ==================== STATE ==================== */
+const defaultState={
+  user:{name:'Adik',avatar:'🐻',xp:0,stars:0,streak:0,lastPlayed:null,level:1},
+  progress:{modules:{},games:{},badges:{},dailyDone:null},
+  settings:{lang:'id',theme:'light',sound:true,music:false,animations:true,grade:1,difficulty:'easy'}
+};
+let state=JSON.parse(localStorage.getItem('sgmath_state')||'null')||JSON.parse(JSON.stringify(defaultState));
+const save=()=>localStorage.setItem('sgmath_state',JSON.stringify(state));
+
+/* ==================== i18n ==================== */
+const i18n={
+  id:{home:'Beranda',learn:'Belajar',play:'Bermain',practice:'Latihan',profile:'Profil',
+    hello:'Halo',continueLearning:'Lanjut Belajar',recommended:'Direkomendasikan',
+    dailyChallenge:'Tantangan Harian',level:'Level',xp:'XP',stars:'Bintang',streak:'Streak',
+    basicMath:'Matematika Dasar',arithmetic:'Aritmetika',visualMath:'Matematika Visual',
+    advancedMath:'Matematika Lanjut',wordProblems:'Soal Cerita',
+    counting:'Berhitung',numbers:'Mengenal Angka',compare:'Perbandingan',patterns:'Pola Angka',placeValue:'Nilai Tempat',
+    addition:'Penjumlahan',subtraction:'Pengurangan',multiplication:'Perkalian',division:'Pembagian',
+    oddEven:'Ganjil & Genap',mixed:'Operasi Campuran',numberBonds:'Number Bonds',tenFrames:'Ten Frames',
+    partWhole:'Part-Part-Whole',numberLine:'Number Line',barModel:'Bar Model',
+    fractions:'Pecahan',decimals:'Desimal',percent:'Persentase',measurement:'Pengukuran',time:'Waktu',money:'Uang',
+    geometry:'Geometri',areaPerimeter:'Luas & Keliling',story:'Soal Cerita',logic:'Logika',
+    start:'Mulai',next:'Lanjut',back:'Kembali',check:'Periksa',correct:'Benar!',wrong:'Belum tepat',
+    hint:'Petunjuk',explanation:'Penjelasan',level1:'Level 1',level2:'Level 2',level3:'Level 3',level4:'Level 4',level5:'Level 5',
+    games:'Game Matematika',playNow:'Mainkan',settings:'Pengaturan',language:'Bahasa',theme:'Tema',
+    darkMode:'Mode Gelap',sound:'Suara',animations:'Animasi',reset:'Reset Progres',
+    resetConfirm:'Hapus semua progres?',achievements:'Pencapaian',practiceTitle:'Latihan Adaptif',
+    question:'Soal',score:'Skor',complete:'Selesai',greatJob:'Kerja Bagus!',playAgain:'Main Lagi',
+    name:'Nama',avatar:'Avatar'},
+  en:{home:'Home',learn:'Learn',play:'Play',practice:'Practice',profile:'Profile',
+    hello:'Hello',continueLearning:'Continue Learning',recommended:'Recommended',
+    dailyChallenge:'Daily Challenge',level:'Level',xp:'XP',stars:'Stars',streak:'Streak',
+    basicMath:'Basic Math',arithmetic:'Arithmetic',visualMath:'Visual Math',
+    advancedMath:'Advanced Math',wordProblems:'Word Problems',
+    counting:'Counting',numbers:'Numbers',compare:'Comparison',patterns:'Patterns',placeValue:'Place Value',
+    addition:'Addition',subtraction:'Subtraction',multiplication:'Multiplication',division:'Division',
+    oddEven:'Odd & Even',mixed:'Mixed Operations',numberBonds:'Number Bonds',tenFrames:'Ten Frames',
+    partWhole:'Part-Part-Whole',numberLine:'Number Line',barModel:'Bar Model',
+    fractions:'Fractions',decimals:'Decimals',percent:'Percentages',measurement:'Measurement',time:'Time',money:'Money',
+    geometry:'Geometry',areaPerimeter:'Area & Perimeter',story:'Word Problems',logic:'Logic',
+    start:'Start',next:'Next',back:'Back',check:'Check',correct:'Correct!',wrong:'Not quite',
+    hint:'Hint',explanation:'Explanation',level1:'Level 1',level2:'Level 2',level3:'Level 3',level4:'Level 4',level5:'Level 5',
+    games:'Math Games',playNow:'Play',settings:'Settings',language:'Language',theme:'Theme',
+    darkMode:'Dark Mode',sound:'Sound',animations:'Animations',reset:'Reset Progress',
+    resetConfirm:'Delete all progress?',achievements:'Achievements',practiceTitle:'Adaptive Practice',
+    question:'Question',score:'Score',complete:'Complete',greatJob:'Great job!',playAgain:'Play Again',
+    name:'Name',avatar:'Avatar'}
+};
+const t=k=>i18n[state.settings.lang][k]||i18n.id[k]||k;
+
+/* ==================== HELPERS ==================== */
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+function toast(msg,dur=2200){
+  const el=$('#toast');el.textContent=msg;el.classList.add('show');
+  clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),dur);
+}
+function addXP(n){
+  state.user.xp+=n;
+  const nl=Math.floor(state.user.xp/100)+1;
+  if(nl>state.user.level){state.user.level=nl;toast('🎉 Level '+nl+'!');}
+  save();updateHeader();
+}
+function addStars(n){state.user.stars+=n;save();updateHeader();}
+function updateHeader(){$('#star-val').textContent=state.user.stars;$('#streak-val').textContent=state.user.streak;}
+function checkStreak(){
+  const today=new Date().toDateString();
+  if(state.user.lastPlayed===today)return;
+  const y=new Date(Date.now()-86400000).toDateString();
+  if(state.user.lastPlayed===y)state.user.streak++;
+  else if(state.user.lastPlayed!==today)state.user.streak=1;
+  state.user.lastPlayed=today;save();
+}
+function confetti(){
+  if(!state.settings.animations)return;
+  const colors=['#6366f1','#a78bfa','#f472b6','#10b981','#f59e0b'];
+  for(let i=0;i<28;i++){
+    const c=document.createElement('div');
+    c.className='confetti';c.style.left=Math.random()*100+'vw';c.style.top='-10px';
+    c.style.background=colors[Math.floor(Math.random()*colors.length)];
+    c.style.animation=`fall ${1+Math.random()}s ease-in forwards`;
+    c.style.animationDelay=Math.random()*.3+'s';
+    document.body.appendChild(c);setTimeout(()=>c.remove(),2000);
+  }
+}
+function playBeep(freq=660){
+  if(!state.settings.sound)return;
+  try{
+    const ctx=new(window.AudioContext||window.webkitAudioContext)();
+    const o=ctx.createOscillator(),g=ctx.createGain();
+    o.connect(g);g.connect(ctx.destination);
+    o.frequency.value=freq;g.gain.setValueAtTime(.08,ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.15);
+    o.start();o.stop(ctx.currentTime+.15);
+  }catch(e){}
+}
+
+/* ==================== ROUTER ==================== */
+let currentTab='home',currentView=null;
+function navigate(tab){
+  currentTab=tab;currentView=null;
+  $$('.nav-item[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+  render();
+}
+function render(){
+  if(currentView)return;
+  const main=$('#main');
+  switch(currentTab){
+    case 'home':main.innerHTML=renderHome();break;
+    case 'learn':main.innerHTML=renderLearn();break;
+    case 'play':main.innerHTML=renderPlay();break;
+    case 'practice':main.innerHTML=renderPractice();break;
+    case 'profile':main.innerHTML=renderProfile();break;
+  }
+}
+
+/* ==================== HOME ==================== */
+function renderHome(){
+  const today=new Date().toDateString();
+  const dailyDone=state.progress.dailyDone===today;
+  const xpIn=state.user.xp%100;
+  const modDone=Object.keys(state.progress.modules).filter(k=>state.progress.modules[k]?.completed).length;
+  return `
+    <div class="hero-card">
+      <div class="flex-between">
+        <div>
+          <h2>${t('hello')}, ${state.user.name}! 👋</h2>
+          <p>${t('level')} ${state.user.level} • ${state.user.xp} ${t('xp')}</p>
+        </div>
+        <div class="greeting-avatar">${state.user.avatar}</div>
+      </div>
+      <div class="progress-bar" style="background:rgba(255,255,255,.2);margin-top:14px;">
+        <div class="progress-fill" style="width:${xpIn}%;background:#fff;"></div>
+      </div>
+      <p style="margin-top:6px;font-size:11px;">${xpIn}/100 ${t('xp')} → ${t('level')} ${state.user.level+1}</p>
+    </div>
+    <div class="grid-3">
+      <div class="card text-center">
+        <div style="font-size:24px;">⭐</div>
+        <div class="fw-700 mt-2">${state.user.stars}</div>
+        <div class="text-xs text-secondary">${t('stars')}</div>
+      </div>
+      <div class="card text-center">
+        <div style="font-size:24px;">🔥</div>
+        <div class="fw-700 mt-2">${state.user.streak}</div>
+        <div class="text-xs text-secondary">${t('streak')}</div>
+      </div>
+      <div class="card text-center">
+        <div style="font-size:24px;">🏆</div>
+        <div class="fw-700 mt-2">${modDone}</div>
+        <div class="text-xs text-secondary">${t('complete')}</div>
+      </div>
+    </div>
+    <div class="section-title"><span>🎯 ${t('dailyChallenge')}</span>${dailyDone?'✅':''}</div>
+    <div class="card" style="background:linear-gradient(135deg,#fef3c7,#fde68a);border:none;">
+      <div class="flex-between">
+        <div style="flex:1;">
+          <div class="fw-700" style="font-size:14px;">${dailyDone?'✅ '+t('complete'):(state.settings.lang==='id'?'Selesaikan 5 soal':'Solve 5 questions')}</div>
+          <div class="text-xs" style="color:#92400e;margin-top:4px;">+50 XP • +3 ⭐</div>
+        </div>
+        <button class="btn btn-primary" onclick="startDaily()" ${dailyDone?'disabled style="opacity:.5"':''}>
+          ${dailyDone?'✅':t('start')}
+        </button>
+      </div>
+    </div>
+    <div class="section-title"><span>📚 ${t('continueLearning')}</span></div>
+    <div class="grid-2">
+      ${moduleCard('counting','🔢','level1',1)}
+      ${moduleCard('numberBonds','🔗','level3',3)}
+      ${moduleCard('addition','➕','level2',2)}
+      ${moduleCard('barModel','📊','level3',3)}
+    </div>
+    <div class="section-title"><span>🎮 ${t('playNow')}</span><button class="see-all" onclick="navigate('play')">→</button></div>
+    <div class="game-card" onclick="navigate('play')">
+      <div class="game-emoji">🎯</div>
+      <div class="game-info"><h3>${t('games')}</h3><p>${t('practice')} • ${t('playNow')}</p></div>
+    </div>
+  `;
+}
+function moduleCard(id,emoji,level,n){
+  const done=state.progress.modules[id]?.completed;
+  return `<div class="module-card" onclick="openLesson('${id}')">
+    ${done?'<div class="level-pill" style="background:var(--success)">✓</div>':`<div class="level-pill">L${n}</div>`}
+    <span class="module-emoji">${emoji}</span>
+    <div class="module-title">${t(id)}</div>
+    <div class="module-sub">${t(level)}</div>
+  </div>`;
+}
+function startDaily(){
+  if(state.progress.dailyDone===new Date().toDateString())return;
+  state.progress.dailyDone=new Date().toDateString();
+  addXP(50);addStars(3);save();confetti();
+  toast('🎉 '+t('complete')+' +50 XP');
+  render();
+}
+
+/* ==================== LEARN ==================== */
+const modules={
+  level1:{title:'basicMath',items:[
+    {id:'counting',emoji:'🔢',type:'counting'},
+    {id:'numbers',emoji:'📖',type:'numbers'},
+    {id:'compare',emoji:'⚖️',type:'quiz'},
+    {id:'patterns',emoji:'🔷',type:'quiz'},
+    {id:'placeValue',emoji:'🏛️',type:'quiz'}
+  ]},
+  level2:{title:'arithmetic',items:[
+    {id:'addition',emoji:'➕',type:'quiz'},
+    {id:'subtraction',emoji:'➖',type:'quiz'},
+    {id:'multiplication',emoji:'✖️',type:'quiz'},
+    {id:'division',emoji:'➗',type:'quiz'},
+    {id:'oddEven',emoji:'🎲',type:'quiz'},
+    {id:'mixed',emoji:'🔀',type:'quiz'}
+  ]},
+  level3:{title:'visualMath',items:[
+    {id:'numberBonds',emoji:'🔗',type:'bonds'},
+    {id:'tenFrames',emoji:'🔟',type:'tenframe'},
+    {id:'partWhole',emoji:'🧩',type:'bonds'},
+    {id:'numberLine',emoji:'📏',type:'numberline'},
+    {id:'barModel',emoji:'📊',type:'barmodel'}
+  ]},
+  level4:{title:'advancedMath',items:[
+    {id:'fractions',emoji:'🍕',type:'fraction'},
+    {id:'decimals',emoji:'🔟',type:'quiz'},
+    {id:'percent',emoji:'％',type:'quiz'},
+    {id:'measurement',emoji:'📏',type:'quiz'},
+    {id:'time',emoji:'⏰',type:'quiz'},
+    {id:'money',emoji:'💰',type:'quiz'},
+    {id:'geometry',emoji:'📐',type:'quiz'},
+    {id:'areaPerimeter',emoji:'⬜',type:'quiz'}
+  ]},
+  level5:{title:'wordProblems',items:[
+    {id:'story',emoji:'📖',type:'quiz'},
+    {id:'logic',emoji:'🧠',type:'quiz'}
+  ]}
+};
+function renderLearn(){
+  return `<h1 style="font-size:22px;margin-bottom:16px;">📚 ${t('learn')}</h1>
+    ${Object.entries(modules).map(([lv,data])=>`
+      <div class="section-title"><span>${t(lv)} — ${t(data.title)}</span></div>
+      <div class="grid-3">${data.items.map(it=>moduleCard(it.id,it.emoji,lv,lv.replace('level',''))).join('')}</div>
+    `).join('')}`;
+}
+
+/* ==================== LESSON ==================== */
+function openLesson(id){
+  const all=Object.values(modules).flatMap(l=>l.items);
+  const item=all.find(i=>i.id===id);if(!item)return;
+  currentView={type:'lesson',id,item};
+  $('#main').innerHTML=renderLesson(item);
+  attachLessonEvents(item);
+}
+function renderLesson(item){
+  return `<div class="lesson-header">
+    <button class="back-btn" onclick="closeLesson()">←</button>
+    <div style="flex:1;">
+      <div class="lesson-title">${t(item.id)}</div>
+      <div class="lesson-subtitle">${item.emoji} ${t('learn')}</div>
+    </div>
+  </div>
+  <div id="lesson-content">${getLessonContent(item)}</div>`;
+}
+function getLessonContent(item){
+  switch(item.type){
+    case 'counting':return countingLesson();
+    case 'bonds':return bondsLesson();
+    case 'tenframe':return tenFrameLesson();
+    case 'numberline':return numberLineLesson();
+    case 'barmodel':return barModelLesson();
+    case 'fraction':return fractionLesson();
+    case 'numbers':return numbersLesson();
+    default:return quizLesson(item);
+  }
+}
+function closeLesson(){currentView=null;render();}
+
+/* Counting (Concrete) */
+let countState={counted:0,total:7};
+function countingLesson(){
+  return `<div class="card mb-2">
+    <div class="fw-700 mb-2">🖐️ ${state.settings.lang==='id'?'Hitung benda-benda ini!':'Count these objects!'}</div>
+    <p class="text-sm text-secondary">${state.settings.lang==='id'?'Ketuk setiap benda untuk menghitungnya.':'Tap each object to count it.'}</p>
+  </div>
+  <div class="concrete-area text-center" id="count-area">
+    ${Array.from({length:7},()=>'<span class="count-object">🍎</span>').join('')}
+  </div>
+  <div class="card text-center">
+    <div class="text-sm text-secondary mb-2">${state.settings.lang==='id'?'Jumlah yang kamu hitung:':'You counted:'}</div>
+    <div style="font-size:48px;font-weight:800;color:var(--primary);" id="count-display">0</div>
+    <button class="btn btn-primary btn-block mt-3" onclick="checkCounting()">${t('check')}</button>
+  </div>`;
+}
+function attachCountingEvents(){
+  countState={counted:0,total:7};
+  $$('.count-object').forEach(el=>{
+    el.addEventListener('click',()=>{
+      if(el.classList.contains('counted'))return;
+      el.classList.add('counted');countState.counted++;
+      $('#count-display').textContent=countState.counted;playBeep();
+    });
+  });
+}
+function checkCounting(){
+  if(countState.counted===countState.total){
+    markComplete('counting');confetti();toast('🎉 '+t('correct'));
+  }else toast(state.settings.lang==='id'?'Coba hitung lagi!':'Count again!');
+}
+
+/* Numbers */
+function numbersLesson(){
+  return `<div class="card mb-2"><div class="fw-700 mb-2">📖 ${state.settings.lang==='id'?'Kenali angka 1–10':'Learn numbers 1–10'}</div></div>
+  <div class="grid-3">
+    ${Array.from({length:10},(_,i)=>`
+      <div class="card text-center" style="cursor:pointer;" onclick="speakNumber(${i+1})">
+        <div style="font-size:32px;font-weight:800;color:var(--primary);">${i+1}</div>
+        <div style="font-size:14px;">${'●'.repeat(i+1)}</div>
+      </div>`).join('')}
+  </div>
+  <button class="btn btn-primary btn-block mt-4" onclick="markComplete('numbers');confetti();toast('🎉');">${t('complete')}</button>`;
+}
+function speakNumber(n){
+  playBeep(440+n*30);
+  try{const u=new SpeechSynthesisUtterance(String(n));u.rate=.8;speechSynthesis.speak(u);}catch(e){}
+}
+
+/* Number Bonds */
+let bondsInput='';
+function bondsLesson(){
+  return `<div class="card mb-2">
+    <div class="fw-700 mb-2">🔗 ${t('numberBonds')} — 10</div>
+    <p class="text-sm text-secondary">${state.settings.lang==='id'?'Dua bagian digabung menjadi satu keseluruhan.':'Two parts make the whole.'}</p>
+  </div>
+  <div class="card">
+    <svg viewBox="0 0 300 200" style="width:100%;height:200px;">
+      <circle cx="150" cy="50" r="32" fill="var(--primary)"/>
+      <text x="150" y="58" text-anchor="middle" fill="white" font-size="22" font-weight="800">10</text>
+      <line x1="130" y1="78" x2="85" y2="135" stroke="var(--border)" stroke-width="3"/>
+      <line x1="170" y1="78" x2="215" y2="135" stroke="var(--border)" stroke-width="3"/>
+      <circle cx="70" cy="160" r="32" fill="var(--secondary)"/>
+      <text x="70" y="168" text-anchor="middle" fill="white" font-size="22" font-weight="800">3</text>
+      <circle cx="230" cy="160" r="32" fill="var(--surface-2)" stroke="var(--primary)" stroke-width="3" stroke-dasharray="6,4"/>
+      <text x="230" y="168" text-anchor="middle" fill="var(--primary)" font-size="22" font-weight="800">?</text>
+    </svg>
+    <p class="text-center text-sm" style="margin-top:8px;">10 = 3 + ?</p>
+    <div class="numpad">
+      ${[1,2,3,4,5,6,7,8,9,0].map(n=>`<button class="numpad-btn" onclick="bondsAnswer(${n})">${n}</button>`).join('')}
+      <button class="numpad-btn" onclick="bondsClear()">⌫</button>
+    </div>
+    <div class="answer-display" id="bonds-display">?</div>
+  </div>`;
+}
+function bondsAnswer(n){
+  bondsInput+=String(n);
+  const d=$('#bonds-display');if(!d)return;
+  d.textContent=bondsInput;
+  if(parseInt(bondsInput)===7){
+    d.textContent=bondsInput+' ✓';d.style.color='var(--success)';
+    markComplete('numberBonds');confetti();toast('🎉 '+t('correct'));
+  }else if(bondsInput.length>=2){
+    d.style.color='var(--danger)';
+    setTimeout(()=>{bondsInput='';d.textContent='?';d.style.color='var(--primary)';},800);
+  }
+}
+function bondsClear(){
+  bondsInput=bondsInput.slice(0,-1);
+  const d=$('#bonds-display');if(d)d.textContent=bondsInput||'?';
+}
+
+/* Ten Frame */
+function tenFrameLesson(){
+  const filled=6;
+  return `<div class="card mb-2">
+    <div class="fw-700 mb-2">🔟 ${t('tenFrames')}</div>
+    <p class="text-sm text-secondary">${state.settings.lang==='id'?'Ketuk kotak untuk mengisi hingga 10.':'Tap cells to fill up to 10.'}</p>
+  </div>
+  <div class="card">
+    <div class="ten-frame" id="ten-frame">
+      ${Array.from({length:10},(_,i)=>`<div class="tf-cell ${i<filled?'filled':''}">${i<filled?'●':''}</div>`).join('')}
+    </div>
+    <div class="text-center mt-3">
+      <div style="font-size:24px;font-weight:800;color:var(--primary);" id="tf-count">${filled}</div>
+      <div class="text-xs text-secondary">${state.settings.lang==='id'?'terisi':'filled'}</div>
+    </div>
+    <button class="btn btn-primary btn-block mt-3" onclick="checkTenFrame()">${t('check')}</button>
+  </div>`;
+}
+function attachTenFrameEvents(){
+  $$('.tf-cell').forEach(cell=>{
+    cell.addEventListener('click',()=>{
+      cell.classList.toggle('filled');
+      cell.textContent=cell.classList.contains('filled')?'●':'';
+      const n=$$('.tf-cell.filled').length;
+      $('#tf-count').textContent=n;playBeep(500+n*40);
+    });
+  });
+}
+function checkTenFrame(){
+  const n=$$('.tf-cell.filled').length;
+  if(n===10){markComplete('tenFrames');confetti();toast('🎉 Perfect!');}
+  else toast(state.settings.lang==='id'?`Butuh ${10-n} lagi!`:`Need ${10-n} more!`);
+}
+
+/* Number Line */
+let nlSelected=null;
+function numberLineLesson(){
+  return `<div class="card mb-2">
+    <div class="fw-700 mb-2">📏 ${t('numberLine')}</div>
+    <p class="text-sm text-secondary">${state.settings.lang==='id'?'Ketuk angka 7 pada garis bilangan.':'Tap number 7 on the number line.'}</p>
+  </div>
+  <div class="card">
+    <div class="number-line">
+      <div class="nl-track">
+        ${Array.from({length:11},(_,i)=>`
+          <div class="nl-tick" style="left:${i*10}%;"></div>
+          <div class="nl-label" data-n="${i}" style="left:${i*10}%;">${i}</div>
+        `).join('')}
+      </div>
+    </div>
+    <div class="text-center mt-3">
+      <div class="text-sm text-secondary">${state.settings.lang==='id'?'Dipilih:':'Selected:'}</div>
+      <div style="font-size:32px;font-weight:800;color:var(--primary);" id="nl-selected">?</div>
+    </div>
+    <button class="btn btn-primary btn-block mt-3" onclick="checkNumberLine()">${t('check')}</button>
+  </div>`;
+}
+function attachNumberLineEvents(){
+  nlSelected=null;
+  $$('.nl-label').forEach(l=>{
+    l.addEventListener('click',()=>{
+      nlSelected=parseInt(l.dataset.n);
+      $('#nl-selected').textContent=nlSelected;
+      $$('.nl-label').forEach(x=>x.style.color='var(--text-secondary)');
+      l.style.color='var(--primary)';
+      playBeep(500+nlSelected*30);
+    });
+  });
+}
+function checkNumberLine(){
+  if(nlSelected===7){markComplete('numberLine');confetti();toast('🎉 '+t('correct'));}
+  else toast(state.settings.lang==='id'?'Belum tepat!':'Not quite!');
+}
+
+/* Bar Model Lesson */
+function barModelLesson(){
+  return `<div class="card mb-2">
+    <div class="fw-700 mb-2">📊 ${t('barModel')}</div>
+    <p class="text-sm text-secondary">${state.settings.lang==='id'?'Bar Model membantu memecahkan soal cerita secara visual.':'Bar Model helps solve word problems visually.'}</p>
+  </div>
+  <div class="card">
+    <div class="fw-700 mb-2">${state.settings.lang==='id'?'Soal:':'Problem:'}</div>
+    <p style="font-size:15px;line-height:1.6;margin-bottom:16px;">
+      ${state.settings.lang==='id'?'Andi punya 15 kelereng. Budi punya 8 kelereng. Berapa selisih kelereng mereka?':'Andi has 15 marbles. Budi has 8. How many more does Andi have?'}
+    </p>
+    <div class="bar-model">
+      <div class="fw-700 text-xs mb-2">Andi</div>
+      <div class="bar-row">
+        <div class="bar-segment" style="background:var(--primary);">15</div>
+      </div>
+      <div class="fw-700 text-xs mb-2 mt-2">Budi</div>
+      <div class="bar-row">
+        <div class="bar-segment" style="background:var(--secondary);">8</div>
+      </div>
+      <div class="bar-total">${state.settings.lang==='id'?'Selisih = 15 − 8 = ?':'Difference = 15 − 8 = ?'}</div>
+    </div>
+    <div class="answer-grid mt-3">
+      ${[5,6,7,8].map(n=>`<button class="answer-btn" onclick="checkBarAnswer(${n},7,this)">${n}</button>`).join('')}
+    </div>
+  </div>`;
+}
+function checkBarAnswer(n,correct,btn){
+  $$('.answer-grid .answer-btn').forEach(b=>b.disabled=true);
+  if(n===correct){btn.classList.add('correct');markComplete('barModel');confetti();toast('🎉 '+t('correct'));}
+  else{btn.classList.add('wrong');$$('.answer-btn').forEach(b=>{if(parseInt(b.textContent)===correct)b.classList.add('correct');});}
+}
+
+/* Fraction */
+function fractionLesson(){
+  const total=4,filled=3;
+  return `<div class="card mb-2">
+    <div class="fw-700 mb-2">🍕 ${t('fractions')}</div>
+    <p class="text-sm text-secondary">${state.settings.lang==='id'?'Berapa bagian yang terisi?':'How many parts are filled?'}</p>
+  </div>
+  <div class="card">
+    <div style="display:flex;justify-content:center;margin:16px 0;">
+      <svg viewBox="0 0 200 200" width="200" height="200">
+        ${Array.from({length:total},(_,i)=>{
+          const a=(360/total)*i-90,b=(360/total)*(i+1)-90;
+          const x1=100+90*Math.cos(a*Math.PI/180),y1=100+90*Math.sin(a*Math.PI/180);
+          const x2=100+90*Math.cos(b*Math.PI/180),y2=100+90*Math.sin(b*Math.PI/180);
+          return `<path d="M100 100 L${x1} ${y1} A90 90 0 0 1 ${x2} ${y2}Z"
+            fill="${i<filled?'var(--primary)':'var(--surface-2)'}" stroke="var(--surface)" stroke-width="2"/>`;
+        }).join('')}
+      </svg>
+    </div>
+    <div class="text-center">
+      <div style="font-size:32px;font-weight:800;color:var(--primary);">3/4</div>
+    </div>
+    <div class="answer-grid mt-3">
+      ${[1,2,3,4].map(n=>`<button class="answer-btn" onclick="checkFraction(${n},3,this)">${n}/${total}</button>`).join('')}
+    </div>
+  </div>`;
+}
+function checkFraction(n,correct,btn){
+  $$('.answer-grid .answer-btn').forEach(b=>b.disabled=true);
+  if(n===correct){btn.classList.add('correct');markComplete('fractions');confetti();toast('🎉 '+t('correct'));}
+  else{btn.classList.add('wrong');$$('.answer-btn').forEach(b=>{if(b.textContent.startsWith(correct+'/'))b.classList.add('correct');});}
+}
+
+/* Quiz generic */
+function quizLesson(item){
+  const qs=generateQuestions(item.id,3);
+  currentQuiz={questions:qs,idx:0,topic:item.id};
+  return `<div class="card mb-2">
+    <div class="flex-between">
+      <div class="fw-700">✏️ ${t(item.id)}</div>
+      <div class="text-sm text-secondary" id="quiz-progress">1/${qs.length}</div>
+    </div>
+  </div>
+  <div id="quiz-container">${renderQuizQuestion(qs,0,item.id)}</div>`;
+}
+let currentQuiz=null;
+function renderQuizQuestion(qs,idx,topic){
+  currentQuiz={questions:qs,idx,topic};
+  const q=qs[idx];
+  return `<div class="question-box">
+    <div class="question-text">${q.q}</div>
+    <div class="answer-grid">
+      ${q.options.map(opt=>`<button class="answer-btn" data-val="${opt}" onclick="answerQuiz(this)">${q.format?q.format(opt):opt}</button>`).join('')}
+    </div>
+  </div>`;
+}
+function answerQuiz(btn){
+  const sel=btn.dataset.val;
+  const {questions,idx,topic}=currentQuiz;
+  const q=questions[idx];
+  const ok=String(sel)===String(q.ans);
+  $$('#quiz-container .answer-btn').forEach(b=>b.disabled=true);
+  if(ok){
+    btn.classList.add('correct');addXP(10);addStars(1);confetti();
+    toast('🎉 '+t('correct')+' +10 XP');
+  }else{
+    btn.classList.add('wrong');
+    $$('#quiz-container .answer-btn').forEach(b=>{
+      if(String(b.dataset.val)===String(q.ans))b.classList.add('correct');
+    });
+  }
+  setTimeout(()=>{
+    if(idx+1<questions.length){
+      currentQuiz.idx++;
+      $('#quiz-progress').textContent=`${idx+2}/${questions.length}`;
+      $('#quiz-container').innerHTML=renderQuizQuestion(questions,idx+1,topic);
+    }else{
+      markComplete(topic);
+      $('#quiz-container').innerHTML=`<div class="card text-center" style="padding:32px;">
+        <div style="font-size:56px;">🎉</div>
+        <div class="fw-700 mt-3" style="font-size:18px;">${t('greatJob')}</div>
+        <div class="text-sm text-secondary mt-2">${questions.length} ${t('question')}</div>
+        <button class="btn btn-primary btn-block mt-4" onclick="closeLesson()">${t('back')}</button>
+      </div>`;
+    }
+  },1400);
+}
+function generateQuestions(topic,count){
+  const out=[];
+  for(let i=0;i<count;i++)out.push(generateQuestion(topic));
+  return out;
+}
+function generateQuestion(topic){
+  const r=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+  const shuffle=a=>a.sort(()=>Math.random()-.5);
+  switch(topic){
+    case 'addition':{const a=r(1,20),b=r(1,20);return{q:`${a} + ${b} = ?`,ans:a+b,options:shuffle([a+b,a+b+1,a+b-1,a+b+2])};}
+    case 'subtraction':{const a=r(5,20),b=r(1,a);return{q:`${a} − ${b} = ?`,ans:a-b,options:shuffle([a-b,a-b+1,a-b-1,a-b+2])};}
+    case 'multiplication':{const a=r(2,9),b=r(2,9);return{q:`${a} × ${b} = ?`,ans:a*b,options:shuffle([a*b,a*b+1,a*b-1,a*b+2])};}
+    case 'division':{const b=r(2,9),a=b*r(2,9);return{q:`${a} ÷ ${b} = ?`,ans:a/b,options:shuffle([a/b,a/b+1,a/b-1,a/b+2])};}
+    case 'oddEven':{const a=r(1,20);return{q:`${a} →`,ans:a%2?'Ganjil':'Genap',options:['Ganjil','Genap']};}
+    case 'mixed':{const a=r(1,10),b=r(1,10),c=r(1,5);return{q:`${a} + ${b} × ${c} = ?`,ans:a+b*c,options:shuffle([a+b*c,(a+b)*c,a+b+c,a*b+c])};}
+    case 'compare':{const a=r(1,20),b=r(1,20);const ans=a>b?'>':a<b?'<':'=';return{q:`${a} ? ${b}`,ans,options:['>','<','=']};}
+    case 'patterns':{const s=r(1,10),st=r(1,5);return{q:`${s}, ${s+st}, ${s+2*st}, ?`,ans:s+3*st,options:shuffle([s+3*st,s+4*st,s+2*st,s+st])};}
+    case 'placeValue':{const a=r(10,99);return{q:`Nilai tempat angka ${Math.floor(a/10)} pada ${a}`,ans:'Puluhan',options:['Puluhan','Satuan','Ratusan']};}
+    case 'decimals':{const a=(r(1,20)/10).toFixed(1),b=(r(1,20)/10).toFixed(1);const ans=(parseFloat(a)+parseFloat(b)).toFixed(1);return{q:`${a} + ${b} = ?`,ans,options:shuffle([ans,(parseFloat(ans)+.1).toFixed(1),(parseFloat(ans)-.1).toFixed(1),(parseFloat(ans)+.2).toFixed(1)])};}
+    case 'percent':{const base=r(10,100),pct=[10,20,25,50][r(0,3)];const ans=base*pct/100;return{q:`${pct}% × ${base} = ?`,ans,options:shuffle([ans,ans+1,ans-1,ans+2])};}
+    case 'measurement':{const m=r(1,9);return{q:`${m} meter = ? cm`,ans:m*100,options:shuffle([m*100,m*10,m*1000,m*50])};}
+    case 'time':{const h=r(1,12);return{q:`${h} jam = ? menit`,ans:h*60,options:shuffle([h*60,h*30,h*100,h*60+10])};}
+    case 'money':{const a=r(1,20)*1000,b=r(1,20)*1000;return{q:`Rp${a.toLocaleString()} + Rp${b.toLocaleString()}`,ans:a+b,options:shuffle([a+b,a+b+1000,a+b-1000,a+b+500]),format:v=>'Rp'+v.toLocaleString()};}
+    case 'geometry':{const s=r(3,6),names={3:'Segitiga',4:'Persegi',5:'Pentagon',6:'Heksagon'};return{q:`Bangun ${s} sisi = ?`,ans:names[s],options:['Segitiga','Persegi','Pentagon','Heksagon']};}
+    case 'areaPerimeter':{const a=r(2,10),b=r(2,10);return{q:`Luas ${a}×${b}?`,ans:a*b,options:shuffle([a*b,2*(a+b),a+b,a*b+2])};}
+    case 'story':{const a=r(5,20),b=r(1,a);return{q:`Andi punya ${a} apel, memberi ${b}. Sisa?`,ans:a-b,options:shuffle([a-b,a-b+1,a-b-1,a+b])};}
+    case 'logic':{const a=r(1,10),b=a+r(1,5);return{q:`A=${a}, B=${b}, A+B=?`,ans:a+b,options:shuffle([a+b,a+b+1,a+b-1,a+b+2])};}
+    default:{const a=r(1,10),b=r(1,10);return{q:`${a} + ${b} = ?`,ans:a+b,options:shuffle([a+b,a+b+1,a+b-1,a+b+2])};}
+  }
+}
+function markComplete(id){
+  if(!state.progress.modules[id]){state.progress.modules[id]={completed:true};addXP(20);addStars(2);}
+  save();
+}
+function attachLessonEvents(item){
+  if(item.type==='counting')attachCountingEvents();
+  if(item.type==='tenframe')attachTenFrameEvents();
+  if(item.type==='numberline')attachNumberLineEvents();
+}
+
+/* ==================== PLAY ==================== */
+function renderPlay(){
+  return `<h1 style="font-size:22px;margin-bottom:16px;">🎮 ${t('games')}</h1>
+  <div class="game-card" onclick="startGame('bonds')">
+    <div class="game-emoji">🔗</div>
+    <div class="game-info"><h3>Number Bonds Challenge</h3><p>${t('numberBonds')}</p></div>
+  </div>
+  <div class="game-card" onclick="startGame('speed')">
+    <div class="game-emoji">⚡</div>
+    <div class="game-info"><h3>Math Speed Challenge</h3><p>${t('addition')} + ${t('subtraction')}</p></div>
+  </div>
+  <div class="game-card" onclick="startGame('missing')">
+    <div class="game-emoji">❓</div>
+    <div class="game-info"><h3>Missing Number</h3><p>${t('patterns')}</p></div>
+  </div>
+  <div class="game-card" onclick="startGame('mult')">
+    <div class="game-emoji">🎯</div>
+    <div class="game-info"><h3>Multiplication Quest</h3><p>${t('multiplication')}</p></div>
+  </div>
+  <div class="game-card" onclick="openBarBuilder()">
+    <div class="game-emoji">📊</div>
+    <div class="game-info"><h3>Bar Model Builder</h3><p>${state.settings.lang==='id'?'Buat model batang interaktif':'Interactive bar models'}</p></div>
+  </div>`;
+}
+function startGame(type){
+  currentView={type:'game',gameType:type};
+  if(type==='bonds')startBondsGame();
+  else if(type==='speed')startSpeedGame();
+  else if(type==='missing')startMissingGame();
+  else if(type==='mult')startMultGame();
+}
+
+/* Game 1: Number Bonds */
+function startBondsGame(){
+  const target=[10,15,20,12][Math.floor(Math.random()*4)];
+  const a=Math.floor(Math.random()*(target-2))+1;
+  const b=target-a;
+  $('#main').innerHTML=`<div class="lesson-header">
+    <button class="back-btn" onclick="closeLesson()">←</button>
+    <div style="flex:1;"><div class="lesson-title">🔗 Number Bonds</div></div>
+  </div>
+  <div class="card text-center mb-2">
+    <svg viewBox="0 0 300 180" style="width:100%;height:180px;">
+      <circle cx="150" cy="40" r="28" fill="var(--primary)"/>
+      <text x="150" y="48" text-anchor="middle" fill="white" font-size="20" font-weight="800">${target}</text>
+      <line x1="130" y1="65" x2="85" y2="115" stroke="var(--border)" stroke-width="3"/>
+      <line x1="170" y1="65" x2="215" y2="115" stroke="var(--border)" stroke-width="3"/>
+      <circle cx="70" cy="140" r="28" fill="var(--secondary)"/>
+      <text x="70" y="148" text-anchor="middle" fill="white" font-size="20" font-weight="800">${a}</text>
+      <circle cx="230" cy="140" r="28" fill="var(--surface-2)" stroke="var(--primary)" stroke-width="3" stroke-dasharray="5,3"/>
+      <text x="230" y="148" text-anchor="middle" fill="var(--primary)" font-size="20" font-weight="800">?</text>
+    </svg>
+  </div>
+  <div class="answer-grid">
+    ${[b-1,b,b+1,b+2].sort(()=>Math.random()-.5).map(n=>`<button class="answer-btn" onclick="gameBondsAns(${n},${b},this)">${n}</button>`).join('')}
+  </div>`;
+}
+function gameBondsAns(n,correct,btn){
+  $$('.answer-btn').forEach(b=>b.disabled=true);
+  if(n===correct){btn.classList.add('correct');addXP(15);addStars(1);confetti();toast('🎉 +15 XP');setTimeout(startBondsGame,1200);}
+  else{btn.classList.add('wrong');$$('.answer-btn').forEach(b=>{if(parseInt(b.textContent)===correct)b.classList.add('correct');});setTimeout(startBondsGame,1500);}
+}
+
+/* Game 2: Speed */
+let speedScore=0,speedTime=60,speedTimer=null;
+function startSpeedGame(){
+  speedScore=0;speedTime=60;
+  $('#main').innerHTML=`<div class="lesson-header">
+    <button class="back-btn" onclick="endSpeed()">←</button>
+    <div style="flex:1;"><div class="lesson-title">⚡ Speed Math</div></div>
+    <div style="text-align:right;">
+      <div class="fw-700" id="speed-score" style="color:var(--primary);">0</div>
+      <div class="text-xs text-secondary">${t('score')}</div>
+    </div>
+  </div>
+  <div class="card text-center mb-2"><div class="text-sm">⏱️ <span id="speed-time">60</span>s</div></div>
+  <div id="speed-q-area"></div>`;
+  nextSpeedQ();
+  clearInterval(speedTimer);
+  speedTimer=setInterval(()=>{
+    speedTime--;
+    const el=$('#speed-time');if(el)el.textContent=speedTime;
+    if(speedTime<=0)endSpeed();
+  },1000);
+}
+function nextSpeedQ(){
+  const a=Math.floor(Math.random()*20)+1,b=Math.floor(Math.random()*20)+1;
+  const op=Math.random()>.5?'+':'−';
+  const ans=op==='+'?a+b:a-b;
+  const opts=[ans,ans+1,ans-1,ans+2,ans-2].filter((v,i,arr)=>arr.indexOf(v)===i).slice(0,4).sort(()=>Math.random()-.5);
+  const area=$('#speed-q-area');if(!area)return;
+  area.innerHTML=`<div class="question-box">
+    <div class="question-text">${a} ${op} ${b} = ?</div>
+    <div class="answer-grid">
+      ${opts.map(n=>`<button class="answer-btn" onclick="speedAns(${n},${ans},this)">${n}</button>`).join('')}
+    </div>
+  </div>`;
+}
+function speedAns(n,correct,btn){
+  $$('#speed-q-area .answer-btn').forEach(b=>b.disabled=true);
+  if(n===correct){btn.classList.add('correct');speedScore++;const el=$('#speed-score');if(el)el.textContent=speedScore;addXP(3);setTimeout(nextSpeedQ,300);}
+  else{btn.classList.add('wrong');$$('#speed-q-area .answer-btn').forEach(b=>{if(parseInt(b.textContent)===correct)b.classList.add('correct');});setTimeout(nextSpeedQ,800);}
+}
+function endSpeed(){
+  clearInterval(speedTimer);
+  const stars=Math.floor(speedScore/3);addStars(stars);
+  $('#main').innerHTML=`<div class="card text-center" style="padding:32px;">
+    <div style="font-size:56px;">⏱️</div>
+    <div class="fw-700 mt-3" style="font-size:20px;">${t('complete')}</div>
+    <div style="font-size:40px;margin:16px 0;color:var(--primary);font-weight:800;">${speedScore}</div>
+    <div class="text-sm text-secondary">${t('score')} • +${stars} ⭐</div>
+    <button class="btn btn-primary btn-block mt-4" onclick="startGame('speed')">${t('playAgain')}</button>
+    <button class="btn btn-secondary btn-block mt-2" onclick="closeLesson()">${t('back')}</button>
+  </div>`;
+}
+
+/* Game 3: Missing Number */
+function startMissingGame(){
+  const start=Math.floor(Math.random()*10)+1;
+  const step=Math.floor(Math.random()*5)+1;
+  const seq=[start,start+step,start+2*step,start+3*step];
+  const mIdx=2,correct=seq[mIdx];
+  $('#main').innerHTML=`<div class="lesson-header">
+    <button class="back-btn" onclick="closeLesson()">←</button>
+    <div style="flex:1;"><div class="lesson-title">❓ Missing Number</div></div>
+  </div>
+  <div class="card text-center mb-2">
+    <div class="text-sm text-secondary mb-3">${state.settings.lang==='id'?'Lengkapi pola angka':'Complete the pattern'}</div>
+    <div style="font-size:32px;font-weight:800;color:var(--primary);display:flex;justify-content:center;gap:12px;flex-wrap:wrap;">
+      ${seq.map((n,i)=>i===mIdx?'<span style="color:var(--accent);">?</span>':`<span>${n}</span>`).join('')}
+    </div>
+  </div>
+  <div class="answer-grid">
+    ${[correct-1,correct,correct+1,correct+2].sort(()=>Math.random()-.5).map(n=>`<button class="answer-btn" onclick="missingAns(${n},${correct},this)">${n}</button>`).join('')}
+  </div>`;
+}
+function missingAns(n,correct,btn){
+  $$('.answer-btn').forEach(b=>b.disabled=true);
+  if(n===correct){btn.classList.add('correct');addXP(15);addStars(1);confetti();toast('🎉 +15 XP');setTimeout(startMissingGame,1200);}
+  else{btn.classList.add('wrong');$$('.answer-btn').forEach(b=>{if(parseInt(b.textContent)===correct)b.classList.add('correct');});setTimeout(startMissingGame,1500);}
+}
+
+/* Game 4: Multiplication */
+function startMultGame(){
+  const a=Math.floor(Math.random()*8)+2,b=Math.floor(Math.random()*8)+2;
+  const correct=a*b;
+  $('#main').innerHTML=`<div class="lesson-header">
+    <button class="back-btn" onclick="closeLesson()">←</button>
+    <div style="flex:1;"><div class="lesson-title">🎯 Multiplication Quest</div></div>
+  </div>
+  <div class="card text-center mb-2">
+    <div style="font-size:40px;font-weight:800;color:var(--primary);">${a} × ${b} = ?</div>
+  </div>
+  <div class="answer-grid">
+    ${[correct-1,correct,correct+2,correct+a].sort(()=>Math.random()-.5).map(n=>`<button class="answer-btn" onclick="missingAns(${n},${correct},this)">${n}</button>`).join('')}
+  </div>`;
+}
+
+/* ==================== BAR MODEL BUILDER ==================== */
+let barBars=[],barMode='comparison';
+function openBarBuilder(){
+  currentView={type:'builder'};
+  barBars=[
+    {value:15,color:'#6366f1',label:'A'},
+    {value:8,color:'#a78bfa',label:'B'}
+  ];
+  barMode='comparison';
+  renderBarBuilder();
+}
+function renderBarBuilder(){
+  const total=barBars.reduce((s,b)=>s+b.value,0);
+  const max=Math.max(...barBars.map(b=>b.value),1);
+  const diff=Math.abs(barBars[0].value-(barBars[1]?.value||0));
+  $('#main').innerHTML=`<div class="lesson-header">
+    <button class="back-btn" onclick="closeLesson()">←</button>
+    <div style="flex:1;">
+      <div class="lesson-title">📊 Bar Model Builder</div>
+      <div class="lesson-subtitle">${state.settings.lang==='id'?'Interaktif':'Interactive'}</div>
+    </div>
+  </div>
+  <div class="card mb-2">
+    <div class="flex gap-2">
+      <button class="btn ${barMode==='comparison'?'btn-primary':'btn-secondary'}" style="flex:1;font-size:12px;padding:8px;min-height:40px;" onclick="setBarMode('comparison')">Comparison</button>
+      <button class="btn ${barMode==='partwhole'?'btn-primary':'btn-secondary'}" style="flex:1;font-size:12px;padding:8px;min-height:40px;" onclick="setBarMode('partwhole')">Part-Whole</button>
+    </div>
+  </div>
+  <div class="card">
+    ${barBars.map((b,i)=>`
+      <div class="mb-2">
+        <div class="flex-between mb-2">
+          <span class="fw-700 text-sm">Bar ${b.label}</span>
+          <div class="flex gap-2" style="align-items:center;">
+            <button onclick="adjustBar(${i},-1)" style="width:36px;height:36px;border-radius:8px;border:1px solid var(--border);background:var(--surface-2);font-size:16px;cursor:pointer;color:var(--text);">−</button>
+            <span class="fw-700" style="min-width:36px;text-align:center;">${b.value}</span>
+            <button onclick="adjustBar(${i},1)" style="width:36px;height:36px;border-radius:8px;border:1px solid var(--border);background:var(--surface-2);font-size:16px;cursor:pointer;color:var(--text);">+</button>
+          </div>
+        </div>
+        <div style="height:36px;background:var(--surface-2);border-radius:8px;overflow:hidden;">
+          <div style="width:${(b.value/max)*100}%;height:100%;background:${b.color};transition:width .3s;display:flex;align-items:center;padding:0 8px;color:#fff;font-weight:700;font-size:13px;">${b.value}</div>
+        </div>
+      </div>
+    `).join('')}
+    <div class="bar-total mt-2">
+      ${barMode==='partwhole'?`Total = ${total}`:`${state.settings.lang==='id'?'Selisih':'Difference'} = ${diff}`}
+    </div>
+  </div>
+  <div class="card mt-2">
+    <div class="fw-700 text-sm mb-2">${state.settings.lang==='id'?'Persamaan Matematika':'Math Equation'}</div>
+    <div style="font-size:20px;text-align:center;color:var(--primary);font-weight:800;">
+      ${barMode==='partwhole'
+        ? barBars.map(b=>b.value).join(' + ')+' = '+total
+        : barBars[0].value+' − '+(barBars[1]?.value||0)+' = '+diff}
+    </div>
+  </div>
+  <button class="btn btn-primary btn-block mt-3" onclick="addBar()">+ ${state.settings.lang==='id'?'Tambah Batang':'Add Bar'}</button>
+  ${barBars.length>2?`<button class="btn btn-secondary btn-block mt-2" onclick="removeBar()">− ${state.settings.lang==='id'?'Hapus Batang':'Remove Bar'}</button>`:''}
+  <button class="btn btn-secondary btn-block mt-2" onclick="markComplete('barModel');confetti();toast('🎉');">${t('complete')}</button>`;
+}
+function setBarMode(m){barMode=m;renderBarBuilder();}
+function adjustBar(i,d){barBars[i].value=Math.max(1,barBars[i].value+d);renderBarBuilder();}
+function addBar(){
+  if(barBars.length>=4)return;
+  const labels=['A','B','C','D'],colors=['#6366f1','#a78bfa','#ec4899','#10b981'];
+  barBars.push({value:10,color:colors[barBars.length],label:labels[barBars.length]});
+  renderBarBuilder();
+}
+function removeBar(){if(barBars.length>2){barBars.pop();renderBarBuilder();}}
+
+/* ==================== PRACTICE ==================== */
+function renderPractice(){
+  return `<h1 style="font-size:22px;margin-bottom:16px;">✏️ ${t('practiceTitle')}</h1>
+  <div class="card mb-2">
+    <div class="fw-700 mb-2">${state.settings.lang==='id'?'Pilih topik latihan':'Choose practice topic'}</div>
+    <p class="text-sm text-secondary">${state.settings.lang==='id'?'Latihan adaptif dengan petunjuk bertahap.':'Adaptive practice with step-by-step hints.'}</p>
+  </div>
+  <div class="grid-2">
+    ${['addition','subtraction','multiplication','division','story','mixed'].map(tp=>`
+      <div class="module-card" onclick="startPractice('${tp}')">
+        <span class="module-emoji">${tp==='addition'?'➕':tp==='subtraction'?'➖':tp==='multiplication'?'✖️':tp==='division'?'➗':tp==='story'?'📖':'🔀'}</span>
+        <div class="module-title">${t(tp)}</div>
+      </div>
+    `).join('')}
+  </div>`;
+}
+let practiceState=null;
+function startPractice(topic){
+  practiceState={questions:generateQuestions(topic,5),idx:0,correct:0,topic};
+  currentView={type:'practice'};
+  renderPracticeQ();
+}
+function renderPracticeQ(){
+  const {questions,idx,correct,topic}=practiceState;
+  const q=questions[idx];
+  $('#main').innerHTML=`<div class="lesson-header">
+    <button class="back-btn" onclick="closeLesson()">←</button>
+    <div style="flex:1;">
+      <div class="lesson-title">${t(topic)}</div>
+      <div class="lesson-subtitle">${idx+1}/${questions.length} • ${t('score')}: ${correct}</div>
+    </div>
+  </div>
+  <div class="progress-bar mb-2">
+    <div class="progress-fill" style="width:${(idx/questions.length)*100}%"></div>
+  </div>
+  <div class="question-box">
+    <div class="question-text">${q.q}</div>
+    <div class="answer-grid">
+      ${q.options.map(opt=>`<button class="answer-btn" data-val="${opt}" onclick="practiceAnswer(this)">${q.format?q.format(opt):opt}</button>`).join('')}
+    </div>
+  </div>
+  <button class="btn btn-secondary btn-block mt-2" onclick="showHint()">💡 ${t('hint')}</button>`;
+}
+function practiceAnswer(btn){
+  const q=practiceState.questions[practiceState.idx];
+  const ok=String(btn.dataset.val)===String(q.ans);
+  $$('.answer-btn').forEach(b=>b.disabled=true);
+  if(ok){
+    btn.classList.add('correct');practiceState.correct++;
+    addXP(10);addStars(1);confetti();toast('🎉 '+t('correct'));
+  }else{
+    btn.classList.add('wrong');
+    $$('.answer-btn').forEach(b=>{if(String(b.dataset.val)===String(q.ans))b.classList.add('correct');});
+    toast('💡 '+t('explanation')+': '+q.ans);
+  }
+  setTimeout(()=>{
+    if(practiceState.idx+1<practiceState.questions.length){
+      practiceState.idx++;renderPracticeQ();
+    }else showPracticeResults();
+  },1600);
+}
+function showHint(){
+  toast('💡 '+(state.settings.lang==='id'?'Pikirkan langkah demi langkah':'Think step by step'),1800);
+}
+function showPracticeResults(){
+  const {correct,questions,topic}=practiceState;
+  const stars=Math.max(1,Math.floor(correct/2));addStars(stars);
+  $('#main').innerHTML=`<div class="card text-center" style="padding:32px;">
+    <div style="font-size:64px;">${correct===questions.length?'🏆':'👍'}</div>
+    <div class="fw-700 mt-3" style="font-size:22px;">${t('greatJob')}</div>
+    <div style="font-size:40px;margin:16px 0;color:var(--primary);font-weight:800;">${correct}/${questions.length}</div>
+    <div class="text-sm text-secondary">+${stars} ⭐</div>
+    <button class="btn btn-primary btn-block mt-4" onclick="startPractice('${topic}')">${t('playAgain')}</button>
+    <button class="btn btn-secondary btn-block mt-2" onclick="closeLesson()">${t('back')}</button>
+  </div>`;
+}
+
+/* ==================== PROFILE ==================== */
+function renderProfile(){
+  const badges=[
+    {name:'First Steps',emoji:'👶',earned:state.user.xp>0},
+    {name:'3 Streak',emoji:'🔥',earned:state.user.streak>=3},
+    {name:'10 Stars',emoji:'⭐',earned:state.user.stars>=10},
+    {name:'Level 2',emoji:'🎯',earned:state.user.level>=2},
+    {name:'Bond Master',emoji:'🔗',earned:!!state.progress.modules.numberBonds?.completed},
+    {name:'Bar Modeler',emoji:'📊',earned:!!state.progress.modules.barModel?.completed},
+    {name:'Math Wizard',emoji:'🧙',earned:state.user.level>=5},
+    {name:'Champion',emoji:'🏆',earned:Object.keys(state.progress.modules).length>=5}
+  ];
+  return `<h1 style="font-size:22px;margin-bottom:16px;">👤 ${t('profile')}</h1>
+  <div class="card text-center mb-2">
+    <div style="font-size:64px;">${state.user.avatar}</div>
+    <div class="fw-700 mt-2" style="font-size:20px;">${state.user.name}</div>
+    <div class="text-sm text-secondary">${t('level')} ${state.user.level} • ${state.user.xp} ${t('xp')}</div>
+  </div>
+  <div class="grid-3 mb-2">
+    <div class="card text-center"><div style="font-size:20px;">⭐</div><div class="fw-700">${state.user.stars}</div><div class="text-xs text-secondary">${t('stars')}</div></div>
+    <div class="card text-center"><div style="font-size:20px;">🔥</div><div class="fw-700">${state.user.streak}</div><div class="text-xs text-secondary">${t('streak')}</div></div>
+    <div class="card text-center"><div style="font-size:20px;">📚</div><div class="fw-700">${Object.keys(state.progress.modules).length}</div><div class="text-xs text-secondary">${t('complete')}</div></div>
+  </div>
+  <div class="section-title"><span>🏅 ${t('achievements')}</span></div>
+  <div class="card">
+    <div class="badge-grid">
+      ${badges.map(b=>`<div class="badge ${b.earned?'earned':''}"><div>${b.emoji}</div><div class="badge-name">${b.name}</div></div>`).join('')}
+    </div>
+  </div>
+  <div class="section-title"><span>⚙️ ${t('settings')}</span></div>
+  <div class="setting-item">
+    <div><div class="label">${t('language')}</div><div class="desc">${state.settings.lang==='id'?'Indonesia':'English'}</div></div>
+    <div class="flex gap-2">
+      <button class="btn ${state.settings.lang==='id'?'btn-primary':'btn-secondary'}" style="padding:8px 12px;min-height:36px;font-size:12px;" onclick="setLang('id')">ID</button>
+      <button class="btn ${state.settings.lang==='en'?'btn-primary':'btn-secondary'}" style="padding:8px 12px;min-height:36px;font-size:12px;" onclick="setLang('en')">EN</button>
+    </div>
+  </div>
+  <div class="setting-item">
+    <div><div class="label">🌙 ${t('darkMode')}</div></div>
+    <div class="toggle ${state.settings.theme==='dark'?'on':''}" onclick="toggleTheme()"></div>
+  </div>
+  <div class="setting-item">
+    <div><div class="label">🔊 ${t('sound')}</div></div>
+    <div class="toggle ${state.settings.sound?'on':''}" onclick="toggleSound()"></div>
+  </div>
+  <div class="setting-item">
+    <div><div class="label">✨ ${t('animations')}</div></div>
+    <div class="toggle ${state.settings.animations?'on':''}" onclick="toggleAnimations()"></div>
+  </div>
+  <div class="setting-item">
+    <div><div class="label">👤 ${t('avatar')}</div></div>
+    <div class="flex gap-2">
+      ${['🐻','🐼','🦊','🐰','🐯','🦁'].map(a=>`<button onclick="setAvatar('${a}')" style="font-size:20px;padding:4px 8px;background:${state.user.avatar===a?'var(--primary)':'var(--surface-2)'};border-radius:8px;border:none;cursor:pointer;min-height:36px;">${a}</button>`).join('')}
+    </div>
+  </div>
+  <div class="setting-item">
+    <div><div class="label">📝 ${t('name')}</div></div>
+    <input type="text" value="${state.user.name}" onchange="setName(this.value)" style="border:1px solid var(--border);background:var(--surface-2);padding:8px 12px;border-radius:8px;color:var(--text);font-family:inherit;font-size:14px;max-width:120px;width:120px;">
+  </div>
+  <button class="btn btn-secondary btn-block mt-3" style="color:var(--danger);" onclick="resetProgress()">🗑️ ${t('reset')}</button>`;
+}
+function setLang(l){state.settings.lang=l;save();updateNavLabels();render();}
+function toggleTheme(){state.settings.theme=state.settings.theme==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',state.settings.theme);save();render();}
+function toggleSound(){state.settings.sound=!state.settings.sound;save();render();}
+function toggleAnimations(){state.settings.animations=!state.settings.animations;save();render();}
+function setAvatar(a){state.user.avatar=a;save();render();}
+function setName(n){if(n.trim()){state.user.name=n.trim();save();render();}}
+function resetProgress(){
+  if(confirm(t('resetConfirm'))){
+    state=JSON.parse(JSON.stringify(defaultState));save();
+    document.documentElement.setAttribute('data-theme','light');
+    updateNavLabels();render();toast('✅');
+  }
+}
+
+/* ==================== NAV LABELS ==================== */
+function updateNavLabels(){
+  $$('[data-i18n]').forEach(el=>el.textContent=t(el.dataset.i18n));
+}
+
+/* ==================== FULLSCREEN ==================== */
+$('#fullscreen-btn').addEventListener('click',()=>{
+  if(!document.fullscreenElement)document.documentElement.requestFullscreen?.().catch(()=>toast('⚠️'));
+  else document.exitFullscreen?.();
+});
+
+/* ==================== INIT ==================== */
+function init(){
+  document.documentElement.setAttribute('data-theme',state.settings.theme);
+  updateNavLabels();updateHeader();checkStreak();
+  $$('.nav-item[data-tab]').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.tab)));
+  render();
+}
+init();
+</script>
+</body>
+</html>
