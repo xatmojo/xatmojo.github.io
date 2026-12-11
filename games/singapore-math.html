@@ -470,7 +470,7 @@ const modules={
   level3:{title:'visualMath',items:[
     {id:'numberBonds',emoji:'🔗',type:'bonds'},
     {id:'tenFrames',emoji:'🔟',type:'tenframe'},
-    {id:'partWhole',emoji:'🧩',type:'bonds'},
+    {id:'partWhole',emoji:'🧩',type:'ppw'},
     {id:'numberLine',emoji:'📏',type:'numberline'},
     {id:'barModel',emoji:'📊',type:'barmodel'}
   ]},
@@ -501,9 +501,10 @@ function renderLearn(){
 const tell=text=>later(()=>say(text),450);
 const lv3Say=id=>({
   fractions:L('Lingkaran dibagi empat. Berapa bagian yang terisi?','The circle has four parts. How many are filled?'),
-  numberBonds:L('Sepuluh sama dengan tiga tambah berapa?','Ten equals three plus what?'),
-  partWhole:L('Satu bagiannya tiga, keseluruhannya sepuluh. Berapa bagian yang lain?','One part is three, the whole is ten. What is the other part?'),
-  tenFrames:L('Ketuk kotak untuk mengisi sampai sepuluh','Tap the cells to fill up to ten'),
+  numberBonds:L(`${bond.whole} sama dengan ${bond.part} tambah berapa?`,`${bond.whole} equals ${bond.part} plus what?`),
+  partWhole:ppw.hide===2?L(`Bagian pertama ${ppw.a}, bagian kedua ${ppw.b}. Berapa keseluruhannya?`,`The parts are ${ppw.a} and ${ppw.b}. What is the whole?`)
+    :L(`Keseluruhannya ${ppw.a+ppw.b}, satu bagiannya ${ppw.hide?ppw.a:ppw.b}. Berapa bagian yang lain?`,`The whole is ${ppw.a+ppw.b} and one part is ${ppw.hide?ppw.a:ppw.b}. What is the other part?`),
+  tenFrames:L(`Sudah terisi ${tf.start}. Ketuk kotak kosong sampai sepuluh`,`${tf.start} are filled. Tap empty cells up to ten`),
   numberLine:L('Ketuk angka tujuh pada garis bilangan','Tap number seven on the number line'),
   barModel:L('Andi punya 15 kelereng. Budi punya 8 kelereng. Berapa selisihnya?','Andi has 15 marbles. Budi has 8. What is the difference?')
 })[id];
@@ -531,6 +532,7 @@ function getLessonContent(item){
     case 'chain':return chainLesson();
     case 'counting':return countingLesson();
     case 'bonds':return bondsLesson();
+    case 'ppw':return ppwLesson();
     case 'tenframe':return tenFrameLesson();
     case 'numberline':return numberLineLesson();
     case 'barmodel':return barModelLesson();
@@ -683,25 +685,32 @@ function numberAnswer(v,btn){
 }
 
 /* Number Bonds */
-let bondsInput='';
-function bondsLesson(){
-  bondsInput='';
+let bondsInput='',bond={whole:10,part:3,done:false,score:0};
+function newBond(){
+  let whole,part;
+  do{whole=rnd(5,20);part=rnd(1,whole-1);}while(whole===bond.whole&&part===bond.part);
+  bond={...bond,whole,part,done:false};bondsInput='';
+}
+function bondsLesson(next){
+  if(!next)bond.score=0;
+  newBond();
   return `<div class="card mb-2">
-    <div class="fw-700 mb-2">🔗 ${t('numberBonds')} — 10</div>
+    <div class="fw-700 mb-2">🔗 ${t('numberBonds')} — ${bond.whole}</div>
     <p class="text-sm text-secondary">${state.settings.lang==='id'?'Dua bagian digabung menjadi satu keseluruhan.':'Two parts make the whole.'}</p>
   </div>
   <div class="card">
     <svg viewBox="0 0 300 200" style="width:100%;height:200px;">
       <circle cx="150" cy="50" r="32" fill="var(--primary)"/>
-      <text x="150" y="58" text-anchor="middle" fill="white" font-size="22" font-weight="800">10</text>
+      <text x="150" y="58" text-anchor="middle" fill="white" font-size="22" font-weight="800">${bond.whole}</text>
       <line x1="130" y1="78" x2="85" y2="135" stroke="var(--border)" stroke-width="3"/>
       <line x1="170" y1="78" x2="215" y2="135" stroke="var(--border)" stroke-width="3"/>
       <circle cx="70" cy="160" r="32" fill="var(--secondary)"/>
-      <text x="70" y="168" text-anchor="middle" fill="white" font-size="22" font-weight="800">3</text>
+      <text x="70" y="168" text-anchor="middle" fill="white" font-size="22" font-weight="800">${bond.part}</text>
       <circle cx="230" cy="160" r="32" fill="var(--surface-2)" stroke="var(--primary)" stroke-width="3" stroke-dasharray="6,4"/>
       <text x="230" y="168" text-anchor="middle" fill="var(--primary)" font-size="22" font-weight="800">?</text>
     </svg>
-    <p class="text-center text-sm" style="margin-top:8px;">10 = 3 + ?</p>
+    <p class="text-center text-sm" style="margin-top:8px;">${bond.whole} = ${bond.part} + ?</p>
+    <p class="text-center text-xs text-secondary">${L('Benar','Correct')}: ${bond.score}</p>
     <div class="numpad">
       ${[1,2,3,4,5,6,7,8,9,0].map(n=>`<button class="numpad-btn" onclick="bondsAnswer(${n})">${n}</button>`).join('')}
       <button class="numpad-btn" onclick="bondsClear()">⌫</button>
@@ -710,20 +719,64 @@ function bondsLesson(){
   </div>`;
 }
 function bondsAnswer(n){
-  const d=$('#bonds-display');if(!d||bondsInput==='7')return;
-  bondsInput=String(n);d.textContent=bondsInput;
-  if(n===7){sfx(true);tell(L('Benar! Tiga tambah tujuh sama dengan sepuluh','Correct! Three plus seven equals ten'));d.textContent='7 ✓';d.style.color='var(--success)';markComplete(currentView.id);confetti();toast('🎉 '+t('correct'));}
-  else{sfx(false);tell(L('Belum tepat, coba lagi','Not quite, try again'));d.style.color='var(--danger)';later(()=>{bondsInput='';d.textContent='?';d.style.color='var(--primary)';},800);}
+  const d=$('#bonds-display');if(!d||bond.done)return;
+  const ans=bond.whole-bond.part;
+  bondsInput=(bondsInput.length<String(ans).length?bondsInput:'')+n;
+  d.textContent=bondsInput;d.style.color='var(--primary)';
+  if(bondsInput.length<String(ans).length){playBeep();return;}
+  if(Number(bondsInput)===ans){
+    bond.done=true;bond.score++;d.textContent=ans+' ✓';d.style.color='var(--success)';
+    sfx(true);markComplete(currentView.id);addStars(1);confetti();toast('🎉 '+t('correct'));
+    const id=currentView.id;
+    sayThen(L(`Benar! ${bond.part} tambah ${ans} sama dengan ${bond.whole}`,`Correct! ${bond.part} plus ${ans} equals ${bond.whole}`),()=>{
+      $('#lesson-content').innerHTML=bondsLesson(true);say(lv3Say(id));
+    });
+  }else{
+    sfx(false);tell(L('Belum tepat, coba lagi','Not quite, try again'));d.style.color='var(--danger)';bondsInput='';
+  }
 }
 function bondsClear(){
-  if(bondsInput==='7')return;
+  if(bond.done)return;
   bondsInput='';
   const d=$('#bonds-display');if(d)d.textContent=bondsInput||'?';
 }
 
+/* Part-Part-Whole */
+let ppw={a:0,b:0,hide:2,done:false,score:0};
+function ppwLesson(next){
+  let a,b;do{a=rnd(1,10);b=rnd(1,10);}while(a===ppw.a&&b===ppw.b);
+  // 0 = bagian pertama dicari, 1 = bagian kedua, 2 = keseluruhan
+  ppw={a,b,hide:rnd(0,2),done:false,score:next?ppw.score:0};
+  const v=[a,b,a+b],show=i=>ppw.hide===i?'?':v[i],ans=v[ppw.hide];
+  const box=(i,bg,label,flex)=>`<div style="flex:${flex};min-width:56px;background:${bg};color:#fff;border-radius:10px;padding:10px 4px;text-align:center">
+    <div class="text-xs">${label}</div><div class="ppw-v" data-i="${i}" style="font-size:28px;font-weight:800">${show(i)}</div></div>`;
+  const dot=(n,c,hidden)=>hidden?'':`<i style="display:inline-block;width:14px;height:14px;margin:2px;border-radius:50%;background:${c}"></i>`.repeat(n);
+  return `<div class="card mb-2"><div class="fw-700 mb-2">${ppw.hide===2?L('Gabungkan kedua bagian. Berapa keseluruhannya?','Join the parts. What is the whole?'):L('Berapa bagian yang belum diketahui?','What is the missing part?')}</div>
+    <div class="text-xs text-secondary">${L('Benar','Correct')}: ${ppw.score}</div></div>
+  <div class="card">
+    <div class="flex mb-2">${box(2,'var(--primary-dark)',L('Keseluruhan','Whole'),1)}</div>
+    <div class="flex gap-2">${box(0,'#db2777',L('Bagian','Part'),a)}${box(1,'#059669',L('Bagian','Part'),b)}</div>
+    <div class="text-center mt-3">${dot(a,'#db2777',ppw.hide===0)}${dot(b,'#059669',ppw.hide===1)}</div>
+    <div class="answer-grid mt-3">${opts(ans).map(n=>`<button class="answer-btn" onclick="ppwAnswer(${n},this)">${n}</button>`).join('')}</div>
+  </div>`;
+}
+function ppwAnswer(n,btn){
+  if(ppw.done)return;
+  const {a,b,hide}=ppw,ans=[a,b,a+b][hide];
+  if(n!==ans){btn.classList.add('wrong');btn.disabled=true;sfx(false);tell(L('Belum tepat, coba lagi','Not quite, try again'));return;}
+  ppw.done=true;ppw.score++;btn.classList.add('correct');sfx(true);
+  $(`.ppw-v[data-i="${hide}"]`).textContent=ans;
+  markComplete('partWhole');addStars(1);confetti();
+  sayThen(L(`Benar! ${a} tambah ${b} sama dengan ${a+b}`,`Correct! ${a} plus ${b} equals ${a+b}`),()=>{
+    $('#lesson-content').innerHTML=ppwLesson(true);say(lv3Say('partWhole'));
+  });
+}
+
 /* Ten Frame */
-function tenFrameLesson(){
-  const filled=6;
+let tf={start:6,done:false,score:0};
+function tenFrameLesson(next){
+  let filled;do filled=rnd(1,9);while(filled===tf.start);
+  tf={start:filled,done:false,score:next?tf.score:0};
   return `<div class="card mb-2">
     <div class="fw-700 mb-2">🔟 ${t('tenFrames')}</div>
     <p class="text-sm text-secondary">${state.settings.lang==='id'?'Ketuk kotak untuk mengisi hingga 10.':'Tap cells to fill up to 10.'}</p>
@@ -736,12 +789,14 @@ function tenFrameLesson(){
       <div style="font-size:24px;font-weight:800;color:var(--primary);" id="tf-count">${filled}</div>
       <div class="text-xs text-secondary">${state.settings.lang==='id'?'terisi':'filled'}</div>
     </div>
+    <div class="text-center text-xs text-secondary mt-2">${L('Benar','Correct')}: ${tf.score}</div>
     <button class="btn btn-primary btn-block mt-3" onclick="checkTenFrame()">${t('check')}</button>
   </div>`;
 }
 function attachTenFrameEvents(){
   $$('.tf-cell').forEach(cell=>{
     cell.addEventListener('click',()=>{
+      if(tf.done)return;
       cell.classList.toggle('filled');
       cell.textContent=cell.classList.contains('filled')?'●':'';
       const n=$$('.tf-cell.filled').length;
@@ -750,9 +805,16 @@ function attachTenFrameEvents(){
   });
 }
 function checkTenFrame(){
+  if(tf.done)return;
   const n=$$('.tf-cell.filled').length;
-  if(n===10){sfx(true);tell(L('Hebat! Sepuluh kotak sudah terisi','Great! All ten cells are filled'));markComplete('tenFrames');confetti();toast('🎉 Perfect!');}
-  else sfx(false),tell(L(`Terisi ${n}. Butuh ${10-n} lagi`,`${n} filled. Need ${10-n} more`)),toast(state.settings.lang==='id'?`Butuh ${10-n} lagi!`:`Need ${10-n} more!`);
+  if(n<10){
+    sfx(false);tell(L(`Terisi ${n}. Butuh ${10-n} lagi`,`${n} filled. Need ${10-n} more`));
+    toast(L(`Butuh ${10-n} lagi!`,`Need ${10-n} more!`));return;
+  }
+  tf.done=true;tf.score++;sfx(true);markComplete('tenFrames');addStars(1);confetti();toast('🎉 '+t('correct'));
+  sayThen(L(`Hebat! ${tf.start} tambah ${10-tf.start} sama dengan 10`,`Great! ${tf.start} plus ${10-tf.start} equals 10`),()=>{
+    $('#lesson-content').innerHTML=tenFrameLesson(true);attachTenFrameEvents();say(lv3Say('tenFrames'));
+  });
 }
 
 /* Number Line */
