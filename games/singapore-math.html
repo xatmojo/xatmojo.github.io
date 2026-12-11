@@ -1516,212 +1516,304 @@ function gameResult(ok,answer,next){
   sayThen((ok?L('Benar! ','Correct! '):L('Belum tepat. ','Not quite. '))+L(`Jawabannya ${answer}`,`The answer is ${answer}`),next);
 }
 
-/* Game 1: Number Bonds */
-function startBondsGame(){
-  const target=[10,15,20,12][Math.floor(Math.random()*4)];
-  const a=Math.floor(Math.random()*(target-2))+1;
-  const b=target-a;
+/* Ronde permainan: 10 soal, skor, progres, bantuan saat salah, layar hasil */
+let gr=null;
+function runRound(cfg){stopAll();gr={...cfg,i:0,score:0,streak:0,best:0,lv:1,lock:false};grRender();}
+function grRender(){
+  const q=gr.q=gr.gen(gr.lv,gr.i);gr.lock=false;
   $('#main').innerHTML=`<div class="lesson-header">
     <button class="back-btn" onclick="closeLesson()">←</button>
-    <div style="flex:1;"><div class="lesson-title">🔗 Number Bonds</div></div>
+    <div style="flex:1;"><div class="lesson-title">${gr.title}</div>
+      <div class="lesson-subtitle">${gr.i+1}/10 • ${t('score')}: ${gr.score}${gr.streak>1?' • 🔥 '+gr.streak:''}</div></div>
   </div>
-  <div class="card text-center mb-2">
-    <svg viewBox="0 0 300 180" style="width:100%;height:180px;">
-      <circle cx="150" cy="40" r="28" fill="var(--primary)"/>
-      <text x="150" y="48" text-anchor="middle" fill="white" font-size="20" font-weight="800">${target}</text>
-      <line x1="130" y1="65" x2="85" y2="115" stroke="var(--border)" stroke-width="3"/>
-      <line x1="170" y1="65" x2="215" y2="115" stroke="var(--border)" stroke-width="3"/>
-      <circle cx="70" cy="140" r="28" fill="var(--secondary)"/>
-      <text x="70" y="148" text-anchor="middle" fill="white" font-size="20" font-weight="800">${a}</text>
-      <circle cx="230" cy="140" r="28" fill="var(--surface-2)" stroke="var(--primary)" stroke-width="3" stroke-dasharray="5,3"/>
-      <text x="230" y="148" text-anchor="middle" fill="var(--primary)" font-size="20" font-weight="800">?</text>
-    </svg>
-  </div>
-  <div class="answer-grid">
-    ${[b-1,b,b+1,b+2].sort(()=>Math.random()-.5).map(n=>`<button class="answer-btn" onclick="gameBondsAns(${n},${b},this)">${n}</button>`).join('')}
-  </div>`;
-  askGame(L(`${target} sama dengan ${a} tambah berapa?`,`${target} equals ${a} plus what?`));
+  <div class="progress-bar mb-2"><div class="progress-fill" style="width:${gr.i*10}%"></div></div>
+  <div class="card text-center mb-2">${q.html}<div id="gr-help"></div></div>
+  <div class="answer-grid">${q.options.map(n=>`<button class="answer-btn" data-val="${n}" onclick="grAnswer(${n},this)">${n}</button>`).join('')}</div>
+  <button class="btn btn-secondary btn-block mt-3" onclick="say(gameQ)">🔊 ${L('Dengarkan soal','Hear the question')}</button>`;
+  gameQ=q.say;later(()=>say(gameQ),300);
 }
-function gameBondsAns(n,correct,btn){
-  $$('.answer-btn').forEach(b=>b.disabled=true);
-  if(n===correct){btn.classList.add('correct');sfx(true);addXP(15);addStars(1);confetti();toast('🎉 +15 XP');gameResult(true,correct,startBondsGame);}
-  else{btn.classList.add('wrong');sfx(false);$$('.answer-btn').forEach(b=>{if(parseInt(b.textContent)===correct)b.classList.add('correct');});gameResult(false,correct,startBondsGame);}
+function grAnswer(n,btn){
+  if(gr.lock)return;gr.lock=true;
+  const q=gr.q,ok=n===q.ans;
+  $$('.answer-btn').forEach(x=>{x.disabled=true;if(+x.dataset.val===q.ans)x.classList.add('correct');});
+  if(ok){gr.score++;gr.streak++;gr.best=Math.max(gr.best,gr.streak);sfx(true);addXP(10);addStars(1);confetti();if(gr.streak>=2)gr.lv=Math.min(3,gr.lv+1);}
+  else{btn.classList.add('wrong');gr.streak=0;gr.lv=Math.max(1,gr.lv-1);sfx(false);$('#gr-help').innerHTML=q.help||'';}
+  const next=()=>{if(++gr.i<10)grRender();else grEnd();};
+  sayThen((ok?L('Benar! ','Correct! '):L('Belum tepat. ','Not quite. '))+q.praise,()=>later(next,ok?0:1500));
+}
+function grEnd(){
+  const {score,best,type,done}=gr;
+  if(score>=7&&done)markComplete(done);
+  $('#main').innerHTML=`<div class="card text-center" style="padding:32px;">
+    <div style="font-size:64px;">${score===10?'🏆':score>=7?'🎉':'💪'}</div>
+    <div class="fw-700 mt-3" style="font-size:22px;">${score>=7?t('greatJob'):L('Terus berlatih!','Keep practising!')}</div>
+    <div style="font-size:40px;margin:16px 0;color:var(--primary);font-weight:800;">${score}/10</div>
+    <div class="text-sm text-secondary">${L('Beruntun terbaik','Best streak')}: 🔥 ${best}</div>
+    <button class="btn btn-primary btn-block mt-4" onclick="startGame('${type}')">${t('playAgain')}</button>
+    <button class="btn btn-secondary btn-block mt-2" onclick="closeLesson()">${t('back')}</button>
+  </div>`;
+  tell(L(`Selesai! Kamu benar ${score} dari 10`,`Done! You got ${score} out of 10`));
+}
+const pickOpts=(ans,traps)=>opts(ans,shuffle([...new Set(traps)].filter(v=>v!==ans&&v>=0)).slice(0,2));
+
+/* Game 1: Number Bonds — bagian atau keseluruhan yang hilang */
+function bondSVG(whole,a,b,hide){
+  const c=(x,y,v,main,h)=>`<circle cx="${x}" cy="${y}" r="30" fill="${h?'var(--surface-2)':main?'var(--primary)':'var(--secondary)'}" ${h?'stroke="var(--accent)" stroke-width="3" stroke-dasharray="5,3"':''}/>
+    <text x="${x}" y="${y+8}" text-anchor="middle" fill="${h?'var(--accent)':'#fff'}" font-size="22" font-weight="800">${h?'?':v}</text>`;
+  return `<svg viewBox="0 0 300 180" style="width:100%;max-width:340px;height:auto">
+    <line x1="150" y1="44" x2="70" y2="136" stroke="var(--border)" stroke-width="4"/><line x1="150" y1="44" x2="230" y2="136" stroke="var(--border)" stroke-width="4"/>
+    ${c(150,44,whole,true,hide==='w')}${c(70,136,a,false,hide==='a')}${c(230,136,b,false,hide==='b')}</svg>`;
+}
+function startBondsGame(){
+  runRound({type:'bonds',done:'numberBonds',title:'🔗 Number Bonds',gen:lv=>{
+    const whole=lv===1?rnd(5,10):lv===2?rnd(8,20):rnd(15,50),a=rnd(1,whole-1),b=whole-a;
+    const hide=lv>1&&Math.random()<.3?'w':Math.random()<.5?'a':'b',ans=hide==='w'?whole:hide==='a'?a:b,known=hide==='a'?b:a;
+    const say=hide==='w'?L(`${a} tambah ${b} sama dengan berapa?`,`${a} plus ${b} makes what?`):L(`${whole} sama dengan ${known} tambah berapa?`,`${whole} equals ${known} plus what?`);
+    return{html:`<div class="text-sm text-secondary">${hide==='w'?L('Berapa keseluruhannya?','What is the whole?'):L('Berapa bagian yang hilang?','What is the missing part?')}</div>${bondSVG(whole,a,b,hide)}`,
+      say,ans,options:pickOpts(ans,hide==='w'?[Math.abs(a-b),whole+1,whole-1]:[whole+known,whole,ans+1,ans-1]),
+      praise:L(`${a} dan ${b} membentuk ${whole}`,`${a} and ${b} make ${whole}`),
+      help:`<div class="text-sm text-secondary mt-2">${hide==='w'?L(`Bagian + bagian = keseluruhan: ${a} + ${b}`,`Part + part = whole: ${a} + ${b}`):L(`Keseluruhan − bagian = bagian lain: ${whole} − ${known}`,`Whole − part = other part: ${whole} − ${known}`)}</div>`};
+  }});
 }
 
-/* Game 2: Speed */
-let speedScore=0,speedTime=60,speedTimer=null;
+/* Game 3: Missing Number — pola naik, turun, dan kelipatan */
+function startMissingGame(){
+  runRound({type:'missing',done:'patterns',title:'❓ Missing Number',gen:lv=>{
+    const kinds=lv===1?['up']:lv===2?['up','down','ten']:['up','down','ten','double'],kind=kinds[rnd(0,kinds.length-1)];
+    let seq,rule;
+    if(kind==='double'){const a=rnd(1,4);seq=[0,1,2,3,4].map(i=>a*2**i);rule=L('Setiap angka dikali 2','Each number doubles');}
+    else{const step=kind==='ten'?10:rnd(1,lv===1?3:5),dir=kind==='down'?-1:1,start=dir>0?rnd(0,kind==='ten'?9:10):rnd(4*step+1,4*step+20);
+      seq=[0,1,2,3,4].map(i=>start+dir*i*step);rule=dir>0?L(`Setiap langkah tambah ${step}`,`Add ${step} each time`):L(`Setiap langkah kurang ${step}`,`Take away ${step} each time`);}
+    const m=rnd(1,4),ans=seq[m],diff=seq[1]-seq[0];
+    return{html:`<div class="text-sm text-secondary mb-3">${L('Lengkapi pola angka','Complete the pattern')}</div>
+      <div style="font-size:30px;font-weight:800;color:var(--primary);display:flex;justify-content:center;gap:12px;flex-wrap:wrap;">${seq.map((n,i)=>i===m?'<span style="color:var(--accent);">?</span>':`<span>${n}</span>`).join('<span style="color:var(--text-secondary)">,</span>')}</div>`,
+      say:L('Angka berapa yang hilang? ','Which number is missing? ')+seq.map((v,i)=>i===m?L('kosong','blank'):v).join(', '),
+      ans,options:pickOpts(ans,[ans+1,ans-1,seq[m-1]+1,ans+diff,ans-diff,seq[m-1]*2]),
+      praise:L(`Angkanya ${ans}. ${rule}`,`It is ${ans}. ${rule}`),help:`<div class="text-sm fw-700 mt-2" style="color:var(--accent)">💡 ${rule}</div>`};
+  }});
+}
+
+/* Game 2: Speed — 60 detik, makin sulit seiring skor, salah = −3 detik */
+let speedScore=0,speedTime=60,speedTimer=null,speedLock=false;
 function startSpeedGame(){
-  speedScore=0;speedTime=60;
+  stopAll();speedScore=0;speedTime=60;
   $('#main').innerHTML=`<div class="lesson-header">
-    <button class="back-btn" onclick="endSpeed()">←</button>
-    <div style="flex:1;"><div class="lesson-title">⚡ Speed Math</div></div>
-    <div style="text-align:right;">
-      <div class="fw-700" id="speed-score" style="color:var(--primary);">0</div>
-      <div class="text-xs text-secondary">${t('score')}</div>
-    </div>
+    <button class="back-btn" onclick="closeLesson()">←</button>
+    <div style="flex:1;"><div class="lesson-title">⚡ Speed Math</div><div class="lesson-subtitle">${L('Rekor','Best')}: ${state.progress.games.speedBest||0}</div></div>
+    <div style="text-align:right;"><div class="fw-700" id="speed-score" style="color:var(--primary);font-size:22px">0</div><div class="text-xs text-secondary">${t('score')}</div></div>
   </div>
-  <div class="card text-center mb-2"><div class="text-sm">⏱️ <span id="speed-time">60</span>s</div></div>
+  <div class="card mb-2"><div class="flex-between text-sm fw-700 mb-2"><span>⏱️ <span id="speed-time">60</span>s</span><span class="text-xs text-secondary">${L('Salah = −3 detik','Wrong = −3 s')}</span></div>
+    <div class="progress-bar"><div class="progress-fill" id="speed-bar" style="width:100%;transition:width 1s linear"></div></div></div>
   <div id="speed-q-area"></div>`;
   nextSpeedQ();
-  clearInterval(speedTimer);
-  speedTimer=setInterval(()=>{
-    speedTime--;
-    const el=$('#speed-time');if(el)el.textContent=speedTime;
-    if(speedTime<=0)endSpeed();
-  },1000);
+  speedTimer=setInterval(()=>{speedTime--;speedTick();if(speedTime<=0)endSpeed();},1000);
+}
+function speedTick(){
+  const el=$('#speed-time');if(el)el.textContent=Math.max(0,speedTime);
+  const bar=$('#speed-bar');if(bar){bar.style.width=Math.max(0,speedTime)/60*100+'%';bar.style.background=speedTime<=10?'var(--danger)':'';}
 }
 function nextSpeedQ(){
-  const a=Math.floor(Math.random()*20)+1,b=Math.floor(Math.random()*20)+1;
-  const op=Math.random()>.5?'+':'−';
-  const hi=Math.max(a,b),lo=Math.min(a,b),ans=op==='+'?a+b:hi-lo;
-  const choices=opts(ans);
-  const area=$('#speed-q-area');if(!area)return;
+  const area=$('#speed-q-area');if(!area)return;speedLock=false;
+  const top=speedScore<5?10:speedScore<12?20:50,add=Math.random()<.5;
+  let a=rnd(1,top),b=rnd(1,top);if(!add&&b>a)[a,b]=[b,a];
+  const ans=add?a+b:a-b;
   area.innerHTML=`<div class="question-box">
-    <div class="question-text">${op==='+'?a:hi} ${op} ${op==='+'?b:lo} = ?</div>
-    <div class="answer-grid">
-      ${choices.map(n=>`<button class="answer-btn" onclick="speedAns(${n},${ans},this)">${n}</button>`).join('')}
-    </div>
+    <div class="question-text" style="font-size:38px">${a} ${add?'+':'−'} ${b} = ?</div>
+    <div class="answer-grid">${pickOpts(ans,[add?Math.abs(a-b):a+b,ans+10,ans-10,ans+1,ans-1,ans+2]).map(n=>`<button class="answer-btn" data-val="${n}" onclick="speedAns(${n},${ans},this)">${n}</button>`).join('')}</div>
   </div>`;
-  say(op==='+'?L(`${a} tambah ${b}`,`${a} plus ${b}`):L(`${hi} kurang ${lo}`,`${hi} minus ${lo}`));
 }
 function speedAns(n,correct,btn){
-  $$('#speed-q-area .answer-btn').forEach(b=>b.disabled=true);
-  if(n===correct){btn.classList.add('correct');sfx(true);speedScore++;const el=$('#speed-score');if(el)el.textContent=speedScore;addXP(3);later(nextSpeedQ,300);}
-  else{btn.classList.add('wrong');sfx(false);$$('#speed-q-area .answer-btn').forEach(b=>{if(parseInt(b.textContent)===correct)b.classList.add('correct');});later(nextSpeedQ,800);}
+  if(speedLock||speedTime<=0)return;speedLock=true;
+  $$('#speed-q-area .answer-btn').forEach(b=>{b.disabled=true;if(+b.dataset.val===correct)b.classList.add('correct');});
+  if(n===correct){btn.classList.add('correct');sfx(true);speedScore++;const el=$('#speed-score');if(el)el.textContent=speedScore;addXP(3);later(nextSpeedQ,250);}
+  else{btn.classList.add('wrong');sfx(false);speedTime=Math.max(0,speedTime-3);speedTick();toast('−3s',900);if(speedTime<=0)endSpeed();else later(nextSpeedQ,700);}
 }
 function endSpeed(){
   stopAll();sfx(true);
-  const stars=Math.floor(speedScore/3);addStars(stars);
+  const prev=state.progress.games.speedBest||0,record=speedScore>prev;
+  if(record){state.progress.games.speedBest=speedScore;save();}
+  const stars=Math.min(5,Math.floor(speedScore/4));addStars(stars);
   $('#main').innerHTML=`<div class="card text-center" style="padding:32px;">
-    <div style="font-size:56px;">⏱️</div>
-    <div class="fw-700 mt-3" style="font-size:20px;">${t('complete')}</div>
+    <div style="font-size:56px;">${record?'🏆':'⏱️'}</div>
+    <div class="fw-700 mt-3" style="font-size:20px;">${record?L('Rekor baru!','New record!'):L('Waktu habis!','Time is up!')}</div>
     <div style="font-size:40px;margin:16px 0;color:var(--primary);font-weight:800;">${speedScore}</div>
-    <div class="text-sm text-secondary">${t('score')} • +${stars} ⭐</div>
+    <div class="text-sm text-secondary">${L('Rekor','Best')}: ${Math.max(prev,speedScore)} • +${stars} ⭐</div>
     <button class="btn btn-primary btn-block mt-4" onclick="startGame('speed')">${t('playAgain')}</button>
     <button class="btn btn-secondary btn-block mt-2" onclick="closeLesson()">${t('back')}</button>
   </div>`;
-  tell(L(`Waktu habis. Skor kamu ${speedScore}`,`Time is up. Your score is ${speedScore}`));
+  tell(record?L(`Rekor baru! Skor kamu ${speedScore}`,`New record! Your score is ${speedScore}`):L(`Waktu habis. Skor kamu ${speedScore}`,`Time is up. Your score is ${speedScore}`));
 }
 
-/* Game 3: Missing Number */
-function startMissingGame(){
-  const start=Math.floor(Math.random()*10)+1;
-  const step=Math.floor(Math.random()*5)+1;
-  const seq=[start,start+step,start+2*step,start+3*step];
-  const mIdx=rnd(0,3),correct=seq[mIdx];
-  $('#main').innerHTML=`<div class="lesson-header">
-    <button class="back-btn" onclick="closeLesson()">←</button>
-    <div style="flex:1;"><div class="lesson-title">❓ Missing Number</div></div>
-  </div>
-  <div class="card text-center mb-2">
-    <div class="text-sm text-secondary mb-3">${state.settings.lang==='id'?'Lengkapi pola angka':'Complete the pattern'}</div>
-    <div style="font-size:32px;font-weight:800;color:var(--primary);display:flex;justify-content:center;gap:12px;flex-wrap:wrap;">
-      ${seq.map((n,i)=>i===mIdx?'<span style="color:var(--accent);">?</span>':`<span>${n}</span>`).join('')}
-    </div>
-  </div>
-  <div class="answer-grid">
-    ${[correct-1,correct,correct+1,correct+2].sort(()=>Math.random()-.5).map(n=>`<button class="answer-btn" onclick="missingAns(${n},${correct},this)">${n}</button>`).join('')}
-  </div>`;
-  askGame(L('Angka berapa yang hilang? ','Which number is missing? ')+seq.map((v,i)=>i===mIdx?L('kosong','blank'):v).join(', '));
-}
-function missingAns(n,correct,btn,next=startMissingGame){
-  $$('.answer-btn').forEach(b=>b.disabled=true);
-  if(n===correct){btn.classList.add('correct');sfx(true);addXP(15);addStars(1);confetti();toast('🎉 +15 XP');gameResult(true,correct,next);}
-  else{btn.classList.add('wrong');sfx(false);$$('.answer-btn').forEach(b=>{if(parseInt(b.textContent)===correct)b.classList.add('correct');});gameResult(false,correct,next);}
-}
-
-/* Game 4: Multiplication */
+/* Game 4: Multiplication Quest: ronde 10 soal, tabel bisa dipilih, gambar susunan saat salah */
+let mq=null;
 function startMultGame(){
-  const a=Math.floor(Math.random()*8)+2,b=Math.floor(Math.random()*8)+2;
-  const correct=a*b;
+  stopAll();currentView={type:'game',gameType:'mult'};
   $('#main').innerHTML=`<div class="lesson-header">
     <button class="back-btn" onclick="closeLesson()">←</button>
-    <div style="flex:1;"><div class="lesson-title">🎯 Multiplication Quest</div></div>
+    <div style="flex:1;"><div class="lesson-title">🎯 Multiplication Quest</div><div class="lesson-subtitle">${L('Pilih perkalian','Choose a times table')}</div></div>
   </div>
+  <div class="grid-3">${['mix',2,3,4,5,6,7,8,9,10].map(v=>`<button class="answer-btn" style="padding:14px" onclick="mqStart('${v}')">${v==='mix'?'🎲 '+L('Acak','Mix'):'× '+v}</button>`).join('')}</div>`;
+  tell(L('Pilih tabel perkalian yang mau dilatih','Choose a times table to practise'));
+}
+function mqStart(tab){
+  stopAll();
+  const pairs=[];
+  if(tab==='mix'){for(let a=2;a<=10;a++)for(let b=2;b<=10;b++)pairs.push([a,b]);}else for(let b=1;b<=10;b++)pairs.push([+tab,b]);
+  mq={tab,qs:shuffle(pairs).slice(0,10).map(([a,b])=>tab!=='mix'&&Math.random()<.5?[b,a]:[a,b]),i:0,score:0,streak:0,best:0,lock:false};
+  mqRender();
+}
+const arrayDots=(a,b)=>`<div style="display:inline-grid;grid-template-columns:repeat(${b},12px);gap:4px;padding:8px;border:2px dashed var(--border);border-radius:10px">${'<i style="width:12px;height:12px;border-radius:50%;background:var(--primary)"></i>'.repeat(a*b)}</div>`;
+function mqRender(){
+  const [a,b]=mq.qs[mq.i],ans=a*b;
+  const near=[a*(b+1),a*(b-1),(a+1)*b,(a-1)*b,a+b].filter(v=>v>0&&v!==ans);
+  mq.ans=ans;mq.lock=false;
+  $('#main').innerHTML=`<div class="lesson-header">
+    <button class="back-btn" onclick="startMultGame()">←</button>
+    <div style="flex:1;"><div class="lesson-title">🎯 Multiplication Quest</div>
+      <div class="lesson-subtitle">${mq.i+1}/${mq.qs.length} • ${t('score')}: ${mq.score} ${mq.streak>1?'• 🔥 '+mq.streak:''}</div></div>
+  </div>
+  <div class="progress-bar mb-2"><div class="progress-fill" style="width:${mq.i/mq.qs.length*100}%"></div></div>
   <div class="card text-center mb-2">
     <div style="font-size:40px;font-weight:800;color:var(--primary);">${a} × ${b} = ?</div>
+    <div id="mq-help" class="mt-2"></div>
   </div>
-  <div class="answer-grid">
-    ${opts(correct,[correct+a,correct-b]).map(n=>`<button class="answer-btn" onclick="missingAns(${n},${correct},this,startMultGame)">${n}</button>`).join('')}
+  <div class="answer-grid">${opts(ans,shuffle([...new Set(near)]).slice(0,3)).map(n=>`<button class="answer-btn" data-val="${n}" onclick="mqAnswer(${n},this)">${n}</button>`).join('')}</div>
+  <button class="btn btn-secondary btn-block mt-3" onclick="say(gameQ)">🔊 ${L('Dengarkan soal','Hear the question')}</button>`;
+  gameQ=L(`${a} kali ${b} sama dengan berapa?`,`What is ${a} times ${b}?`);later(()=>say(gameQ),300);
+}
+function mqAnswer(n,btn){
+  if(mq.lock)return;mq.lock=true;
+  const [a,b]=mq.qs[mq.i],ok=n===mq.ans;
+  $$('.answer-btn').forEach(x=>{x.disabled=true;if(+x.dataset.val===mq.ans)x.classList.add('correct');});
+  if(ok){mq.score++;mq.streak++;mq.best=Math.max(mq.best,mq.streak);sfx(true);addXP(10+Math.min(mq.streak,5));addStars(1);confetti();}
+  else{btn.classList.add('wrong');mq.streak=0;sfx(false);
+    $('#mq-help').innerHTML=`<div class="text-sm text-secondary mb-2">${L(`${a} baris, tiap baris ${b}`,`${a} rows of ${b}`)}</div>${arrayDots(a,b)}`;}
+  const next=()=>{if(++mq.i<mq.qs.length)mqRender();else mqEnd();};
+  sayThen((ok?L('Benar! ','Correct! '):L('Belum tepat. ','Not quite. '))+L(`${a} kali ${b} sama dengan ${mq.ans}`,`${a} times ${b} is ${mq.ans}`),()=>later(next,ok?0:1200));
+}
+function mqEnd(){
+  const {score,qs,best,tab}=mq,all=score===qs.length;
+  if(score>=7)markComplete('multiplication');
+  $('#main').innerHTML=`<div class="card text-center" style="padding:32px;">
+    <div style="font-size:64px;">${all?'🏆':score>=7?'🎉':'💪'}</div>
+    <div class="fw-700 mt-3" style="font-size:22px;">${score>=7?t('greatJob'):L('Terus berlatih!','Keep practising!')}</div>
+    <div style="font-size:40px;margin:16px 0;color:var(--primary);font-weight:800;">${score}/${qs.length}</div>
+    <div class="text-sm text-secondary">${L('Beruntun terbaik','Best streak')}: 🔥 ${best}</div>
+    <button class="btn btn-primary btn-block mt-4" onclick="mqStart('${tab}')">${t('playAgain')}</button>
+    <button class="btn btn-secondary btn-block mt-2" onclick="startMultGame()">${L('Pilih tabel lain','Choose another table')}</button>
   </div>`;
-  askGame(L(`${a} kali ${b} sama dengan berapa?`,`What is ${a} times ${b}?`));
+  tell(L(`Selesai! Kamu benar ${score} dari ${qs.length}`,`Done! You got ${score} out of ${qs.length}`));
 }
 
 /* ==================== BAR MODEL BUILDER ==================== */
-let barBars=[],barMode='comparison';
+// Bagian-Keseluruhan: satu batang dibagi beberapa bagian. Perbandingan: dua batang sejajar, selisihnya ditandai.
+// Tantangan: anak membangun model dari soal cerita, lalu menjawab.
+const BAR_COLORS=['#6366f1','#ec4899','#10b981','#f59e0b'];
+let bb=null;
 function openBarBuilder(){
-  currentView={type:'builder'};
-  barBars=[
-    {value:15,color:'#6366f1',label:'A'},
-    {value:8,color:'#a78bfa',label:'B'}
-  ];
-  barMode='comparison';
-  renderBarBuilder();
-}
-function renderBarBuilder(){
-  const total=barBars.reduce((s,b)=>s+b.value,0);
-  const max=Math.max(...barBars.map(b=>b.value),1);
-  const min=Math.min(...barBars.map(b=>b.value)),diff=max-min;
-  $('#main').innerHTML=`<div class="lesson-header">
-    <button class="back-btn" onclick="closeLesson()">←</button>
-    <div style="flex:1;">
-      <div class="lesson-title">📊 Bar Model Builder</div>
-      <div class="lesson-subtitle">${state.settings.lang==='id'?'Interaktif':'Interactive'}</div>
-    </div>
-  </div>
-  <div class="card mb-2">
-    <div class="flex gap-2">
-      <button class="btn ${barMode==='comparison'?'btn-primary':'btn-secondary'}" style="flex:1;font-size:12px;padding:8px;min-height:40px;" onclick="setBarMode('comparison')">Comparison</button>
-      <button class="btn ${barMode==='partwhole'?'btn-primary':'btn-secondary'}" style="flex:1;font-size:12px;padding:8px;min-height:40px;" onclick="setBarMode('partwhole')">Part-Whole</button>
-    </div>
-  </div>
-  <div class="card">
-    ${barBars.map((b,i)=>`
-      <div class="mb-2">
-        <div class="flex-between mb-2">
-          <span class="fw-700 text-sm">Bar ${b.label}</span>
-          <div class="flex gap-2" style="align-items:center;">
-            <button onclick="adjustBar(${i},-1)" style="width:36px;height:36px;border-radius:8px;border:1px solid var(--border);background:var(--surface-2);font-size:16px;cursor:pointer;color:var(--text);">−</button>
-            <span class="fw-700" style="min-width:36px;text-align:center;">${b.value}</span>
-            <button onclick="adjustBar(${i},1)" style="width:36px;height:36px;border-radius:8px;border:1px solid var(--border);background:var(--surface-2);font-size:16px;cursor:pointer;color:var(--text);">+</button>
-          </div>
-        </div>
-        <div style="height:36px;background:var(--surface-2);border-radius:8px;overflow:hidden;">
-          <div style="width:${(b.value/max)*100}%;height:100%;background:${b.color};transition:width .3s;display:flex;align-items:center;padding:0 8px;color:#fff;font-weight:700;font-size:13px;">${b.value}</div>
-        </div>
-      </div>
-    `).join('')}
-    <div class="bar-total mt-2">
-      ${barMode==='partwhole'?`Total = ${total}`:`${state.settings.lang==='id'?'Selisih':'Difference'} = ${diff}`}
-    </div>
-  </div>
-  <div class="card mt-2">
-    <div class="fw-700 text-sm mb-2">${state.settings.lang==='id'?'Persamaan Matematika':'Math Equation'}</div>
-    <div style="font-size:20px;text-align:center;color:var(--primary);font-weight:800;">
-      ${barMode==='partwhole'
-        ? barBars.map(b=>b.value).join(' + ')+' = '+total
-        : max+' − '+min+' = '+diff}
-    </div>
-  </div>
-  <button class="btn btn-primary btn-block mt-3 ${barBars.length>=4?'hidden':''}" onclick="addBar()">+ ${state.settings.lang==='id'?'Tambah Batang':'Add Bar'}</button>
-  ${barBars.length>2?`<button class="btn btn-secondary btn-block mt-2" onclick="removeBar()">− ${state.settings.lang==='id'?'Hapus Batang':'Remove Bar'}</button>`:''}
-  <button class="btn btn-secondary btn-block mt-2" onclick="markComplete('barModel');confetti();toast('🎉');">${t('complete')}</button>`;
-  $('#main').insertAdjacentHTML('beforeend',`<button class="btn btn-secondary btn-block mt-2" onclick="say(barText())">🔊 ${L('Dengarkan','Listen')}</button>`);
-}
-function barText(){
-  const v=barBars.map(b=>b.value),max=Math.max(...v),min=Math.min(...v);
-  return barMode==='partwhole'?v.join(L(' tambah ',' plus '))+L(' sama dengan ',' equals ')+v.reduce((x,y)=>x+y,0)
-    :`${max} ${L('kurang','minus')} ${min} ${L('sama dengan','equals')} ${max-min}`;
-}
-function setBarMode(m){playBeep();barMode=m;renderBarBuilder();say(barText());}
-function adjustBar(i,d){playBeep(d>0?700:500);barBars[i].value=Math.max(1,barBars[i].value+d);renderBarBuilder();say(barText());}
-function addBar(){playBeep();
-  if(barBars.length>=4)return;
-  const labels=['A','B','C','D'],colors=['#6366f1','#a78bfa','#ec4899','#10b981'];
-  barBars.push({value:10,color:colors[barBars.length],label:labels[barBars.length]});
+  stopAll();currentView={type:'builder'};
+  bb={mode:'partwhole',bars:[8,5],names:null,ch:null,step:'build'};
   renderBarBuilder();say(barText());
 }
-function removeBar(){playBeep(400);if(barBars.length>2){barBars.pop();renderBarBuilder();say(barText());}}
+const barName=i=>bb.names?bb.names[i]:L('Batang ','Bar ')+'ABCD'[i];
+function barModelHTML(){
+  const v=bb.bars,total=v.reduce((x,y)=>x+y,0);
+  if(bb.mode==='partwhole'){
+    return `<div class="text-center fw-700 mb-2" style="color:var(--text-secondary)">${L('Keseluruhan','Whole')} = ${bb.ch&&bb.step!=='done'?'?':total}</div>
+    <div style="border:2px solid var(--text-secondary);border-bottom:none;height:10px;border-radius:6px 6px 0 0;margin:0 2px"></div>
+    <div style="display:flex;height:44px;border-radius:8px;overflow:hidden">${v.map((x,i)=>`<div style="flex:${x};background:${BAR_COLORS[i]};color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;border-right:2px solid var(--surface);min-width:22px;transition:flex .3s">${x}</div>`).join('')}</div>
+    <div style="display:flex;margin-top:4px">${v.map((x,i)=>`<div class="text-xs text-secondary text-center" style="flex:${x};min-width:22px;overflow:hidden;white-space:nowrap">${barName(i)}</div>`).join('')}</div>`;
+  }
+  const max=Math.max(...v,1),diff=Math.abs(v[0]-v[1]),small=v[0]<v[1]?0:1;
+  return v.map((x,i)=>`<div class="mb-2"><div class="text-sm fw-700 mb-2">${barName(i)}</div>
+    <div style="display:flex;height:40px">
+      <div style="width:${x/max*100}%;background:${BAR_COLORS[i]};border-radius:8px 0 0 8px;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;transition:width .3s">${x}</div>
+      ${i===small&&diff?`<div style="width:${diff/max*100}%;border:2px dashed var(--accent);border-left:none;border-radius:0 8px 8px 0;display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--accent);font-size:13px">${bb.ch&&bb.step!=='done'?'?':diff}</div>`:''}
+    </div></div>`).join('')+`<div class="bar-total">${diff?L('Garis putus-putus = selisih','Dashed part = difference'):L('Sama panjang','Same length')}</div>`;
+}
+function barEquation(){
+  const v=bb.bars,total=v.reduce((x,y)=>x+y,0);
+  if(bb.mode==='partwhole')return v.join(' + ')+' = '+total;
+  const [hi,lo]=v[0]>=v[1]?v:[v[1],v[0]];return `${hi} − ${lo} = ${hi-lo}`;
+}
+function renderBarBuilder(){
+  const ch=bb.ch,building=!ch||bb.step==='build';
+  const btn=(i,d)=>`<button onclick="adjustBar(${i},${d})" style="min-width:38px;height:38px;border-radius:8px;border:1px solid var(--border);background:var(--surface-2);font-size:14px;font-weight:700;cursor:pointer;color:var(--text);">${d>0?'+':'−'}${Math.abs(d)>1?Math.abs(d):''}</button>`;
+  const modeBtn=(m,label)=>`<button class="btn ${bb.mode===m&&!ch||m==='challenge'&&ch?'btn-primary':'btn-secondary'}" style="flex:1;font-size:12px;padding:8px;min-height:40px;" onclick="setBarMode('${m}')">${label}</button>`;
+  $('#main').innerHTML=`<div class="lesson-header">
+    <button class="back-btn" onclick="closeLesson()">←</button>
+    <div style="flex:1;"><div class="lesson-title">📊 Bar Model Builder</div><div class="lesson-subtitle">${L('Model batang','Bar models')}</div></div>
+  </div>
+  <div class="card mb-2"><div class="flex gap-2">
+    ${modeBtn('partwhole',L('Bagian-Keseluruhan','Part-Whole'))}${modeBtn('comparison',L('Perbandingan','Comparison'))}${modeBtn('challenge','🎯 '+L('Tantangan','Challenge'))}
+  </div></div>
+  ${ch?`<div class="card mb-2"><div class="fw-700" style="line-height:1.5">${ch.text}</div>
+    <div class="text-xs text-secondary mt-2">${bb.step==='build'?L('Atur batang sesuai cerita, lalu tekan Cek Model.','Set the bars to match the story, then tap Check Model.'):''}</div></div>`:''}
+  <div class="card">${barModelHTML()}</div>
+  ${building?`<div class="card mt-2">${bb.bars.map((x,i)=>`<div class="flex-between mb-2" style="align-items:center">
+      <span class="fw-700 text-sm" style="color:${BAR_COLORS[i]}">${barName(i)}</span>
+      <div class="flex gap-2" style="align-items:center">${btn(i,-5)}${btn(i,-1)}<span class="fw-700" style="min-width:30px;text-align:center">${x}</span>${btn(i,1)}${btn(i,5)}</div>
+    </div>`).join('')}</div>`:''}
+  ${!ch||bb.step==='done'?`<div class="card mt-2"><div class="fw-700 text-sm mb-2">${L('Kalimat matematika','Number sentence')}</div>
+    <div style="font-size:22px;text-align:center;color:var(--primary);font-weight:800;">${barEquation()}</div></div>`:''}
+  ${!ch&&bb.mode==='partwhole'?`<div class="flex gap-2 mt-3">
+    ${bb.bars.length<4?`<button class="btn btn-primary" style="flex:1" onclick="addBar()">+ ${L('Bagian','Part')}</button>`:''}
+    ${bb.bars.length>2?`<button class="btn btn-secondary" style="flex:1" onclick="removeBar()">− ${L('Bagian','Part')}</button>`:''}</div>`:''}
+  ${ch&&bb.step==='build'?`<button class="btn btn-primary btn-block mt-3" onclick="checkBarModel()">✅ ${L('Cek Model','Check Model')}</button>`:''}
+  ${ch&&bb.step==='answer'?`<div class="card mt-2 text-center"><div class="fw-700 mb-2">${ch.ask}</div>
+    <div class="answer-grid">${ch.options.map(n=>`<button class="answer-btn" data-val="${n}" onclick="barAnswer(${n},this)">${n}</button>`).join('')}</div></div>`:''}
+  ${ch&&bb.step==='done'?`<button class="btn btn-primary btn-block mt-3" onclick="newBarChallenge()">${L('Tantangan berikutnya','Next challenge')} →</button>`:''}
+  <button class="btn btn-secondary btn-block mt-2" onclick="say(barText())">🔊 ${L('Dengarkan','Listen')}</button>`;
+}
+function barText(){
+  if(bb.ch)return bb.step==='answer'?bb.ch.ask:bb.ch.text.replace(/^\S+ /,'');
+  const v=bb.bars;
+  if(bb.mode==='partwhole')return v.join(L(' tambah ',' plus '))+L(' sama dengan ',' equals ')+v.reduce((x,y)=>x+y,0);
+  const [hi,lo]=v[0]>=v[1]?v:[v[1],v[0]];return `${hi} ${L('kurang','minus')} ${lo} ${L('sama dengan','equals')} ${hi-lo}`;
+}
+function setBarMode(m){
+  playBeep();stopAll();
+  if(m==='challenge'){newBarChallenge();return;}
+  bb.ch=null;bb.names=null;bb.mode=m;bb.step='build';
+  if(m==='comparison')bb.bars=bb.bars.slice(0,2);
+  renderBarBuilder();say(barText());
+}
+function adjustBar(i,d){
+  playBeep(d>0?700:500);bb.bars[i]=Math.min(50,Math.max(1,bb.bars[i]+d));renderBarBuilder();
+  if(!bb.ch)say(barText());
+}
+function addBar(){playBeep();if(bb.bars.length<4){bb.bars.push(4);renderBarBuilder();say(barText());}}
+function removeBar(){playBeep(400);if(bb.bars.length>2){bb.bars.pop();renderBarBuilder();say(barText());}}
+function newBarChallenge(){
+  stopAll();
+  const [A,B]=pickKids(2),[ic,id,en]=THINGS[rnd(0,THINGS.length-1)],th=L(id,en),pw=Math.random()<.5;
+  let a=rnd(3,20),b=rnd(3,20);if(!pw&&a===b)b=a+rnd(1,5);
+  const ans=pw?a+b:Math.abs(a-b);
+  bb.mode=pw?'partwhole':'comparison';bb.bars=[1,1];bb.step='build';bb.names=[A,B];
+  bb.ch={vals:[a,b],ans,
+    text:`${ic} `+(pw?L(`${A} punya ${a} ${th}. ${B} punya ${b} ${th}. Mereka menggabungkan ${th} mereka.`,`${A} has ${a} ${th}. ${B} has ${b} ${th}. They put them together.`)
+                   :L(`${A} punya ${a} ${th}. ${B} punya ${b} ${th}.`,`${A} has ${a} ${th}. ${B} has ${b} ${th}.`)),
+    ask:pw?L(`Berapa ${th} seluruhnya?`,`How many ${th} altogether?`):L(`Berapa selisih ${th} mereka?`,`What is the difference?`),
+    options:opts(ans,[pw?Math.abs(a-b):a+b].filter(v=>v!==ans))};
+  renderBarBuilder();say(bb.ch.text.replace(/^\S+ /,'')+' '+L('Buat model batangnya.','Build the bar model.'));
+}
+function checkBarModel(){
+  const ok=bb.bars.every((v,i)=>v===bb.ch.vals[i]);
+  if(!ok){
+    const i=bb.bars.findIndex((v,k)=>v!==bb.ch.vals[k]);sfx(false);
+    const tip=L(`Batang ${bb.names[i]} belum sesuai cerita. Baca lagi ceritanya.`,`${bb.names[i]}'s bar doesn't match the story yet. Read it again.`);
+    toast('💡 '+tip,3000);say(tip);return;
+  }
+  sfx(true);bb.step='answer';renderBarBuilder();say(L('Modelnya benar! ','Your model is right! ')+bb.ch.ask);
+}
+function barAnswer(n,btn){
+  const ok=n===bb.ch.ans;
+  if(!ok){btn.classList.add('wrong');btn.disabled=true;sfx(false);
+    const tip=bb.mode==='partwhole'?L('Keseluruhan = bagian + bagian.','Whole = part + part.'):L('Selisih = batang panjang − batang pendek.','Difference = longer bar − shorter bar.');
+    toast('💡 '+tip,3000);say(tip);return;}
+  sfx(true);confetti();addXP(15);addStars(1);markComplete('barModel');bb.step='done';renderBarBuilder();
+  say(L('Benar! ','Correct! ')+barText()+'. '+barEquation().replace(/[+−=]/g,c=>({'+':L('tambah','plus'),'−':L('kurang','minus'),'=':L('sama dengan','equals')})[c]));
+}
 
 /* ==================== PRACTICE ==================== */
 function renderPractice(){
