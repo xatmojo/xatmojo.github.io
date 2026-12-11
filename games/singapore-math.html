@@ -197,6 +197,10 @@ main{flex:1;padding:16px;padding-bottom:100px;max-width:768px;margin:0 auto;widt
 .icon-btn:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
 @media(max-width:420px){.icon-btn{width:30px;height:30px}.header-stats{gap:4px}}
 .grid-2>.module-card:last-child:nth-child(odd){grid-column:1/-1}
+.nl-btn{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px;padding:4px 0;background:none;border:none;border-radius:8px;color:var(--text);font:700 14px inherit;font-family:inherit;cursor:pointer}
+.nl-mark{height:24px;font-size:20px}
+.nl-dot{width:100%;height:12px;background:linear-gradient(var(--text-secondary),var(--text-secondary)) center/100% 2px no-repeat,linear-gradient(var(--text-secondary),var(--text-secondary)) center/2px 100% no-repeat}
+.nl-btn.picked{background:var(--primary);color:#fff}
 </style>
 </head>
 <body>
@@ -505,8 +509,8 @@ const lv3Say=id=>({
   partWhole:ppw.hide===2?L(`Bagian pertama ${ppw.a}, bagian kedua ${ppw.b}. Berapa keseluruhannya?`,`The parts are ${ppw.a} and ${ppw.b}. What is the whole?`)
     :L(`Keseluruhannya ${ppw.a+ppw.b}, satu bagiannya ${ppw.hide?ppw.a:ppw.b}. Berapa bagian yang lain?`,`The whole is ${ppw.a+ppw.b} and one part is ${ppw.hide?ppw.a:ppw.b}. What is the other part?`),
   tenFrames:L(`Sudah terisi ${tf.start}. Ketuk kotak kosong sampai sepuluh`,`${tf.start} are filled. Tap empty cells up to ten`),
-  numberLine:L('Ketuk angka tujuh pada garis bilangan','Tap number seven on the number line'),
-  barModel:L('Andi punya 15 kelereng. Budi punya 8 kelereng. Berapa selisihnya?','Andi has 15 marbles. Budi has 8. What is the difference?')
+  numberLine:nlText(),
+  barModel:bmText()
 })[id];
 function openLesson(id){
   const all=Object.values(modules).flatMap(l=>l.items);
@@ -538,7 +542,7 @@ function getLessonContent(item){
     case 'barmodel':return barModelLesson();
     case 'fraction':return fractionLesson();
     case 'numbers':return numbersLesson();
-    default:return ['compare','patterns','placeValue'].includes(item.id)?basicLesson(item.id):quizLesson(item);
+    default:return ['compare','patterns','placeValue','mixed',...OPS].includes(item.id)?basicLesson(item.id):quizLesson(item);
   }
 }
 function closeLesson(){stopAll();currentView=null;render();}
@@ -583,9 +587,52 @@ function checkCounting(){
   }else sfx(false),toast(state.settings.lang==='id'?'Coba hitung lagi!':'Count again!');
 }
 
+/* Operasi campuran: kurung, lalu kali/bagi, lalu tambah/kurang */
+function mixedProblem(){
+  const b=rnd(2,5),c=rnd(2,5),a=rnd(2,10),p=b*c;
+  const first=(x,r)=>L(`Hitung ${x} dulu, hasilnya ${r}.`,`Work out ${x} first, which is ${r}.`);
+  const list=[
+    [`${a} + ${b} × ${c}`,a+p,(a+b)*c,first(`${b} × ${c}`,p)],
+    [`${a+p} − ${b} × ${c}`,a,(a+p-b)*c,first(`${b} × ${c}`,p)],
+    [`${b} × ${c} + ${a}`,p+a,b*(c+a),first(`${b} × ${c}`,p)],
+    [`${b} × ${c+2} − ${c}`,b*(c+2)-c,b*2,first(`${b} × ${c+2}`,b*(c+2))],
+    [`${a} + ${p} ÷ ${c}`,a+b,Math.round((a+p)/c),first(`${p} ÷ ${c}`,b)],
+    [`(${a} + ${b}) × ${c}`,(a+b)*c,a+p,first(`(${a} + ${b})`,a+b)]];
+  const [q,ans,trap,hint]=list[rnd(0,list.length-1)];
+  return{q,ans,trap,hint};
+}
+
 /* Matematika Dasar: soal tanpa habis */
 let basic=null;
+const OPS=['addition','subtraction','multiplication','division','oddEven'];
+const bead=(n,color,faded)=>`<i style="display:inline-block;width:12px;height:12px;margin:2px;border-radius:50%;background:${color};opacity:${faded?.25:1}"></i>`.repeat(n);
+const group=html=>`<span style="display:inline-block;max-width:96px;margin:4px;padding:3px;border:2px dashed var(--border);border-radius:10px;line-height:1">${html}</span>`;
+function opQ(id){
+  const pink='var(--accent)',blue='var(--primary)';
+  if(id==='oddEven'){
+    const n=rnd(1,20),names=[L('Ganjil','Odd'),L('Genap','Even')],ans=names[n%2?0:1];
+    return{say:L(`${n} itu ganjil atau genap?`,`Is ${n} odd or even?`),praise:L(`${n} adalah bilangan ${ans}`,`${n} is ${ans}`),
+      html:`<div class="question-text" style="font-size:44px">${n}</div>
+        <div class="mb-2" style="display:flex;flex-wrap:wrap;justify-content:center">${group(bead(2,blue)).repeat(n>>1)}${n%2?group(bead(1,pink)):''}</div>`,
+      ans,options:names.map(v=>[v,'']),hint:L('Pasangkan berdua. Kalau ada yang sendirian, berarti ganjil.','Pair them up. If one is left alone, it is odd.')};
+  }
+  let a,b,ans,sign,visual,hint;
+  if(id==='addition'){a=rnd(1,10);b=rnd(1,10);ans=a+b;sign='+';visual=group(bead(a,blue))+group(bead(b,pink));hint=L('Hitung semua titik dari dua kelompok.','Count all the dots in both groups.');}
+  else if(id==='subtraction'){a=rnd(4,20);b=rnd(1,a-1);ans=a-b;sign='−';visual=bead(a-b,blue)+bead(b,pink,true);hint=L('Titik yang pudar sudah diambil. Hitung sisanya.','Faded dots are taken away. Count the rest.');}
+  else if(id==='multiplication'){a=rnd(2,5);b=rnd(2,6);ans=a*b;sign='×';visual=group(bead(b,blue)).repeat(a);hint=L(`Ada ${a} kelompok, tiap kelompok ${b}. Jumlahkan.`,`${a} groups of ${b}. Add them up.`);}
+  else{b=rnd(2,5);ans=rnd(2,6);a=b*ans;sign='÷';visual=group(bead(b,blue)).repeat(ans);hint=L('Hitung ada berapa kelompok.','Count how many groups there are.');}
+  return{say:speakable(`${a} ${sign} ${b} = ?`),praise:L(`Jawabannya ${ans}`,`The answer is ${ans}`),
+    html:`<div class="question-text">${a} ${sign} ${b} = ?</div><div class="mb-2">${visual}</div>`,
+    ans:String(ans),options:opts(ans).map(v=>[String(v),'']),hint};
+}
 function basicQ(id){
+  if(OPS.includes(id))return opQ(id);
+  if(id==='mixed'){
+    const m=mixedProblem();
+    return{say:speakable(m.q+' = ?'),praise:L(`Jawabannya ${m.ans}`,`The answer is ${m.ans}`),
+      html:`<div class="text-xs text-secondary mb-2">${L('Urutan: kurung, lalu × ÷, lalu + −','Order: brackets, then × ÷, then + −')}</div><div class="question-text" style="font-size:32px">${m.q} = ?</div>`,
+      ans:String(m.ans),options:opts(m.ans,[m.trap]).map(v=>[String(v),'']),hint:m.hint};
+  }
   if(id==='compare'){
     const a=rnd(1,20),b=Math.random()<.25?a:rnd(1,20);
     return{say:L(`Bandingkan ${a} dan ${b}`,`Compare ${a} and ${b}`),
@@ -818,77 +865,82 @@ function checkTenFrame(){
 }
 
 /* Number Line */
-let nlSelected=null;
-function numberLineLesson(){
-  return `<div class="card mb-2">
-    <div class="fw-700 mb-2">📏 ${t('numberLine')}</div>
-    <p class="text-sm text-secondary">${state.settings.lang==='id'?'Ketuk angka 7 pada garis bilangan.':'Tap number 7 on the number line.'}</p>
-  </div>
-  <div class="card">
-    <div class="number-line">
-      <div class="nl-track">
-        ${Array.from({length:11},(_,i)=>`
-          <div class="nl-tick" style="left:${i*10}%;"></div>
-          <div class="nl-label" data-n="${i}" style="left:${i*10}%;">${i}</div>
-        `).join('')}
-      </div>
-    </div>
-    <div class="text-center mt-3">
-      <div class="text-sm text-secondary">${state.settings.lang==='id'?'Dipilih:':'Selected:'}</div>
-      <div style="font-size:32px;font-weight:800;color:var(--primary);" id="nl-selected">?</div>
-    </div>
+let nlSelected=null,nl={start:0,step:0,target:7,done:false,score:0};
+function numberLineLesson(next){
+  let start,step,target;
+  do{
+    start=rnd(0,10);step=Math.random()<.3?0:rnd(1,5)*(Math.random()<.5?-1:1);target=start+step;
+  }while(target<0||target>10||target===nl.target);
+  nl={start,step,target,done:false,score:next?nl.score:0};nlSelected=null;
+  return `<div class="card mb-2"><div class="fw-700 mb-2">${nlText()}</div>
+    <div class="text-xs text-secondary">${L('Benar','Correct')}: ${nl.score}</div></div>
+  <div class="card" style="padding:16px 6px">
+    <div style="display:flex">${Array.from({length:11},(_,n)=>`
+      <button type="button" class="nl-btn" data-n="${n}" aria-label="${n}">
+        <span class="nl-mark">${nl.step&&n===nl.start?'🐸':''}</span><span class="nl-dot"></span><span>${n}</span></button>`).join('')}</div>
+    <div class="text-center mt-3"><div class="text-sm text-secondary">${L('Dipilih:','Selected:')}</div>
+      <div style="font-size:32px;font-weight:800;color:var(--primary)" id="nl-selected">?</div></div>
     <button class="btn btn-primary btn-block mt-3" onclick="checkNumberLine()">${t('check')}</button>
   </div>`;
 }
+function nlText(){
+  const {start,step,target}=nl,k=Math.abs(step);
+  if(!step)return L(`Ketuk angka ${target} pada garis bilangan.`,`Tap number ${target} on the number line.`);
+  return step>0?L(`Katak ada di ${start}, lalu melompat maju ${k}. Di angka berapa ia sekarang?`,`The frog is on ${start} and jumps forward ${k}. Where is it now?`)
+    :L(`Katak ada di ${start}, lalu melompat mundur ${k}. Di angka berapa ia sekarang?`,`The frog is on ${start} and jumps back ${k}. Where is it now?`);
+}
 function attachNumberLineEvents(){
-  nlSelected=null;
-  $$('.nl-label').forEach(l=>{
-    l.addEventListener('click',()=>{
-      nlSelected=parseInt(l.dataset.n);
-      $('#nl-selected').textContent=nlSelected;
-      $$('.nl-label').forEach(x=>x.style.color='var(--text-secondary)');
-      l.style.color='var(--primary)';
-      playBeep(500+nlSelected*30);say(String(nlSelected));
-    });
-  });
+  $$('.nl-btn').forEach(b=>b.addEventListener('click',()=>{
+    if(nl.done)return;
+    nlSelected=Number(b.dataset.n);$('#nl-selected').textContent=nlSelected;
+    $$('.nl-btn').forEach(x=>x.classList.toggle('picked',x===b));
+    playBeep(500+nlSelected*30);say(String(nlSelected));
+  }));
 }
 function checkNumberLine(){
-  if(nlSelected===7){sfx(true);tell(L('Benar! Itu angka tujuh','Correct! That is seven'));markComplete('numberLine');confetti();toast('🎉 '+t('correct'));}
-  else sfx(false),tell(L('Belum tepat, coba lagi','Not quite, try again')),toast(state.settings.lang==='id'?'Belum tepat!':'Not quite!');
+  if(nl.done)return;
+  if(nlSelected!==nl.target){
+    sfx(false);tell(L('Belum tepat, coba lagi','Not quite, try again'));toast(L('Belum tepat!','Not quite!'));return;
+  }
+  nl.done=true;nl.score++;sfx(true);markComplete('numberLine');addStars(1);confetti();toast('🎉 '+t('correct'));
+  $(`.nl-btn[data-n="${nl.target}"] .nl-mark`).textContent='🐸';
+  if(nl.step)$(`.nl-btn[data-n="${nl.start}"] .nl-mark`).textContent='';
+  sayThen(L(`Benar! Itu angka ${nl.target}`,`Correct! That is ${nl.target}`),()=>{
+    $('#lesson-content').innerHTML=numberLineLesson(true);attachNumberLineEvents();say(nlText());
+  });
 }
 
 /* Bar Model Lesson */
-function barModelLesson(){
-  return `<div class="card mb-2">
-    <div class="fw-700 mb-2">📊 ${t('barModel')}</div>
-    <p class="text-sm text-secondary">${state.settings.lang==='id'?'Bar Model membantu memecahkan soal cerita secara visual.':'Bar Model helps solve word problems visually.'}</p>
-  </div>
+let bm={a:15,b:8,type:'diff',ans:7,done:false,score:0};
+function bmText(){
+  const {a,b,type,item}=bm;
+  return L(`Andi punya ${a} ${item?.[0]||'kelereng'}. Budi punya ${b} ${item?.[0]||'kelereng'}. ${type==='diff'?'Berapa selisihnya?':'Berapa jumlah semuanya?'}`,
+    `Andi has ${a} ${item?.[1]||'marbles'}. Budi has ${b} ${item?.[1]||'marbles'}. ${type==='diff'?'What is the difference?':'How many altogether?'}`);
+}
+function barModelLesson(next){
+  let a,b;do{a=rnd(6,20);b=rnd(2,a-1);}while(a===bm.a&&b===bm.b);
+  const type=Math.random()<.5?'diff':'sum',ans=type==='diff'?a-b:a+b;
+  const item=[['kelereng','marbles'],['apel','apples'],['buku','books'],['stiker','stickers'],['permen','candies']][rnd(0,4)];
+  bm={a,b,type,ans,item,done:false,score:next?bm.score:0};
+  const bar=(name,v,color)=>`<div class="fw-700 text-xs mb-2 mt-2">${name}</div>
+    <div class="bar-row" style="width:${Math.max(18,v/a*100)}%"><div class="bar-segment" style="background:${color}">${v}</div></div>`;
+  return `<div class="card mb-2"><div class="fw-700 mb-2">${bmText()}</div>
+    <div class="text-xs text-secondary">${L('Benar','Correct')}: ${bm.score}</div></div>
   <div class="card">
-    <div class="fw-700 mb-2">${state.settings.lang==='id'?'Soal:':'Problem:'}</div>
-    <p style="font-size:15px;line-height:1.6;margin-bottom:16px;">
-      ${state.settings.lang==='id'?'Andi punya 15 kelereng. Budi punya 8 kelereng. Berapa selisih kelereng mereka?':'Andi has 15 marbles. Budi has 8. How many more does Andi have?'}
-    </p>
-    <div class="bar-model">
-      <div class="fw-700 text-xs mb-2">Andi</div>
-      <div class="bar-row">
-        <div class="bar-segment" style="background:var(--primary);">15</div>
-      </div>
-      <div class="fw-700 text-xs mb-2 mt-2">Budi</div>
-      <div class="bar-row">
-        <div class="bar-segment" style="background:var(--secondary);">8</div>
-      </div>
-      <div class="bar-total">${state.settings.lang==='id'?'Selisih = 15 − 8 = ?':'Difference = 15 − 8 = ?'}</div>
-    </div>
-    <div class="answer-grid mt-3">
-      ${[5,6,7,8].map(n=>`<button class="answer-btn" onclick="checkBarAnswer(${n},7,this)">${n}</button>`).join('')}
-    </div>
+    <div class="bar-model">${bar('Andi',a,'var(--primary)')}${bar('Budi',b,'#db2777')}
+      <div class="bar-total" id="bm-eq">${type==='diff'?`${L('Selisih','Difference')} = ${a} − ${b}`:`${L('Jumlah','Total')} = ${a} + ${b}`} = ?</div></div>
+    <div class="answer-grid mt-3">${opts(ans).map(n=>`<button class="answer-btn" onclick="checkBarAnswer(${n},this)">${n}</button>`).join('')}</div>
   </div>`;
 }
-function checkBarAnswer(n,correct,btn){
-  tell((n===correct?L('Benar! ','Correct! '):L('Belum tepat. ','Not quite. '))+L(`Selisihnya ${correct}`,`The difference is ${correct}`));
-  $$('.answer-grid .answer-btn').forEach(b=>b.disabled=true);
-  if(n===correct){btn.classList.add('correct');sfx(true);markComplete('barModel');confetti();toast('🎉 '+t('correct'));}
-  else{btn.classList.add('wrong');sfx(false);$$('.answer-btn').forEach(b=>{if(parseInt(b.textContent)===correct)b.classList.add('correct');});}
+function checkBarAnswer(n,btn){
+  if(bm.done)return;
+  if(n!==bm.ans){btn.classList.add('wrong');btn.disabled=true;sfx(false);tell(L('Belum tepat, coba lagi','Not quite, try again'));return;}
+  bm.done=true;bm.score++;btn.classList.add('correct');sfx(true);
+  $('#bm-eq').textContent=$('#bm-eq').textContent.replace('?',n);
+  markComplete('barModel');addStars(1);confetti();
+  sayThen(L(`Benar! Jawabannya ${n}`,`Correct! The answer is ${n}`),()=>{
+    $('#lesson-content').innerHTML=barModelLesson(true);say(bmText());
+  });
 }
 
 /* Fraction */
@@ -946,6 +998,8 @@ function speakable(v){
     .replace(/Rp([\d.]+)/g,(_,n)=>n.replace(/\./g,'')+' rupiah')
     .replace(/(\d)\.(\d)/g,L('$1 koma $2','$1 point $2'))
     .replace(/% ×/g,L(' persen dari',' percent of'))
+    .replace(/\(/g,L('buka kurung ','open bracket '))
+    .replace(/\)/g,L(' tutup kurung',' close bracket'))
     .replace(/[+−×÷]/g,c=>w[c])
     .replace(/= \? cm/,L('sama dengan berapa sentimeter?','equals how many centimetres?'))
     .replace(/= \? (menit|minutes)/,L('sama dengan berapa menit?','equals how many minutes?'))
@@ -1023,7 +1077,7 @@ function generateQuestion(topic,lv=1){
     case 'multiplication':{const a=r(2,3+2*lv),b=r(2,9);return num(`${a} × ${b} = ?`,a*b);}
     case 'division':{const b=r(2,3+2*lv),c=r(2,9);return num(`${b*c} ÷ ${b} = ?`,c);}
     case 'oddEven':{const a=r(1,20),o=[L('Ganjil','Odd'),L('Genap','Even')];return{q:`${a} →`,ans:o[a%2?0:1],options:o};}
-    case 'mixed':{const a=r(1,m),b=r(1,10),c=r(2,5);return num(`${a} + ${b} × ${c} = ?`,a+b*c,[(a+b)*c]);}
+    case 'mixed':{const p=mixedProblem();return num(`${p.q} = ?`,p.ans,[p.trap]);}
     case 'compare':{const a=r(1,20),b=r(1,20);return{q:`${a} ? ${b}`,ans:a>b?'>':a<b?'<':'=',options:['>','<','=']};}
     case 'patterns':{const a=r(1,10),d=r(1,5);return num(`${a}, ${a+d}, ${a+2*d}, ?`,a+3*d);}
     case 'placeValue':{const a=r(100,999),i=r(0,2),n=[L('Ratusan','Hundreds'),L('Puluhan','Tens'),L('Satuan','Ones')];return{q:L(`Pada ${a}, nilai tempat angka ke-${i+1} dari kiri?`,`In ${a}, place value of digit ${i+1} from the left?`),ans:n[i],options:n};}
@@ -1072,28 +1126,50 @@ function chainHTML(){
     <text x="${(a+c)/2+(turn?(a>180?20:-20):0)}" y="${(b+d)/2+(turn?5:-7)}" text-anchor="middle" font-size="14" font-weight="700" fill="var(--text)" stroke="var(--surface)" stroke-width="4" paint-order="stroke">${o>0?'+':'−'}${Math.abs(o)}</text>`;}).join('');
   const nodes=pos.map(([x,y],i)=>{
     const given=i===0||i===last,col=marks[i]===true?'var(--success)':marks[i]===false?'var(--danger)':i===sel?'var(--primary)':'var(--text-secondary)';
-    return `<g ${given?'':`onclick="chainSelect(${i})" style="cursor:pointer"`}>
+    return `<g data-node="${i}" ${given?'':`onclick="chainSelect(${i})" style="cursor:pointer"`}>
     <rect x="${x-21}" y="${y-21}" width="42" height="42" rx="${square?7:21}" fill="${given?'var(--surface-2)':'var(--surface)'}" stroke="${col}" stroke-width="${i===sel?4:2}"/>
     <text x="${x}" y="${y+6}" text-anchor="middle" font-size="17" font-weight="800" fill="var(--text)">${given?vals[i]:input[i]}</text></g>`;}).join('');
   const h=Math.ceil(vals.length/4)*84+10;
-  return `<div class="card mb-2"><div class="fw-700 mb-2">${L('Isi semua kotak. Semangat, kamu pasti bisa!','Fill every box. You can do it!')}</div>
-    <p class="text-sm text-secondary mb-2">${L('Mulai dari kiri atas, ikuti panah, lalu hitung.','Start top left, follow the arrows and calculate.')}</p>
+  return `<div class="mb-2"><p class="text-sm text-secondary mb-2">${L('Mulai dari kiri atas, ikuti panah, lalu isi semua kotak.','Start top left, follow the arrows and fill every box.')}</p>
     <div class="flex gap-2">${[1,2,3].map(n=>`<button class="btn ${n===chainLv?'btn-primary':'btn-secondary'}" style="flex:1" onclick="chainRestart(${n})">Level ${n}</button>`).join('')}</div></div>
-  <div class="card" style="padding:8px"><svg viewBox="0 0 360 ${h}" style="width:100%;max-width:520px;display:block;margin:auto">
+  <div class="card" id="chain-scroll" style="padding:8px;height:calc(100vh - 460px);height:calc(100dvh - 460px);min-height:220px;overflow-y:auto"><svg viewBox="0 0 360 ${h}" style="width:100%;max-width:520px;display:block;margin:auto">
     <defs><marker id="ah" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="var(--text-secondary)"/></marker></defs>${lines}${nodes}</svg></div>
-  <div class="card mt-2" style="position:sticky;bottom:76px;padding:8px">
+  <div class="card mt-2" style="padding:8px">
     <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:6px">${[1,2,3,4,5,6,7,8,9,0,'⌫','➜'].map(k=>`<button class="numpad-btn" style="padding:6px;min-height:44px" onclick="chainKey('${k}')">${k}</button>`).join('')}</div>
     <div class="flex gap-2 mt-2"><button class="btn btn-primary" style="flex:1" onclick="chainCheck()">${t('check')}</button>
     <button class="btn btn-secondary" style="flex:1" onclick="chainRestart(chainLv)">${L('Soal baru','New puzzle')}</button></div></div>`;
 }
-const chainDraw=()=>{const el=$('#chain');if(el)el.innerHTML=chainHTML();};
+function chainDraw(){
+  const el=$('#chain');if(!el)return;
+  const top=$('#chain-scroll')?.scrollTop||0;
+  el.innerHTML=chainHTML();
+  const box=$('#chain-scroll'),node=$(`[data-node="${chain.sel}"]`);
+  box.scrollTop=top;
+  const a=node.getBoundingClientRect(),b=box.getBoundingClientRect();
+  if(a.bottom>b.bottom-30)box.scrollTop+=a.bottom-b.bottom+70;
+  else if(a.top<b.top+20)box.scrollTop-=b.top-a.top+50;
+}
 function chainRestart(lv){newChain(lv);chainDraw();}
 function chainSelect(i){chain.sel=i;chainDraw();}
 function chainKey(k){
-  const i=chain.sel,end=chain.vals.length-1;
-  if(k==='➜')chain.sel=i%(end-1)+1;
-  else{chain.input[i]=k==='⌫'?chain.input[i].slice(0,-1):(chain.input[i].length<2?chain.input[i]+k:k);delete chain.marks[i];playBeep();}
-  chainDraw();
+  if(chain.done)return;
+  const i=chain.sel,end=chain.vals.length-1,ans=String(chain.vals[i]);
+  if(k==='➜'){chain.sel=i%(end-1)+1;chainDraw();return;}
+  if(chain.marks[i]===true)return;
+  if(k==='⌫'){chain.input[i]=chain.input[i].slice(0,-1);delete chain.marks[i];chainDraw();return;}
+  chain.input[i]=(chain.marks[i]===false||chain.input[i].length>=ans.length?'':chain.input[i])+k;
+  delete chain.marks[i];
+  if(chain.input[i].length<ans.length){playBeep();chainDraw();return;}
+  // kotak langsung diperiksa begitu angkanya lengkap
+  chain.marks[i]=chain.input[i]===ans;
+  if(!chain.marks[i]){sfx(false);say(L('Coba lagi','Try again'));chainDraw();return;}
+  const rest=[];for(let n=1;n<end;n++)if(chain.marks[n]!==true)rest.push(n);
+  if(!rest.length){
+    // semua benar atau sudah terisi benar
+    chainCheck();return;
+  }
+  chain.sel=rest.find(n=>n>i)||rest[0];
+  sfx(true);say(ans);chainDraw();
 }
 function chainCheck(){
   let wrong=0,empty=0;
@@ -1436,7 +1512,7 @@ function showHint(){
     subtraction:L('Hitung mundur dari angka besar.','Count back from the bigger number.'),
     multiplication:L('Perkalian = penjumlahan berulang.','Multiplying is repeated adding.'),
     division:L('Cari: pembagi × berapa = angka itu?','Divisor × what gives that number?'),
-    mixed:L('Kerjakan perkalian dulu.','Multiply first.'),
+    mixed:L('Kurung dulu, lalu kali atau bagi, baru tambah atau kurang.','Brackets first, then × ÷, then + −.'),
     story:L('“Memberi” berarti dikurangi.','Giving away means subtract.')};
   toast('💡 '+h[practiceState.topic],3500);say(h[practiceState.topic]);
 }
