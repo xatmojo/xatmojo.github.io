@@ -176,6 +176,7 @@ main{flex:1;padding:16px;padding-bottom:100px;max-width:768px;margin:0 auto;widt
 .icon-btn:active{transform:scale(.92)}
 .icon-btn:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
 @media(max-width:420px){.icon-btn{width:30px;height:30px}.header-stats{gap:4px}}
+.grid-2>.module-card:last-child:nth-child(odd){grid-column:1/-1}
 </style>
 </head>
 <body>
@@ -388,7 +389,7 @@ function renderHome(){
       </div>
     </div>
     <div class="section-title"><span>🎯 ${t('dailyChallenge')}</span>${dailyDone?'✅':''}</div>
-    <div class="card" style="background:linear-gradient(135deg,#fef3c7,#fde68a);border:none;">
+    <div class="card" style="background:linear-gradient(135deg,#fef3c7,#fde68a);border:none;color:#451a03;">
       <div class="flex-between">
         <div style="flex:1;">
           <div class="fw-700" style="font-size:14px;">${dailyDone?'✅ '+t('complete'):(state.settings.lang==='id'?'Selesaikan 5 soal':'Solve 5 questions')}</div>
