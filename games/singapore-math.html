@@ -1279,6 +1279,76 @@ function measureQ(lv){
     ans,options:opts(ans,[x+y,x*10+y],k>=100?10:1),format:v=>`${v.toLocaleString('id-ID')} ${b}`,spokenAns:`${ans} ${unitSay(b)}`,
     hint:L(`Ubah ${x} ${a} menjadi ${b} dulu (1 ${a} = ${k} ${b}), lalu tambah ${y}.`,`Change ${x} ${a} to ${b} first (1 ${a} = ${k} ${b}), then add ${y}.`)};
 }
+/* Soal Cerita & Logika: variasi operasi dan pengecoh dari salah langkah */
+const KIDS=['Andi','Siti','Budi','Rina','Dewi','Bayu','Tono','Lia'];
+const THINGS=[['🍎','apel','apples'],['🍬','permen','sweets'],['🔵','kelereng','marbles'],['📘','buku','books'],['✏️','pensil','pencils'],['🧁','kue','cakes']];
+const pickKids=n=>shuffle([...KIDS]).slice(0,n);
+const storyBox=(emoji,text)=>`<div style="font-size:40px;margin-bottom:6px">${emoji}</div><div style="font-size:19px;font-weight:600;line-height:1.5">${text}</div>`;
+function storyQ(lv){
+  const [A,B]=pickKids(2),[ic,id,en]=THINGS[rnd(0,THINGS.length-1)],thing=L(id,en),top=lv>1?30:15;
+  const kinds=lv>1?['add','sub','compare','mul','div','two']:['add','sub','compare','mul'];
+  const kind=kinds[rnd(0,kinds.length-1)];
+  let t,ans,trap,hint;
+  if(kind==='add'){const a=rnd(2,top),b=rnd(2,top);ans=a+b;trap=Math.abs(a-b);
+    t=L(`${A} punya ${a} ${thing}. Ibu memberinya ${b} ${thing} lagi. Berapa ${thing} ${A} sekarang?`,`${A} has ${a} ${thing}. Mum gives ${A} ${b} more. How many ${thing} now?`);
+    hint=L('“Diberi lagi” berarti bertambah: dijumlahkan.','“Given more” means it grows: add.');}
+  else if(kind==='sub'){const a=rnd(5,top),b=rnd(1,a-1);ans=a-b;trap=a+b;
+    t=L(`${A} punya ${a} ${thing}. ${A} memberikan ${b} ${thing} kepada ${B}. Berapa sisa ${thing} ${A}?`,`${A} has ${a} ${thing} and gives ${b} to ${B}. How many are left?`);
+    hint=L('“Memberikan” berarti berkurang: dikurangi.','Giving away means it gets smaller: subtract.');}
+  else if(kind==='compare'){const a=rnd(6,top),b=rnd(2,a-1);ans=a-b;trap=a+b;
+    t=L(`${A} punya ${a} ${thing}, ${B} punya ${b} ${thing}. Berapa ${thing} ${A} lebih banyak dari ${B}?`,`${A} has ${a} ${thing} and ${B} has ${b}. How many more does ${A} have?`);
+    hint=L('“Lebih banyak berapa” dicari dengan mengurangi: yang besar − yang kecil.','“How many more” means subtract: bigger − smaller.');}
+  else if(kind==='mul'){const k=rnd(2,lv>1?6:4),n=rnd(2,lv>1?9:5);ans=k*n;trap=k+n;
+    t=L(`Ada ${k} kotak. Setiap kotak berisi ${n} ${thing}. Berapa ${thing} seluruhnya?`,`There are ${k} boxes with ${n} ${thing} in each. How many altogether?`);
+    hint=L(`${k} kelompok, masing-masing ${n}: ${k} × ${n}.`,`${k} groups of ${n}: ${k} × ${n}.`);}
+  else if(kind==='div'){const n=rnd(2,6),each=rnd(2,8),a=n*each;ans=each;trap=a-n;
+    t=L(`${a} ${thing} dibagi sama rata kepada ${n} anak. Berapa ${thing} yang didapat setiap anak?`,`${a} ${thing} are shared equally among ${n} children. How many does each child get?`);
+    hint=L(`Dibagi sama rata: ${a} ÷ ${n}.`,`Shared equally: ${a} ÷ ${n}.`);}
+  else{const a=rnd(5,20),b=rnd(2,15),c=rnd(2,a+b-1);ans=a+b-c;trap=a+b;
+    t=L(`${A} punya ${a} ${thing}, lalu membeli ${b} lagi. Kemudian ${c} ${thing} diberikan kepada ${B}. Berapa sisanya?`,`${A} has ${a} ${thing}, buys ${b} more, then gives ${c} to ${B}. How many are left?`);
+    hint=L(`Dua langkah: ${a} + ${b} dulu, lalu kurangi ${c}.`,`Two steps: ${a} + ${b} first, then subtract ${c}.`);}
+  return{html:storyBox(ic,t),q:'',say:t,ans,options:opts(ans,[trap].filter(v=>v!==ans)),format:v=>`${v} ${thing}`,spokenAns:`${ans} ${thing}`,hint};
+}
+function logicQ(lv){
+  const kinds=lv>1?['age','order','missing','queue','riddle']:['age','order','missing'];
+  const kind=kinds[rnd(0,kinds.length-1)];
+  if(kind==='age'){
+    const [A,B]=pickKids(2),a=rnd(6,lv>1?40:12),d=rnd(1,5),older=Math.random()<.5,ans=older?a+d:a-d;
+    const t=older?L(`${A} ${d} tahun lebih tua dari ${B}. ${B} berumur ${a} tahun. Berapa umur ${A}?`,`${A} is ${d} years older than ${B}. ${B} is ${a}. How old is ${A}?`)
+                 :L(`${A} ${d} tahun lebih muda dari ${B}. ${B} berumur ${a} tahun. Berapa umur ${A}?`,`${A} is ${d} years younger than ${B}. ${B} is ${a}. How old is ${A}?`);
+    return{html:storyBox('🎂',t),q:'',say:t,ans,options:opts(ans,[older?a-d:a+d]),format:v=>L(`${v} tahun`,`${v} years`),spokenAns:L(`${ans} tahun`,`${ans} years`),
+      hint:older?L('Lebih tua = umurnya lebih banyak: ditambah.','Older = a bigger age: add.'):L('Lebih muda = umurnya lebih sedikit: dikurangi.','Younger = a smaller age: subtract.')};
+  }
+  if(kind==='order'){
+    const kids=pickKids(3),[X,Y,Z]=kids,adj=[[L('tinggi','tall'),L('lebih tinggi','taller'),L('paling tinggi','tallest'),L('paling pendek','shortest')],[L('cepat','fast'),L('lebih cepat','faster'),L('paling cepat','fastest'),L('paling lambat','slowest')]][rnd(0,1)];
+    const askTop=Math.random()<.5,ans=askTop?X:Z;
+    const s1=L(`${X} ${adj[1]} dari ${Y}.`,`${X} is ${adj[1]} than ${Y}.`),s2=L(`${Y} ${adj[1]} dari ${Z}.`,`${Y} is ${adj[1]} than ${Z}.`);
+    const t=`${Math.random()<.5?s1+' '+s2:s2+' '+s1} `+L(`Siapa yang ${askTop?adj[2]:adj[3]}?`,`Who is the ${askTop?adj[2]:adj[3]}?`);
+    return{html:storyBox('🤔',t),q:'',say:t,ans,options:shuffle([...kids]),
+      hint:L(`Urutkan: ${X} → ${Y} → ${Z}.`,`Put them in order: ${X} → ${Y} → ${Z}.`)};
+  }
+  if(kind==='missing'){
+    const add=Math.random()<.5,x=rnd(2,lv>1?30:12),k=rnd(2,lv>1?20:9),res=add?x+k:x-k>=0?x-k:x+k,isAdd=add||x-k<0;
+    const t=isAdd?L(`Aku sebuah bilangan. Jika aku ditambah ${k}, hasilnya ${x+k}. Aku bilangan berapa?`,`I am a number. If you add ${k} to me, you get ${x+k}. What number am I?`)
+                 :L(`Aku sebuah bilangan. Jika aku dikurangi ${k}, hasilnya ${x-k}. Aku bilangan berapa?`,`I am a number. If you take ${k} from me, you get ${x-k}. What number am I?`);
+    return{html:storyBox('🔍',t),q:'',say:t,ans:x,options:opts(x,[isAdd?x+2*k:x-2*k].filter(v=>v>=0)),
+      hint:isAdd?L(`Kerjakan mundur: ${x+k} − ${k}.`,`Work backwards: ${x+k} − ${k}.`):L(`Kerjakan mundur: ${x-k} + ${k}.`,`Work backwards: ${x-k} + ${k}.`)};
+  }
+  if(kind==='queue'){
+    const [A]=pickKids(1),n=rnd(5,12),pos=rnd(2,n-1),ans=n-pos+1;
+    const t=L(`Ada ${n} anak berbaris. ${A} berada di urutan ke-${pos} dari depan. ${A} urutan ke berapa dari belakang?`,`${n} children stand in a line. ${A} is number ${pos} from the front. What number is ${A} from the back?`);
+    return{html:storyBox('🚶',t),q:'',say:t,ans,options:opts(ans,[n-pos]),
+      hint:L(`Dari belakang = jumlah anak − urutan dari depan + 1.`,`From the back = number of children − place from the front + 1.`)};
+  }
+  // teka-teki bilangan: genap/ganjil + puluhan
+  const tens=rnd(1,4),ones=rnd(0,9),n=tens*10+ones,even=n%2===0;
+  const t=L(`Aku bilangan dua angka. Angka puluhanku ${tens}. Aku bilangan ${even?'genap':'ganjil'} dan angka satuanku ${ones>4?'lebih dari 4':'kurang dari 5'}. Aku yang mana?`,
+            `I have two digits. My tens digit is ${tens}. I am ${even?'even':'odd'} and my ones digit is ${ones>4?'more than 4':'less than 5'}. Which am I?`);
+  const cand=[...Array(10).keys()].map(o=>tens*10+o).filter(v=>(v%2===0)===even&&((v%10>4)===(ones>4)));
+  const ans=cand[rnd(0,cand.length-1)],wrong=shuffle([...Array(10).keys()].map(o=>tens*10+o).filter(v=>!cand.includes(v))).slice(0,3);
+  return{html:storyBox('🧩',t),q:'',say:t,ans,options:shuffle([ans,...wrong]),
+    hint:L('Coret yang tidak cocok satu per satu: cek genap/ganjil, lalu angka satuannya.','Cross out what does not fit: check odd/even, then the ones digit.')};
+}
 function generateQuestion(topic,lv=1){
   const r=rnd,m=10*lv;
   const num=(q,ans,extra,step)=>({q,ans,options:opts(ans,extra,step)});
@@ -1300,8 +1370,8 @@ function generateQuestion(topic,lv=1){
     case 'geometry':return geometryQ(lv);
     case 'areaPerimeter':{let a,b;do{a=r(2,4+2*lv);b=r(2,4+2*lv);}while(a*b===2*(a+b));const k=r(0,1),ans=k?2*(a+b):a*b;
       return{...num(k?L(`Keliling persegi panjang ${a} cm × ${b} cm = ?`,`Perimeter of a ${a} cm × ${b} cm rectangle = ?`):L(`Luas persegi panjang ${a} cm × ${b} cm = ?`,`Area of a ${a} cm × ${b} cm rectangle = ?`),ans,k?[a*b,a+b]:[2*(a+b),a+b]),format:v=>`${v} ${k?'cm':'cm²'}`};}
-    case 'story':{const a=r(5,m+10),b=r(1,a);return num(L(`Andi punya ${a} apel, lalu memberi ${b}. Sisa?`,`Andi has ${a} apples and gives away ${b}. Left?`),a-b);}
-    case 'logic':{const a=r(1,m),d=r(1,5);return num(L(`Budi ${d} tahun lebih tua dari Ani. Ani ${a} tahun. Umur Budi?`,`Budi is ${d} years older than Ani, who is ${a}. Budi's age?`),a+d);}
+    case 'story':return storyQ(lv);
+    case 'logic':return logicQ(lv);
     default:{const a=r(1,m+10),b=r(1,m+10);return num(`${a} + ${b} = ?`,a+b);}
   }
 }
