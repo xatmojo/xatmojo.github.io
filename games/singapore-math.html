@@ -251,6 +251,7 @@ function load(){
   return d;
 }
 let state=load();
+state.progress.games=state.progress.games||{};
 const save=()=>{try{localStorage.setItem('sgmath_state',JSON.stringify(state))}catch(e){}};
 const L=(a,b)=>state.settings.lang==='id'?a:b;
 const esc=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -448,6 +449,13 @@ function moduleCard(id,emoji,level,n){
     <div class="module-title">${t(id)}</div>
     <div class="module-sub">${t(level)}</div>
   </div>`;
+}
+function dailyTopics(){
+  const pool=['addition','subtraction','multiplication','division','story','mixed'];
+  let h=0;for(const c of new Date().toDateString())h=(h*31+c.charCodeAt(0))>>>0;
+  const rd=()=>(h=(h*1664525+1013904223)>>>0)/4294967296;
+  for(let i=pool.length-1;i>0;i--){const j=Math.floor(rd()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
+  return pool.slice(0,5);
 }
 function startDaily(){
   if(state.progress.dailyDone===new Date().toDateString())return;
@@ -728,7 +736,7 @@ function sayThen(text,next){
     const u=curSpeech=new SpeechSynthesisUtterance(text);u.lang=L('id-ID','en-US');u.rate=.8;
     u.onend=()=>go(1500);u.onerror=()=>go(3000);
     speechSynthesis.cancel();speechSynthesis.speak(u);
-    later(()=>go(0),10000); // cadangan bila HP tidak memberi tanda selesai
+    later(()=>go(0),Math.min(10000,3500+text.length*90)); // cadangan bila HP tidak memberi tanda selesai
   },450);
 }
 function speakNumber(n){
@@ -1060,10 +1068,13 @@ function generateQuestions(topic,count){
 }
 const rnd=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=rnd(0,i);[a[i],a[j]]=[a[j],a[i]];}return a;}
+// pilihan jawaban: pengecoh + angka dekat yang diacak, supaya posisi jawaban benar (terkecil/terbesar) tidak bisa ditebak
 function opts(ans,extra=[],step=1){
-  const set=new Set([ans,...extra.filter(v=>v>=0)]);
-  for(let i=1;set.size<4;i++){set.add(ans+i*step);if(set.size<4&&ans-i*step>=0)set.add(ans-i*step);}
-  return shuffle([...set].slice(0,4));
+  const set=new Set([ans]);
+  for(const v of extra)if(v>=0&&set.size<4)set.add(v);
+  for(const v of shuffle([-3,-2,-1,1,2,3].map(d=>ans+d*step)))if(v>=0&&set.size<4)set.add(v);
+  for(let i=4;set.size<4;i++)set.add(ans+i*step);
+  return shuffle([...set]);
 }
 /* Geometri, Waktu, Uang: soal bergambar */
 const svgBox=(inner,w=140,h=120)=>`<svg viewBox="0 0 ${w} ${h}" style="width:100%;max-width:${Math.round(w*1.4)}px;display:block;margin:0 auto 8px">${inner}</svg>`;
@@ -1520,7 +1531,8 @@ function gameResult(ok,answer,next){
 let gr=null;
 function runRound(cfg){stopAll();gr={...cfg,i:0,score:0,streak:0,best:0,lv:1,lock:false};grRender();}
 function grRender(){
-  const q=gr.q=gr.gen(gr.lv,gr.i);gr.lock=false;
+  let q,tries=0;do{q=gr.gen(gr.lv,gr.i);}while(q.key&&q.key===gr.lastKey&&++tries<8);
+  gr.lastKey=q.key;gr.q=q;gr.lock=false;
   $('#main').innerHTML=`<div class="lesson-header">
     <button class="back-btn" onclick="closeLesson()">←</button>
     <div style="flex:1;"><div class="lesson-title">${gr.title}</div>
@@ -1529,7 +1541,7 @@ function grRender(){
   <div class="progress-bar mb-2"><div class="progress-fill" style="width:${gr.i*10}%"></div></div>
   <div class="card text-center mb-2">${q.html}<div id="gr-help"></div></div>
   <div class="answer-grid">${q.options.map(n=>`<button class="answer-btn" data-val="${n}" onclick="grAnswer(${n},this)">${n}</button>`).join('')}</div>
-  <button class="btn btn-secondary btn-block mt-3" onclick="say(gameQ)">🔊 ${L('Dengarkan soal','Hear the question')}</button>`;
+  <button class="btn btn-secondary btn-block mt-3" onclick="if(!gr.lock)say(gameQ)">🔊 ${L('Dengarkan soal','Hear the question')}</button>`;
   gameQ=q.say;later(()=>say(gameQ),300);
 }
 function grAnswer(n,btn){
@@ -1539,7 +1551,9 @@ function grAnswer(n,btn){
   if(ok){gr.score++;gr.streak++;gr.best=Math.max(gr.best,gr.streak);sfx(true);addXP(10);addStars(1);confetti();if(gr.streak>=2)gr.lv=Math.min(3,gr.lv+1);}
   else{btn.classList.add('wrong');gr.streak=0;gr.lv=Math.max(1,gr.lv-1);sfx(false);$('#gr-help').innerHTML=q.help||'';}
   const next=()=>{if(++gr.i<10)grRender();else grEnd();};
-  sayThen((ok?L('Benar! ','Correct! '):L('Belum tepat. ','Not quite. '))+q.praise,()=>later(next,ok?0:1500));
+  const msg=(ok?L('Benar! ','Correct! '):L('Belum tepat. ','Not quite. '))+q.praise;
+  if(state.settings.sound&&window.speechSynthesis)sayThen(msg,()=>later(next,ok?0:1500));
+  else{toast(msg,1400);later(next,ok?1200:2600);}
 }
 function grEnd(){
   const {score,best,type,done}=gr;
@@ -1565,12 +1579,12 @@ function bondSVG(whole,a,b,hide){
     ${c(150,44,whole,true,hide==='w')}${c(70,136,a,false,hide==='a')}${c(230,136,b,false,hide==='b')}</svg>`;
 }
 function startBondsGame(){
-  runRound({type:'bonds',done:'numberBonds',title:'🔗 Number Bonds',gen:lv=>{
+  runRound({type:'bonds',done:'numberBonds',title:'🔗 Number Bonds Challenge',gen:lv=>{
     const whole=lv===1?rnd(5,10):lv===2?rnd(8,20):rnd(15,50),a=rnd(1,whole-1),b=whole-a;
     const hide=lv>1&&Math.random()<.3?'w':Math.random()<.5?'a':'b',ans=hide==='w'?whole:hide==='a'?a:b,known=hide==='a'?b:a;
     const say=hide==='w'?L(`${a} tambah ${b} sama dengan berapa?`,`${a} plus ${b} makes what?`):L(`${whole} sama dengan ${known} tambah berapa?`,`${whole} equals ${known} plus what?`);
     return{html:`<div class="text-sm text-secondary">${hide==='w'?L('Berapa keseluruhannya?','What is the whole?'):L('Berapa bagian yang hilang?','What is the missing part?')}</div>${bondSVG(whole,a,b,hide)}`,
-      say,ans,options:pickOpts(ans,hide==='w'?[Math.abs(a-b),whole+1,whole-1]:[whole+known,whole,ans+1,ans-1]),
+      say,ans,key:`${whole}-${a}-${hide}`,options:pickOpts(ans,hide==='w'?[a,b,ans+1,ans-1,ans+2]:[known,whole,ans+1,ans-1,ans+2]),
       praise:L(`${a} dan ${b} membentuk ${whole}`,`${a} and ${b} make ${whole}`),
       help:`<div class="text-sm text-secondary mt-2">${hide==='w'?L(`Bagian + bagian = keseluruhan: ${a} + ${b}`,`Part + part = whole: ${a} + ${b}`):L(`Keseluruhan − bagian = bagian lain: ${whole} − ${known}`,`Whole − part = other part: ${whole} − ${known}`)}</div>`};
   }});
@@ -1584,22 +1598,26 @@ function startMissingGame(){
     if(kind==='double'){const a=rnd(1,4);seq=[0,1,2,3,4].map(i=>a*2**i);rule=L('Setiap angka dikali 2','Each number doubles');}
     else{const step=kind==='ten'?10:rnd(1,lv===1?3:5),dir=kind==='down'?-1:1,start=dir>0?rnd(0,kind==='ten'?9:10):rnd(4*step+1,4*step+20);
       seq=[0,1,2,3,4].map(i=>start+dir*i*step);rule=dir>0?L(`Setiap langkah tambah ${step}`,`Add ${step} each time`):L(`Setiap langkah kurang ${step}`,`Take away ${step} each time`);}
-    const m=rnd(1,4),ans=seq[m],diff=seq[1]-seq[0];
+    const m=rnd(lv>1?0:1,4),ans=seq[m],diff=seq[1]-seq[0],seen=new Set(seq);
+    // pengecoh tidak boleh berupa angka yang sudah tampil di pola
+    const pool=shuffle([...new Set([ans+1,ans-1,ans+diff,ans-diff,ans+2,ans-2])].filter(v=>v!==ans&&v>=0&&!seen.has(v)));
+    for(let d=3;pool.length<3;d++)for(const v of [ans+d,ans-d])if(v>=0&&!seen.has(v)&&!pool.includes(v)&&pool.length<3)pool.push(v);
+    const options=shuffle([ans,...pool.slice(0,3)]);
     return{html:`<div class="text-sm text-secondary mb-3">${L('Lengkapi pola angka','Complete the pattern')}</div>
       <div style="font-size:30px;font-weight:800;color:var(--primary);display:flex;justify-content:center;gap:12px;flex-wrap:wrap;">${seq.map((n,i)=>i===m?'<span style="color:var(--accent);">?</span>':`<span>${n}</span>`).join('<span style="color:var(--text-secondary)">,</span>')}</div>`,
       say:L('Angka berapa yang hilang? ','Which number is missing? ')+seq.map((v,i)=>i===m?L('kosong','blank'):v).join(', '),
-      ans,options:pickOpts(ans,[ans+1,ans-1,seq[m-1]+1,ans+diff,ans-diff,seq[m-1]*2]),
+      ans,key:seq.join(',')+'|'+m,options,
       praise:L(`Angkanya ${ans}. ${rule}`,`It is ${ans}. ${rule}`),help:`<div class="text-sm fw-700 mt-2" style="color:var(--accent)">💡 ${rule}</div>`};
   }});
 }
 
 /* Game 2: Speed — 60 detik, makin sulit seiring skor, salah = −3 detik */
-let speedScore=0,speedTime=60,speedTimer=null,speedLock=false;
+let speedScore=0,speedTime=60,speedTimer=null,speedLock=false,speedLast='';
 function startSpeedGame(){
-  stopAll();speedScore=0;speedTime=60;
+  stopAll();speedScore=0;speedTime=60;speedLast='';
   $('#main').innerHTML=`<div class="lesson-header">
     <button class="back-btn" onclick="closeLesson()">←</button>
-    <div style="flex:1;"><div class="lesson-title">⚡ Speed Math</div><div class="lesson-subtitle">${L('Rekor','Best')}: ${state.progress.games.speedBest||0}</div></div>
+    <div style="flex:1;"><div class="lesson-title">⚡ Math Speed Challenge</div><div class="lesson-subtitle">${L('Rekor','Best')}: ${state.progress.games.speedBest||0}</div></div>
     <div style="text-align:right;"><div class="fw-700" id="speed-score" style="color:var(--primary);font-size:22px">0</div><div class="text-xs text-secondary">${t('score')}</div></div>
   </div>
   <div class="card mb-2"><div class="flex-between text-sm fw-700 mb-2"><span>⏱️ <span id="speed-time">60</span>s</span><span class="text-xs text-secondary">${L('Salah = −3 detik','Wrong = −3 s')}</span></div>
@@ -1614,8 +1632,10 @@ function speedTick(){
 }
 function nextSpeedQ(){
   const area=$('#speed-q-area');if(!area)return;speedLock=false;
-  const top=speedScore<5?10:speedScore<12?20:50,add=Math.random()<.5;
-  let a=rnd(1,top),b=rnd(1,top);if(!add&&b>a)[a,b]=[b,a];
+  const top=speedScore<5?10:speedScore<12?20:50;
+  let a,b,add,key,tries=0;
+  do{add=Math.random()<.5;a=rnd(1,top);b=rnd(1,top);if(!add&&b>a)[a,b]=[b,a];key=a+(add?'+':'-')+b;}while(key===speedLast&&++tries<8);
+  speedLast=key;
   const ans=add?a+b:a-b;
   area.innerHTML=`<div class="question-box">
     <div class="question-text" style="font-size:38px">${a} ${add?'+':'−'} ${b} = ?</div>
@@ -1834,7 +1854,9 @@ function renderPractice(){
 let practiceState=null;
 function startPractice(topic,daily=false){
   stopAll();
-  practiceState={questions:[generateQuestion(topic)],total:5,idx:0,correct:0,level:1,topic,daily};
+  const topics=daily?dailyTopics():null;
+  if(topics)topic=topics[0];
+  practiceState={questions:[generateQuestion(topic)],total:5,idx:0,correct:0,level:1,topic,daily,topics};
   currentView={type:'practice'};
   renderPracticeQ();
 }
@@ -1844,8 +1866,8 @@ function renderPracticeQ(){
   $('#main').innerHTML=`<div class="lesson-header">
     <button class="back-btn" onclick="closeLesson()">←</button>
     <div style="flex:1;">
-      <div class="lesson-title">${t(topic)}</div>
-      <div class="lesson-subtitle">${idx+1}/${practiceState.total} • Level ${practiceState.level} • ${t('score')}: ${correct}</div>
+      <div class="lesson-title">${practiceState.daily?'🎯 ':''}${t(topic)}</div>
+      <div class="lesson-subtitle">${practiceState.daily?t('dailyChallenge')+' • ':''}${idx+1}/${practiceState.total} • Level ${practiceState.level} • ${t('score')}: ${correct}</div>
     </div>
   </div>
   <div class="progress-bar mb-2">
@@ -1877,7 +1899,7 @@ function practiceAnswer(btn){
   p.level=Math.min(3,Math.max(1,p.level+(ok?1:-1)));
   const a=ansSay(q);
   sayThen((ok?L('Benar! ','Correct! '):L('Belum tepat. ','Not quite. '))+L(`Jawabannya ${a}`,`The answer is ${a}`),()=>{
-    if(p.idx+1<p.total){p.questions.push(generateQuestion(p.topic,p.level));p.idx++;renderPracticeQ();}
+    if(p.idx+1<p.total){if(p.topics)p.topic=p.topics[p.idx+1];p.questions.push(generateQuestion(p.topic,p.level));p.idx++;renderPracticeQ();}
     else showPracticeResults();
   });
 }
@@ -1896,13 +1918,15 @@ function showHint(){
 function showPracticeResults(){
   const {correct,questions,topic,daily}=practiceState;
   const stars=Math.max(1,Math.floor(correct/2));addStars(stars);
-  if(daily&&state.progress.dailyDone!==new Date().toDateString()){state.progress.dailyDone=new Date().toDateString();addXP(50);addStars(3);toast('🎯 +50 XP +3 ⭐');}
+  const passed=!daily||correct>=3; // tantangan harian: minimal 3 dari 5 benar
+  if(daily&&passed&&state.progress.dailyDone!==new Date().toDateString()){state.progress.dailyDone=new Date().toDateString();save();addXP(50);addStars(3);toast('🎯 +50 XP +3 ⭐');}
   $('#main').innerHTML=`<div class="card text-center" style="padding:32px;">
     <div style="font-size:64px;">${correct===questions.length?'🏆':'👍'}</div>
-    <div class="fw-700 mt-3" style="font-size:22px;">${t('greatJob')}</div>
+    <div class="fw-700 mt-3" style="font-size:22px;">${passed?t('greatJob'):L('Hampir berhasil!','Almost there!')}</div>
     <div style="font-size:40px;margin:16px 0;color:var(--primary);font-weight:800;">${correct}/${questions.length}</div>
-    <div class="text-sm text-secondary">+${stars} ⭐</div>
-    <button class="btn btn-primary btn-block mt-4" onclick="startPractice('${topic}')">${t('playAgain')}</button>
+    <div class="text-sm text-secondary">+${stars} ⭐${daily&&passed?' • +50 XP • +3 ⭐':''}</div>
+    ${daily&&!passed?`<div class="text-sm mt-2">${L('Butuh minimal 3 benar untuk menyelesaikan tantangan harian. Coba lagi!','You need at least 3 correct to finish the daily challenge. Try again!')}</div>`:''}
+    <button class="btn btn-primary btn-block mt-4" onclick="${daily&&!passed?'startDaily()':`startPractice('${daily?'mixed':topic}')`}">${daily&&!passed?L('Coba Lagi','Try Again'):t('playAgain')}</button>
     <button class="btn btn-secondary btn-block mt-2" onclick="closeLesson()">${t('back')}</button>
   </div>`;
   tell(L(`Latihan selesai. Kamu benar ${correct} dari ${questions.length}`,`Practice done. You got ${correct} out of ${questions.length}`));
