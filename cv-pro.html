@@ -58,6 +58,23 @@
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Source+Sans+3:wght@400;600;700&family=Merriweather:wght@400;700&display=swap"></noscript>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f2744'/%3E%3Ctext x='32' y='42' font-family='Arial' font-size='28' font-weight='700' text-anchor='middle' fill='%23c9a961'%3ECV%3C/text%3E%3C/svg%3E">
 <style>
+/* ============ PRINT NOTICE (browser bawaan aplikasi) ============ */
+.print-notice{
+  position:fixed;left:12px;right:12px;top:calc(var(--header-h,56px) + 10px);z-index:390;
+  max-width:560px;margin:0 auto;display:flex;gap:12px;align-items:flex-start;
+  padding:14px 14px 14px 16px;background:var(--panel);color:var(--text);
+  border:1px solid var(--border);border-left:4px solid #2563eb;border-radius:12px;
+  box-shadow:var(--shadow-lg);font-size:12.5px;line-height:1.45;
+}
+.print-notice[hidden],.print-notice [hidden]{display:none!important}
+.print-notice > svg{color:#2563eb;flex-shrink:0;margin-top:1px}
+.print-notice .pn-body{flex:1;min-width:0}
+.print-notice strong{display:block;font-size:13px;margin-bottom:3px}
+.print-notice .pn-hint{margin-top:6px;color:var(--muted);font-size:11.5px}
+.print-notice .pn-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.print-notice .pn-actions a{text-decoration:none}
+.print-notice .pn-close{background:none;border:0;color:var(--muted);cursor:pointer;font-size:20px;line-height:1;padding:2px 6px;border-radius:8px}
+@media print{.print-notice{display:none!important}}
 /* ============ RESET & BASE ============ */
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{
@@ -924,6 +941,20 @@ input[type=range]{accent-color:var(--accent)}
 </button>
 
 <!-- ================= TOASTS ================= -->
+<div class="print-notice no-print" id="printNotice" role="alert" hidden>
+  <span id="printNoticeIcon"></span>
+  <div class="pn-body">
+    <strong>Cetak / PDF tidak bisa dari sini</strong>
+    Kamu membuka halaman ini lewat browser bawaan aplikasi. Untuk mencetak atau menyimpan PDF, buka di Chrome / Safari.
+    <div class="pn-hint" id="pnIosHint" hidden>Di iPhone: ketuk ikon ⋯ / Safari di pojok layar lalu pilih "Buka di Safari / Browser".</div>
+    <div class="pn-actions">
+      <a class="btn btn-gold btn-sm" id="pnChrome" hidden>Buka di Chrome</a>
+      <button type="button" class="btn btn-sm" id="pnCopy">Salin Link</button>
+    </div>
+  </div>
+  <button type="button" class="pn-close" id="pnClose" aria-label="Tutup">×</button>
+</div>
+
 <div class="toast-wrap" id="toastWrap" role="status" aria-live="polite"></div>
 
 <!-- ================= COLOR PICKER ================= -->
@@ -3212,6 +3243,45 @@ function setTheme(t) {
 /* ------------------------------------------------------------------
    15. PRINT
 ------------------------------------------------------------------ */
+function isInAppBrowser() {
+  const ua = navigator.userAgent || '';
+  return /Instagram|FBAN|FBAV|FB_IAB|FBIOS|TikTok|musical_ly|BytedanceWebview|Snapchat|Line\/|MicroMessenger|LinkedInApp|Twitter|Pinterest|GSA\/|; wv\)/i.test(ua);
+}
+function copyLink() {
+  const url = location.href;
+  const done = () => toast('Link disalin — tempel di browser', 'ok');
+  const fallback = () => {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = url; ta.style.cssText = 'position:fixed;opacity:0';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+      done();
+    } catch (e) { prompt('Link:', url); }
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, fallback);
+  else fallback();
+}
+function showPrintNotice() {
+  const box = document.getElementById('printNotice');
+  if (!box) return;
+  const isAndroid = /Android/i.test(navigator.userAgent);
+  document.getElementById('printNoticeIcon').innerHTML = icon('globe', 18);
+  const chrome = document.getElementById('pnChrome');
+  if (isAndroid) {
+    chrome.href = 'intent://' + location.host + location.pathname + location.search +
+      '#Intent;scheme=' + location.protocol.replace(':', '') + ';package=com.android.chrome;end';
+    chrome.hidden = false;
+  }
+  document.getElementById('pnIosHint').hidden = isAndroid;
+  box.hidden = false;
+}
+function initPrintNotice() {
+  const box = document.getElementById('printNotice');
+  if (!box) return;
+  document.getElementById('pnCopy').addEventListener('click', copyLink);
+  document.getElementById('pnClose').addEventListener('click', () => { box.hidden = true; });
+  if (isInAppBrowser()) showPrintNotice();
+}
 function doPrint() {
   // Validate email/phone
   const issues = [];
@@ -3226,9 +3296,31 @@ function doPrint() {
   // Ensure preview scale is neutral during print (CSS handles it)
   const page = document.getElementById('cvPage');
   page.style.transform = 'none';
+
+  // Deteksi apakah dialog cetak benar-benar terbuka
+  let opened = false;
+  const mark = () => { opened = true; };
+  const onVis = () => { if (document.hidden) opened = true; };
+  window.addEventListener('beforeprint', mark, { once: true });
+  window.addEventListener('afterprint', mark, { once: true });
+  document.addEventListener('visibilitychange', onVis);
+
   setTimeout(() => {
-    window.print();
+    let threw = false;
+    try { window.print(); } catch (e) { threw = true; }
     setTimeout(fitPreview, 400);
+    setTimeout(() => {
+      window.removeEventListener('beforeprint', mark);
+      window.removeEventListener('afterprint', mark);
+      document.removeEventListener('visibilitychange', onVis);
+      const box = document.getElementById('printNotice');
+      if (threw || !opened) {
+        showPrintNotice();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else if (box && !isInAppBrowser()) {
+        box.hidden = true;
+      }
+    }, 1500);
   }, 120);
 }
 
@@ -3366,6 +3458,7 @@ function bindGlobalEvents() {
   // Print buttons
   document.getElementById('btnPrint').addEventListener('click', doPrint);
   document.getElementById('btnPrint2').addEventListener('click', doPrint);
+  initPrintNotice();
 
   // Backup quick
   document.getElementById('btnBackupQuick').addEventListener('click', exportBackup);
