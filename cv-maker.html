@@ -529,6 +529,11 @@ a.contact-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-sm);bord
 .alert-banner.danger .icon{color:var(--red)}
 .alert-banner strong{display:block;margin-bottom:3px}
 .alert-banner ul{margin:5px 0 0;padding-left:18px}
+.alert-banner.info{background:rgba(37,99,235,.09);border-color:rgba(37,99,235,.35)}
+.alert-banner.info > .icon{color:#2563eb}
+.alert-banner .ab-body{flex:1;min-width:0}
+.alert-banner .ab-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.alert-banner .ab-close{flex:none;background:none;border:0;color:inherit;opacity:.6;cursor:pointer;padding:2px;font-size:1rem}
 
 /* =========================================================
    11. MODAL
@@ -1313,6 +1318,12 @@ const I18N = {
   toast_phone_invalid:['Format nomor telepon tidak valid','Invalid phone number format'],
   toast_date_invalid:['Format {label} harus dd/mm/yyyy','{label} format must be dd/mm/yyyy'],
   toast_preparing:['Menyiapkan dokumen…','Preparing document…'],
+  inapp_card_title:['Cetak / PDF tidak bisa dari sini','Print / PDF is not available here'],
+  inapp_card_msg:['Kamu membuka halaman ini lewat browser bawaan aplikasi. Untuk mencetak atau menyimpan PDF, buka di Chrome / Safari.','You opened this page in an in-app browser. To print or save as PDF, open it in Chrome / Safari.'],
+  inapp_open_chrome:['Buka di Chrome','Open in Chrome'],
+  inapp_ios_hint:['Di iPhone: ketuk ikon ⋯ / Safari di pojok layar lalu pilih "Buka di Safari / Browser".','On iPhone: tap the ⋯ / Safari icon on screen and choose "Open in Safari / Browser".'],
+  inapp_copy:['Salin Link','Copy Link'],
+  toast_link_copied:['Link disalin — tempel di browser','Link copied — paste it in your browser'],
 
   /* Form labels */
   lbl_name:['Nama Lengkap','Full Name'],
@@ -1930,6 +1941,21 @@ function renderHero(){
 /* ---------- 9. RENDER ALERTS ---------- */
 function renderAlerts(){
   const zone = $('#alertZone');
+  const isAndroid = /Android/i.test(navigator.userAgent);
+  const inappCard = ((isInAppBrowser() || window.__printFailed) && !window.__inappDismissed) ? `
+    <div class="alert-banner info no-print">
+      ${icon('globe')}
+      <div class="ab-body">
+        <strong>${esc(t('inapp_card_title'))}</strong>
+        ${esc(t('inapp_card_msg'))}
+        ${isAndroid ? '' : `<div style="margin-top:6px;opacity:.8">${esc(t('inapp_ios_hint'))}</div>`}
+        <div class="ab-actions">
+          ${isAndroid ? `<a class="btn primary sm" href="${esc('intent://' + location.host + location.pathname + location.search + '#Intent;scheme=' + location.protocol.replace(':','') + ';package=com.android.chrome;end')}">${esc(t('inapp_open_chrome'))}</a>` : ''}
+          <button class="btn ghost sm" type="button" data-action="copy-link">${esc(t('inapp_copy'))}</button>
+        </div>
+      </div>
+      <button class="ab-close" type="button" data-action="dismiss-inapp" aria-label="${esc(t('modal_close'))}">${icon('x')}</button>
+    </div>` : '';
   const soon = [], expired = [];
   DATA.certificates.forEach(c => {
     const s = certStatus(c);
@@ -1937,9 +1963,9 @@ function renderAlerts(){
     if(s.key === 'expired') expired.push(c);
     else if(s.key === 'soon') soon.push(c);
   });
-  if(!soon.length && !expired.length){ zone.innerHTML = ''; return; }
+  if(!soon.length && !expired.length){ zone.innerHTML = inappCard; return; }
 
-  let html = '';
+  let html = inappCard;
   if(expired.length){
     html += `<div class="alert-banner danger no-print">
       ${icon('alert')}
@@ -2751,14 +2777,69 @@ function resetData(){
     toast(t('toast_reset'), 'info');
   });
 }
+function isInAppBrowser(){
+  const ua = navigator.userAgent || '';
+  return /Instagram|FBAN|FBAV|FB_IAB|FBIOS|TikTok|musical_ly|BytedanceWebview|Snapchat|Line\/|MicroMessenger|LinkedInApp|Twitter|Pinterest|GSA\/|; wv\)/i.test(ua);
+}
+function copyLink(){
+  const url = location.href;
+  const done = () => toast(t('toast_link_copied'), 'ok');
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(url).then(done, fallback);
+  } else fallback();
+  function fallback(){
+    try{
+      const ta = document.createElement('textarea');
+      ta.value = url; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+      done();
+    }catch(e){ prompt('Link:', url); }
+  }
+}
 function doPrint(){
   closeModal();
   const wasEdit = document.body.classList.contains('edit-on');
   document.body.classList.remove('edit-on');
   toast(t('toast_preparing'), 'info');
-  setTimeout(() => {
-    window.print();
+
+  /* Kembalikan Mode Edit setelah dialog cetak selesai (bukan langsung setelah print()) */
+  let restored = false, opened = false;
+  const restore = () => {
+    if(restored) return;
+    restored = true;
     if(wasEdit) document.body.classList.add('edit-on');
+    window.removeEventListener('afterprint', onAfter);
+    window.removeEventListener('focus', onBack);
+    document.removeEventListener('visibilitychange', onVis);
+  };
+  const onBefore = () => { opened = true; };
+  const onAfter = () => { opened = true; restore(); };
+  const onBack = () => { if(opened) setTimeout(restore, 400); };
+  const onVis = () => {
+    if(document.hidden) opened = true;
+    else if(opened) setTimeout(restore, 400);
+  };
+  window.addEventListener('beforeprint', onBefore, { once:true });
+  window.addEventListener('afterprint', onAfter);
+  window.addEventListener('focus', onBack);
+  document.addEventListener('visibilitychange', onVis);
+
+  setTimeout(() => {
+    let threw = false;
+    try{ window.print(); }catch(e){ threw = true; }
+    setTimeout(() => {
+      if(threw || !opened){
+        restore();
+        window.__inappDismissed = false;
+        window.__printFailed = true;
+        renderAlerts();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else if(window.__printFailed){
+        window.__printFailed = false;
+        renderAlerts();
+      }
+    }, 1500);
+    setTimeout(restore, 60000); /* pengaman: Mode Edit tidak boleh tertinggal mati */
   }, 260);
 }
 
@@ -2817,6 +2898,8 @@ document.addEventListener('click', (e) => {
       break;
 
     case 'print': doPrint(); break;
+    case 'copy-link': copyLink(); break;
+    case 'dismiss-inapp': window.__inappDismissed = true; renderAlerts(); break;
 
     case 'back-top':
       window.scrollTo({ top: 0, behavior: 'smooth' });
