@@ -954,9 +954,41 @@ svg{display:block;flex-shrink:0}
   }
   *{-webkit-print-color-adjust:exact !important;print-color-adjust:exact !important}
 }
+
+/* ========== PRINT NOTICE (browser bawaan aplikasi) ========== */
+.print-notice{
+  position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top,0px));z-index:210;
+  max-width:560px;margin:0 auto;display:flex;gap:12px;align-items:flex-start;
+  padding:14px 14px 14px 16px;background:var(--surface);color:var(--text);
+  border:1px solid var(--border);border-left:4px solid #2563eb;border-radius:12px;
+  box-shadow:var(--shadow-lg);font-size:12.5px;line-height:1.45;
+}
+.print-notice[hidden],.print-notice [hidden]{display:none !important}
+.print-notice > span svg{color:#2563eb;flex-shrink:0;margin-top:1px;display:block}
+.print-notice .pn-body{flex:1;min-width:0}
+.print-notice strong{display:block;font-size:13px;margin-bottom:3px}
+.print-notice .pn-hint{margin-top:6px;color:var(--text-2);font-size:11.5px}
+.print-notice .pn-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.print-notice .pn-actions a{text-decoration:none}
+.print-notice .pn-close{background:none;border:0;color:var(--text-3);cursor:pointer;font-size:20px;line-height:1;padding:2px 6px;border-radius:8px}
+@media print{.print-notice{display:none !important}}
 </style>
 </head>
 <body>
+
+<div class="print-notice" id="printNotice" role="alert" hidden>
+  <span id="printNoticeIcon"></span>
+  <div class="pn-body">
+    <strong>Cetak / PDF & unduhan mungkin tidak bisa dari sini</strong>
+    Kamu membuka halaman ini lewat browser bawaan aplikasi. Untuk mencetak, menyimpan PDF, atau mengunduh file, buka di Chrome / Safari.
+    <div class="pn-hint" id="pnIosHint" hidden>Di iPhone: ketuk ikon ⋯ / Safari di pojok layar lalu pilih "Buka di Safari / Browser".</div>
+    <div class="pn-actions">
+      <a class="btn btn-gold btn-sm" id="pnChrome" hidden>Buka di Chrome</a>
+      <button type="button" class="btn btn-ghost btn-sm" id="pnCopy">Salin Link</button>
+    </div>
+  </div>
+  <button type="button" class="pn-close" id="pnClose" aria-label="Tutup">×</button>
+</div>
 
 <!-- ============ TOAST ============ -->
 <div class="toast-container" id="toastContainer"></div>
@@ -2602,6 +2634,46 @@ function closePrintPreview(){
   modal.classList.remove('show');
   document.body.style.overflow = '';
 }
+function isInAppBrowser(){
+  const ua = navigator.userAgent || '';
+  return /Instagram|FBAN|FBAV|FB_IAB|FBIOS|TikTok|musical_ly|BytedanceWebview|Snapchat|Line\/|MicroMessenger|LinkedInApp|Twitter|Pinterest|GSA\/|; wv\)/i.test(ua);
+}
+function copyLink(){
+  const url = location.href;
+  const btn = document.getElementById('pnCopy');
+  const done = () => { if(btn){ btn.textContent = 'Link tersalin ✓'; setTimeout(()=>{ btn.textContent = 'Salin Link'; }, 2200); } };
+  const fallback = () => {
+    try{
+      const ta = document.createElement('textarea');
+      ta.value = url; ta.style.cssText = 'position:fixed;opacity:0';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+      done();
+    }catch(e){ prompt('Link:', url); }
+  };
+  if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, fallback);
+  else fallback();
+}
+function showPrintNotice(){
+  const box = document.getElementById('printNotice');
+  if(!box) return;
+  const isAndroid = /Android/i.test(navigator.userAgent);
+  document.getElementById('printNoticeIcon').innerHTML = icon('globe', 18);
+  const chrome = document.getElementById('pnChrome');
+  if(isAndroid){
+    chrome.href = 'intent://' + location.host + location.pathname + location.search +
+      '#Intent;scheme=' + location.protocol.replace(':','') + ';package=com.android.chrome;end';
+    chrome.hidden = false;
+  }
+  document.getElementById('pnIosHint').hidden = isAndroid;
+  box.hidden = false;
+}
+function initPrintNotice(){
+  const box = document.getElementById('printNotice');
+  if(!box) return;
+  document.getElementById('pnCopy').addEventListener('click', copyLink);
+  document.getElementById('pnClose').addEventListener('click', () => { box.hidden = true; });
+  if(isInAppBrowser()) showPrintNotice();
+}
 function printFromModal(){
   const body = $('#printModalBody');
   if(!body || !body.querySelector('.paper')){
@@ -2609,11 +2681,32 @@ function printFromModal(){
     return;
   }
   document.body.classList.add('print-from-modal');
+
+  // Deteksi apakah dialog cetak benar-benar terbuka
+  let opened = false;
+  const mark = () => { opened = true; };
+  const onVis = () => { if(document.hidden) opened = true; };
+  window.addEventListener('beforeprint', mark, { once:true });
+  window.addEventListener('afterprint', mark, { once:true });
+  document.addEventListener('visibilitychange', onVis);
+
   setTimeout(()=>{
-    window.print();
+    let threw = false;
+    try{ window.print(); }catch(e){ threw = true; }
     setTimeout(()=>{
       document.body.classList.remove('print-from-modal');
     }, 600);
+    setTimeout(()=>{
+      window.removeEventListener('beforeprint', mark);
+      window.removeEventListener('afterprint', mark);
+      document.removeEventListener('visibilitychange', onVis);
+      const box = document.getElementById('printNotice');
+      if(threw || !opened){
+        showPrintNotice();
+      } else if(box && !isInAppBrowser()){
+        box.hidden = true;
+      }
+    }, 1500);
   }, 120);
 }
 function downloadHTML(){
@@ -2915,6 +3008,7 @@ function handleAction(action){
 
 /* ---------- INIT ---------- */
 function init(){
+  initPrintNotice();
   hydrateIcons();
   try{ enhanceA11y(); }catch(e){ console.warn('a11y', e); }
   let savedTheme = null, as = null;
