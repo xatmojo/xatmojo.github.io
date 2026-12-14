@@ -111,7 +111,7 @@ main{flex:1;padding:16px;padding-bottom:100px;max-width:768px;margin:0 auto;widt
 .lesson-subtitle{font-size:12px;color:var(--text-secondary)}
 .concrete-area{background:var(--surface);border:2px dashed var(--border);border-radius:var(--radius);
   padding:20px;min-height:200px;margin:16px 0}
-.count-object{font-size:40px;cursor:pointer;transition:transform .2s;display:inline-block;
+.count-object{touch-action:manipulation;-webkit-tap-highlight-color:transparent;font-size:40px;cursor:pointer;transition:transform .2s;display:inline-block;
   user-select:none;padding:4px}
 .count-object:active{transform:scale(1.2)}
 .count-object.counted{opacity:.5;filter:grayscale(1)}
@@ -556,8 +556,41 @@ function closeLesson(){stopAll();currentView=null;render();}
 
 /* Counting (Concrete) */
 let countState={counted:0,total:7,item:'🍎',done:false};
+const COUNT_NAMES={
+  '🍎':{id:'apel',en:['apple','apples']},'🍌':{id:'pisang',en:['banana','bananas']},
+  '🍓':{id:'stroberi',en:['strawberry','strawberries']},'⭐':{id:'bintang',en:['star','stars']},
+  '🐟':{id:'ikan',en:['fish','fish']},'🎈':{id:'balon',en:['balloon','balloons']},
+  '🚗':{id:'mobil',en:['car','cars']},'🌸':{id:'bunga',en:['flower','flowers']}};
+// angka 1-15 dalam kata (WORDS hanya sampai sepuluh)
+function numWord(n){
+  if(n<=10)return word(n);
+  if(n===20)return L('dua puluh','twenty');
+  if(state.settings.lang==='id')return n===11?'sebelas':WORDS.id[n-11]+' belas';
+  return['eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'][n-11]||String(n);
+}
+// nama benda sesuai jumlah, mis. "satu mobil", "two cars"
+function countUnit(n){
+  const nm=COUNT_NAMES[countState.item];if(!nm)return '';
+  return state.settings.lang==='id'?nm.id:nm.en[n===1?0:1];
+}
+const countPhrase=n=>numWord(n)+' '+countUnit(n);
+// suara ketukan: cepat & tidak terpotong. Ketukan beruntun hanya menyebut angkanya,
+// ketukan santai menyebut "angka + benda"
+let lastCountTap=0,countSayTimer=null;
+function countSay(n){
+  const now=Date.now(),fast=now-lastCountTap<900;lastCountTap=now;
+  const text=fast?numWord(n):countPhrase(n);
+  if(!state.settings.sound||!window.speechSynthesis){playBeep(440+n*30);return;}
+  clearTimeout(countSayTimer);
+  speechSynthesis.cancel();
+  // jeda singkat setelah cancel() agar suara berikutnya tidak ikut terbuang (bug di Chrome/Android)
+  countSayTimer=setTimeout(()=>{
+    const u=new SpeechSynthesisUtterance(text);u.lang=L('id-ID','en-US');u.rate=fast?1.15:.95;
+    speechSynthesis.speak(u);
+  },40);
+}
 function countingLesson(){
-  let total;do total=rnd(3,15);while(total===countState.total);
+  let total;do total=rnd(3,20);while(total===countState.total);
   const items=['🍎','🍌','🍓','⭐','🐟','🎈','🚗','🌸'].filter(x=>x!==countState.item);
   countState={counted:0,total,item:items[rnd(0,items.length-1)],done:false};
   return `<div class="card mb-2">
@@ -568,8 +601,9 @@ function countingLesson(){
     ${Array.from({length:total},()=>`<span class="count-object">${countState.item}</span>`).join('')}
   </div>
   <div class="card text-center">
-    <div class="text-sm text-secondary mb-2">${state.settings.lang==='id'?'Jumlah yang kamu hitung:':'You counted:'}</div>
+    <div class="text-sm text-secondary mb-2" id="count-label">${state.settings.lang==='id'?'Jumlah '+countUnit(2)+' yang kamu hitung:':'Number of '+countUnit(2)+' you counted:'}</div>
     <div style="font-size:48px;font-weight:800;color:var(--primary);" id="count-display">0</div>
+    <div class="fw-700" style="font-size:18px;color:var(--primary);min-height:26px" id="count-unit"></div>
     <button class="btn btn-primary btn-block mt-3" onclick="checkCounting()">${t('check')}</button>
   </div>`;
 }
@@ -578,14 +612,17 @@ function attachCountingEvents(){
     el.addEventListener('click',()=>{
       if(el.classList.contains('counted'))return;
       el.classList.add('counted');countState.counted++;
-      $('#count-display').textContent=countState.counted;playBeep();
+      const n=countState.counted;
+      $('#count-display').textContent=n;
+      $('#count-unit').textContent=countUnit(n);
+      countSay(n);
     });
   });
 }
 function checkCounting(){
   if(countState.done)return;
   const n=countState.counted,ok=n===countState.total;
-  const speech=(ok?L(`Benar! Jumlahnya ${n}`,`Correct! The total is ${n}`):L(`Kamu baru menghitung ${n}. Hitung lagi ya`,`You counted ${n}. Keep counting`));
+  const speech=(ok?L(`Benar! Jumlahnya ${countPhrase(n)}`,`Correct! The total is ${countPhrase(n)}`):L(`Kamu baru menghitung ${n===0?'nol':countPhrase(n)}. Hitung lagi ya`,`You counted ${n===0?'zero':countPhrase(n)}. Keep counting`));
   if(!ok)later(()=>say(speech),450);
   if(state.settings.sound&&!window.speechSynthesis)later(()=>toast(L('Perangkat ini tidak mendukung suara ucapan','Speech is not supported here')),2300);
   if(countState.counted===countState.total){
