@@ -1319,12 +1319,12 @@ const I18N = {
   toast_phone_invalid:['Format nomor telepon tidak valid','Invalid phone number format'],
   toast_date_invalid:['Format {label} harus dd/mm/yyyy','{label} format must be dd/mm/yyyy'],
   toast_preparing:['Menyiapkan dokumen…','Preparing document…'],
-  inapp_card_title:['Cetak / PDF & unduhan mungkin tidak bisa dari sini','Print / PDF & downloads may not work here'],
-  inapp_card_msg:['Kamu membuka halaman ini lewat browser bawaan aplikasi. Untuk mencetak, menyimpan PDF, atau mengunduh file, buka di Chrome / Safari.','You opened this page in an in-app browser. To print, save as PDF, or download files, open it in Chrome / Safari.'],
+  inapp_card_title:['Fitur ini tidak bisa dipakai di sini','This feature is not available here'],
+  inapp_card_msg:['Kamu membuka halaman ini lewat browser bawaan aplikasi. Cetak / PDF, unduh file, serta Export / Import tidak berfungsi di sini. Buka di Chrome / Safari.','You opened this page in an in-app browser. Print / PDF, file downloads, and Export / Import do not work here. Open it in Chrome / Safari.'],
   inapp_open_chrome:['Buka di Chrome','Open in Chrome'],
   inapp_ios_hint:['Di iPhone: ketuk ikon ⋯ / Safari di pojok layar lalu pilih "Buka di Safari / Browser".','On iPhone: tap the ⋯ / Safari icon on screen and choose "Open in Safari / Browser".'],
   inapp_copy:['Salin Link','Copy Link'],
-  toast_backup_blocked:['Backup / Import tidak tersedia di browser bawaan aplikasi — buka di Chrome / Safari','Backup / Import is not available in in-app browsers — open in Chrome / Safari'],
+  inapp_copied:['Link tersalin ✓','Link copied ✓'],
   toast_link_copied:['Link disalin — tempel di browser','Link copied — paste it in your browser'],
 
   /* Form labels */
@@ -2794,12 +2794,12 @@ function blockBackupInApp(){
   window.__inappDismissed = false;
   renderAlerts();
   window.scrollTo({ top: 0, behavior: 'smooth' });
-  toast(t('toast_backup_blocked'), 'err');
   return true;
 }
 function copyLink(){
   const url = location.href;
-  const done = () => toast(t('toast_link_copied'), 'ok');
+  const btn = document.querySelector('[data-action="copy-link"]');
+  const done = () => { if(btn){ btn.textContent = t('inapp_copied'); setTimeout(() => { btn.textContent = t('inapp_copy'); }, 2200); } };
   if(navigator.clipboard && navigator.clipboard.writeText){
     navigator.clipboard.writeText(url).then(done, fallback);
   } else fallback();

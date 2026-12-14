@@ -944,8 +944,8 @@ input[type=range]{accent-color:var(--accent)}
 <div class="print-notice no-print" id="printNotice" role="alert" hidden>
   <span id="printNoticeIcon"></span>
   <div class="pn-body">
-    <strong>Cetak / PDF & unduhan mungkin tidak bisa dari sini</strong>
-    Kamu membuka halaman ini lewat browser bawaan aplikasi. Untuk mencetak, menyimpan PDF, atau mengunduh file, buka di Chrome / Safari.
+    <strong>Fitur ini tidak bisa dipakai di sini</strong>
+    Kamu membuka halaman ini lewat browser bawaan aplikasi. Cetak / PDF, unduh file, serta Export / Import tidak berfungsi di sini. Buka di Chrome / Safari.
     <div class="pn-hint" id="pnIosHint" hidden>Di iPhone: ketuk ikon ⋯ / Safari di pojok layar lalu pilih "Buka di Safari / Browser".</div>
     <div class="pn-actions">
       <a class="btn btn-gold btn-sm" id="pnChrome" hidden>Buka di Chrome</a>
@@ -3260,7 +3260,8 @@ function isInAppBrowser() {
 }
 function copyLink() {
   const url = location.href;
-  const done = () => toast('Link disalin — tempel di browser', 'ok');
+  const btn = document.getElementById('pnCopy');
+  const done = () => { if (btn) { btn.textContent = 'Link tersalin ✓'; setTimeout(() => { btn.textContent = 'Salin Link'; }, 2200); } };
   const fallback = () => {
     try {
       const ta = document.createElement('textarea');
@@ -3341,7 +3342,6 @@ function doPrint() {
 function blockBackupInApp() {
   if (!isInAppBrowser()) return false;
   showPrintNotice();
-  toast('Export / Import tidak tersedia di browser bawaan aplikasi — buka di Chrome / Safari', 'err', 4500);
   return true;
 }
 function exportBackup() {
