@@ -3245,7 +3245,12 @@ function setTheme(t) {
 ------------------------------------------------------------------ */
 function isInAppBrowser() {
   const ua = navigator.userAgent || '';
-  return /Instagram|FBAN|FBAV|FB_IAB|FBIOS|TikTok|musical_ly|BytedanceWebview|Snapchat|Line\/|MicroMessenger|LinkedInApp|Twitter|Pinterest|GSA\/|; wv\)/i.test(ua);
+  if (/Instagram|FBAN|FBAV|FB_IAB|FBIOS|TikTok|musical_ly|BytedanceWebview|Snapchat|Line\/|MicroMessenger|LinkedInApp|Twitter|Pinterest|GSA\/|; wv\)/i.test(ua)) return true;
+  // Instagram/FB/TikTok membuka link lewat Chrome Custom Tab (UA = Chrome biasa),
+  // tapi referrer-nya tetap dari aplikasi tersebut.
+  const ref = document.referrer || '';
+  return /^android-app:\/\/com\.(instagram|facebook|zhiliaoapp|ss\.android|snapchat|twitter|linkedin|pinterest)/i.test(ref) ||
+         /^https?:\/\/([a-z0-9-]+\.)*(instagram\.com|facebook\.com|fb\.com|tiktok\.com|snapchat\.com|t\.co|linkedin\.com|pinterest\.com)(\/|$)/i.test(ref);
 }
 function copyLink() {
   const url = location.href;
@@ -3328,6 +3333,8 @@ function doPrint() {
    16. BACKUP / RESTORE
 ------------------------------------------------------------------ */
 function exportBackup() {
+  const inApp = isInAppBrowser();
+  if (inApp) showPrintNotice();
   try {
     const data = JSON.stringify(state, null, 2);
     const blob = new Blob([data], { type: 'application/json' });
@@ -3339,8 +3346,9 @@ function exportBackup() {
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
-    setTimeout(() => URL.revokeObjectURL(url), 1500);
-    toast('Backup berhasil diunduh', 'ok');
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+    if (inApp) toast('Unduhan mungkin tidak berjalan di browser ini — buka di Chrome / Safari', 'warn', 4500);
+    else toast('Backup berhasil diunduh', 'ok');
   } catch (e) {
     toast('Gagal membuat backup', 'err');
   }
