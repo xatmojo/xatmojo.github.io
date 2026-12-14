@@ -926,6 +926,7 @@ table.data td,table.data th,.info-item .ii-value,.hero-chips{font-variant-numeri
 }
 .back-top{bottom:max(18px,env(safe-area-inset-bottom))}
 html,body{overflow-x:clip}
+body.in-app [data-action="export"], body.in-app [data-action="import"]{opacity:.5}
 </style>
 </head>
 <body>
@@ -1323,6 +1324,7 @@ const I18N = {
   inapp_open_chrome:['Buka di Chrome','Open in Chrome'],
   inapp_ios_hint:['Di iPhone: ketuk ikon ⋯ / Safari di pojok layar lalu pilih "Buka di Safari / Browser".','On iPhone: tap the ⋯ / Safari icon on screen and choose "Open in Safari / Browser".'],
   inapp_copy:['Salin Link','Copy Link'],
+  toast_backup_blocked:['Backup / Import tidak tersedia di browser bawaan aplikasi — buka di Chrome / Safari','Backup / Import is not available in in-app browsers — open in Chrome / Safari'],
   toast_link_copied:['Link disalin — tempel di browser','Link copied — paste it in your browser'],
 
   /* Form labels */
@@ -2727,6 +2729,7 @@ function openPhotoModal(){
 
 /* ---------- 23. IMPORT / EXPORT / RESET ---------- */
 function exportJSON(){
+  if(blockBackupInApp()) return;
   try{
     const name = (DATA.profile.name || 'Seafarer').replace(/[^\w\-]+/g, '_');
     const stamp = new Date().toISOString().slice(0, 10);
@@ -2745,6 +2748,7 @@ function exportJSON(){
   }
 }
 function importJSON(file){
+  if(blockBackupInApp()){ const i = $('#importInput'); if(i) i.value = ''; return; }
   if(!file) return;
   const reader = new FileReader();
   reader.onload = (e) => {
@@ -2779,7 +2783,19 @@ function resetData(){
 }
 function isInAppBrowser(){
   const ua = navigator.userAgent || '';
-  return /Instagram|FBAN|FBAV|FB_IAB|FBIOS|TikTok|musical_ly|BytedanceWebview|Snapchat|Line\/|MicroMessenger|LinkedInApp|Twitter|Pinterest|GSA\/|; wv\)/i.test(ua);
+  if(/Instagram|FBAN|FBAV|FB_IAB|FBIOS|TikTok|musical_ly|BytedanceWebview|Snapchat|Line\/|MicroMessenger|LinkedInApp|Twitter|Pinterest|GSA\/|; wv\)/i.test(ua)) return true;
+  // Instagram/FB/TikTok membuka link lewat Chrome Custom Tab (UA = Chrome biasa), tapi referrer tetap dari aplikasinya.
+  const ref = document.referrer || '';
+  return /^android-app:\/\/com\.(instagram|facebook|zhiliaoapp|ss\.android|snapchat|twitter|linkedin|pinterest)/i.test(ref) ||
+         /^https?:\/\/([a-z0-9-]+\.)*(instagram\.com|facebook\.com|fb\.com|tiktok\.com|snapchat\.com|t\.co|linkedin\.com|pinterest\.com)(\/|$)/i.test(ref);
+}
+function blockBackupInApp(){
+  if(!isInAppBrowser()) return false;
+  window.__inappDismissed = false;
+  renderAlerts();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  toast(t('toast_backup_blocked'), 'err');
+  return true;
 }
 function copyLink(){
   const url = location.href;
@@ -2906,7 +2922,7 @@ document.addEventListener('click', (e) => {
       break;
 
     case 'export': exportJSON(); break;
-    case 'import': $('#importInput').click(); break;
+    case 'import': if(blockBackupInApp()) break; $('#importInput').click(); break;
     case 'reset':  resetData(); break;
 
     case 'photo':        openPhotoModal(); break;
@@ -2993,6 +3009,7 @@ $('#sidebarBackdrop').addEventListener('click', () => {
   $('#sidebarBackdrop').classList.remove('show');
   $('#menuBtn').setAttribute('aria-expanded', 'false');
 });
+if(isInAppBrowser()) document.body.classList.add('in-app');
 $('#importInput').addEventListener('change', (e) => {
   const f = e.target.files && e.target.files[0];
   importJSON(f);

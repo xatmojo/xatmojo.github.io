@@ -2636,7 +2636,16 @@ function closePrintPreview(){
 }
 function isInAppBrowser(){
   const ua = navigator.userAgent || '';
-  return /Instagram|FBAN|FBAV|FB_IAB|FBIOS|TikTok|musical_ly|BytedanceWebview|Snapchat|Line\/|MicroMessenger|LinkedInApp|Twitter|Pinterest|GSA\/|; wv\)/i.test(ua);
+  if(/Instagram|FBAN|FBAV|FB_IAB|FBIOS|TikTok|musical_ly|BytedanceWebview|Snapchat|Line\/|MicroMessenger|LinkedInApp|Twitter|Pinterest|GSA\/|; wv\)/i.test(ua)) return true;
+  // Instagram/FB/TikTok membuka link lewat Chrome Custom Tab (UA = Chrome biasa), tapi referrer tetap dari aplikasinya.
+  const ref = document.referrer || '';
+  return /^android-app:\/\/com\.(instagram|facebook|zhiliaoapp|ss\.android|snapchat|twitter|linkedin|pinterest)/i.test(ref) ||
+         /^https?:\/\/([a-z0-9-]+\.)*(instagram\.com|facebook\.com|fb\.com|tiktok\.com|snapchat\.com|t\.co|linkedin\.com|pinterest\.com)(\/|$)/i.test(ref);
+}
+function blockInApp(){
+  if(!isInAppBrowser()) return false;
+  showPrintNotice();
+  return true;
 }
 function copyLink(){
   const url = location.href;
@@ -2710,6 +2719,7 @@ function printFromModal(){
   }, 120);
 }
 function downloadHTML(){
+  if(blockInApp()) return;
   const paper = document.querySelector('#paperContainer .paper');
   if(!paper){ toast('Surat belum siap', 'warning'); return; }
   const clone = paper.cloneNode(true);
@@ -2860,6 +2870,7 @@ function fallbackCopy(text){
   ta.remove();
 }
 function downloadTXT(){
+  if(blockInApp()) return;
   const text = getPlainText();
   if(!text){ toast('Surat masih kosong', 'warning'); return; }
   const blob = new Blob([text], { type:'text/plain;charset=utf-8' });
@@ -2871,6 +2882,7 @@ function downloadTXT(){
   toast('File TXT diunduh', 'success');
 }
 function downloadDOCX(){
+  if(blockInApp()) return;
   const paper = document.querySelector('#paperContainer .paper');
   if(!paper){ toast('Surat belum siap', 'warning'); return; }
   const html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">' +
@@ -2897,6 +2909,7 @@ function safeFileName(){
 
 /* ---------- EXPORT / IMPORT ---------- */
 function exportJSON(){
+  if(blockInApp()) return;
   const data = {
     app:'Surat Lamaran Pro',
     version:1,
@@ -2913,6 +2926,7 @@ function exportJSON(){
   toast('Backup JSON diunduh', 'success');
 }
 function importJSON(file){
+  if(blockInApp()){ const i = $('#importFileInput'); if(i) i.value = ''; return; }
   const reader = new FileReader();
   reader.onload = () => {
     try{
@@ -3116,7 +3130,7 @@ function init(){
   });
 
   $('#exportJsonBtn')?.addEventListener('click', exportJSON);
-  $('#importJsonBtn')?.addEventListener('click', ()=>$('#importFileInput')?.click());
+  $('#importJsonBtn')?.addEventListener('click', ()=>{ if(blockInApp()) return; $('#importFileInput')?.click(); });
   $('#importFileInput')?.addEventListener('change', (e)=>{
     const f = e.target.files[0];
     if(f) importJSON(f);

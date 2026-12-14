@@ -2756,7 +2756,13 @@ function bindSidebarEvents() {
   const bExp = body.querySelector('#btnExport');
   if (bExp) bExp.addEventListener('click', exportBackup);
   const bImp = body.querySelector('#btnImport');
-  if (bImp) bImp.addEventListener('click', () => body.querySelector('#fileImport').click());
+  if (bImp) bImp.addEventListener('click', () => {
+    if (blockBackupInApp()) return;
+    body.querySelector('#fileImport').click();
+  });
+  if (isInAppBrowser()) {
+    [bExp, bImp].forEach(b => { if (b) { b.setAttribute('aria-disabled', 'true'); b.style.opacity = '.5'; } });
+  }
   const fImp = body.querySelector('#fileImport');
   if (fImp) fImp.addEventListener('change', importBackup);
   const bRes = body.querySelector('#btnRestoreLast');
@@ -3332,9 +3338,14 @@ function doPrint() {
 /* ------------------------------------------------------------------
    16. BACKUP / RESTORE
 ------------------------------------------------------------------ */
+function blockBackupInApp() {
+  if (!isInAppBrowser()) return false;
+  showPrintNotice();
+  toast('Export / Import tidak tersedia di browser bawaan aplikasi — buka di Chrome / Safari', 'err', 4500);
+  return true;
+}
 function exportBackup() {
-  const inApp = isInAppBrowser();
-  if (inApp) showPrintNotice();
+  if (blockBackupInApp()) return;
   try {
     const data = JSON.stringify(state, null, 2);
     const blob = new Blob([data], { type: 'application/json' });
@@ -3347,14 +3358,14 @@ function exportBackup() {
     a.click();
     document.body.removeChild(a);
     setTimeout(() => URL.revokeObjectURL(url), 10000);
-    if (inApp) toast('Unduhan mungkin tidak berjalan di browser ini — buka di Chrome / Safari', 'warn', 4500);
-    else toast('Backup berhasil diunduh', 'ok');
+    toast('Backup berhasil diunduh', 'ok');
   } catch (e) {
     toast('Gagal membuat backup', 'err');
   }
 }
 
 function importBackup(e) {
+  if (blockBackupInApp()) { try { e.target.value = ''; } catch (_) {} return; }
   const file = e.target.files && e.target.files[0];
   if (!file) return;
   const reader = new FileReader();
@@ -3467,6 +3478,10 @@ function bindGlobalEvents() {
   document.getElementById('btnPrint').addEventListener('click', doPrint);
   document.getElementById('btnPrint2').addEventListener('click', doPrint);
   initPrintNotice();
+  if (isInAppBrowser()) {
+    const q = document.getElementById('btnBackupQuick');
+    if (q) { q.setAttribute('aria-disabled', 'true'); q.style.opacity = '.5'; }
+  }
 
   // Backup quick
   document.getElementById('btnBackupQuick').addEventListener('click', exportBackup);
