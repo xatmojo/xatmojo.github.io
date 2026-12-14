@@ -3256,7 +3256,8 @@ function isInAppBrowser() {
   // tapi referrer-nya tetap dari aplikasi tersebut.
   const ref = document.referrer || '';
   return /^android-app:\/\/com\.(instagram|facebook|zhiliaoapp|ss\.android|snapchat|twitter|linkedin|pinterest)/i.test(ref) ||
-         /^https?:\/\/([a-z0-9-]+\.)*(instagram\.com|facebook\.com|fb\.com|tiktok\.com|snapchat\.com|t\.co|linkedin\.com|pinterest\.com)(\/|$)/i.test(ref);
+         (/Android|iPhone|iPad|iPod/i.test(ua) &&
+          /^https?:\/\/([a-z0-9-]+\.)*(instagram\.com|facebook\.com|fb\.com|tiktok\.com|snapchat\.com|t\.co|linkedin\.com|pinterest\.com)(\/|$)/i.test(ref));
 }
 function copyLink() {
   const url = location.href;

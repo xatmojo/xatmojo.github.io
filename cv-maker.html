@@ -927,6 +927,24 @@ table.data td,table.data th,.info-item .ii-value,.hero-chips{font-variant-numeri
 .back-top{bottom:max(18px,env(safe-area-inset-bottom))}
 html,body{overflow-x:clip}
 body.in-app [data-action="export"], body.in-app [data-action="import"]{opacity:.5}
+
+/* PRINT NOTICE (card melayang, sama di semua halaman) */
+.print-notice{
+  position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top,0px));z-index:600;
+  max-width:560px;margin:0 auto;display:flex;gap:12px;align-items:flex-start;
+  padding:14px 14px 14px 16px;background:var(--card);color:var(--text);
+  border:1px solid var(--border);border-left:4px solid #2563eb;border-radius:12px;
+  box-shadow:var(--shadow);font-size:12.5px;line-height:1.45;
+}
+.print-notice[hidden],.print-notice [hidden]{display:none !important}
+.print-notice > span .icon{color:#2563eb;display:block;margin-top:1px}
+.print-notice .pn-body{flex:1;min-width:0}
+.print-notice strong{display:block;font-size:13px;margin-bottom:3px}
+.print-notice .pn-hint{margin-top:6px;color:var(--muted);font-size:11.5px}
+.print-notice .pn-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.print-notice .pn-actions a{text-decoration:none}
+.print-notice .pn-close{background:none;border:0;color:var(--muted);cursor:pointer;font-size:20px;line-height:1;padding:2px 6px;border-radius:8px}
+@media print{.print-notice{display:none !important}}
 </style>
 </head>
 <body>
@@ -1065,6 +1083,19 @@ body.in-app [data-action="export"], body.in-app [data-action="import"]{opacity:.
 </button>
 
 <div id="modalRoot"></div>
+<div class="print-notice no-print" id="printNotice" role="alert" hidden>
+  <span id="pnIcon"></span>
+  <div class="pn-body">
+    <strong id="pnTitle"></strong>
+    <span id="pnMsg"></span>
+    <div class="pn-hint" id="pnHint" hidden></div>
+    <div class="pn-actions">
+      <a class="btn primary sm" id="pnChrome" hidden></a>
+      <button class="btn ghost sm" type="button" data-action="copy-link" id="pnCopy"></button>
+    </div>
+  </div>
+  <button class="pn-close" type="button" data-action="dismiss-inapp" id="pnClose">×</button>
+</div>
 <div id="toasts"></div>
 <input type="file" id="importInput" accept="application/json,.json" hidden>
 
@@ -1943,21 +1974,8 @@ function renderHero(){
 /* ---------- 9. RENDER ALERTS ---------- */
 function renderAlerts(){
   const zone = $('#alertZone');
-  const isAndroid = /Android/i.test(navigator.userAgent);
-  const inappCard = ((isInAppBrowser() || window.__printFailed) && !window.__inappDismissed) ? `
-    <div class="alert-banner info no-print">
-      ${icon('globe')}
-      <div class="ab-body">
-        <strong>${esc(t('inapp_card_title'))}</strong>
-        ${esc(t('inapp_card_msg'))}
-        ${isAndroid ? '' : `<div style="margin-top:6px;opacity:.8">${esc(t('inapp_ios_hint'))}</div>`}
-        <div class="ab-actions">
-          ${isAndroid ? `<a class="btn primary sm" href="${esc('intent://' + location.host + location.pathname + location.search + '#Intent;scheme=' + location.protocol.replace(':','') + ';package=com.android.chrome;end')}">${esc(t('inapp_open_chrome'))}</a>` : ''}
-          <button class="btn ghost sm" type="button" data-action="copy-link">${esc(t('inapp_copy'))}</button>
-        </div>
-      </div>
-      <button class="ab-close" type="button" data-action="dismiss-inapp" aria-label="${esc(t('modal_close'))}">${icon('x')}</button>
-    </div>` : '';
+  renderPrintNotice();
+  const inappCard = '';
   const soon = [], expired = [];
   DATA.certificates.forEach(c => {
     const s = certStatus(c);
@@ -2787,13 +2805,34 @@ function isInAppBrowser(){
   // Instagram/FB/TikTok membuka link lewat Chrome Custom Tab (UA = Chrome biasa), tapi referrer tetap dari aplikasinya.
   const ref = document.referrer || '';
   return /^android-app:\/\/com\.(instagram|facebook|zhiliaoapp|ss\.android|snapchat|twitter|linkedin|pinterest)/i.test(ref) ||
-         /^https?:\/\/([a-z0-9-]+\.)*(instagram\.com|facebook\.com|fb\.com|tiktok\.com|snapchat\.com|t\.co|linkedin\.com|pinterest\.com)(\/|$)/i.test(ref);
+         (/Android|iPhone|iPad|iPod/i.test(ua) &&
+          /^https?:\/\/([a-z0-9-]+\.)*(instagram\.com|facebook\.com|fb\.com|tiktok\.com|snapchat\.com|t\.co|linkedin\.com|pinterest\.com)(\/|$)/i.test(ref));
+}
+function renderPrintNotice(){
+  const box = $('#printNotice');
+  if(!box) return;
+  const show = (isInAppBrowser() || window.__printFailed) && !window.__inappDismissed;
+  if(!show){ box.hidden = true; return; }
+  const isAndroid = /Android/i.test(navigator.userAgent);
+  $('#pnIcon').innerHTML = icon('globe');
+  $('#pnTitle').textContent = t('inapp_card_title');
+  $('#pnMsg').textContent = t('inapp_card_msg');
+  const hint = $('#pnHint');
+  hint.textContent = t('inapp_ios_hint');
+  hint.hidden = isAndroid;
+  const chrome = $('#pnChrome');
+  chrome.textContent = t('inapp_open_chrome');
+  chrome.hidden = !isAndroid;
+  if(isAndroid) chrome.href = 'intent://' + location.host + location.pathname + location.search +
+    '#Intent;scheme=' + location.protocol.replace(':','') + ';package=com.android.chrome;end';
+  $('#pnCopy').textContent = t('inapp_copy');
+  $('#pnClose').setAttribute('aria-label', t('modal_close'));
+  box.hidden = false;
 }
 function blockBackupInApp(){
   if(!isInAppBrowser()) return false;
   window.__inappDismissed = false;
   renderAlerts();
-  window.scrollTo({ top: 0, behavior: 'smooth' });
   return true;
 }
 function copyLink(){
@@ -2816,7 +2855,7 @@ function doPrint(){
   closeModal();
   const wasEdit = document.body.classList.contains('edit-on');
   document.body.classList.remove('edit-on');
-  toast(t('toast_preparing'), 'info');
+  if(!isInAppBrowser()) toast(t('toast_preparing'), 'info');
 
   /* Kembalikan Mode Edit setelah dialog cetak selesai (bukan langsung setelah print()) */
   let restored = false, opened = false;
@@ -2849,7 +2888,6 @@ function doPrint(){
         window.__inappDismissed = false;
         window.__printFailed = true;
         renderAlerts();
-        window.scrollTo({ top: 0, behavior: 'smooth' });
       } else if(window.__printFailed){
         window.__printFailed = false;
         renderAlerts();
